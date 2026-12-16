@@ -908,6 +908,65 @@
   </div>
 </div>
 
+<!-- Modal Planilla / Listado de Inventario para Conteo, Imprimir y Compartir -->
+<div id="invCountSheetModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header">
+      <h3 class="modal-title">📋 Listado de Inventario (Orden Alfabético)</h3>
+      <button type="button" class="modal-close" onclick="window.closeModal('invCountSheetModal')">✕</button>
+    </div>
+
+    <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:0.65rem;">
+      Ordenado estrictamente por <strong>Categoría (A → Z)</strong> y luego por <strong>Artículo (A → Z)</strong>.
+    </div>
+
+    <div class="form-grid cols-2" style="margin-bottom:0.6rem;">
+      <div class="field">
+        <label for="icsCatSelect">Filtrar Categoría</label>
+        <select id="icsCatSelect" onchange="window.renderInvCountSheet()">
+          <option value="ALL">Todas las categorías (A → Z)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="icsSearchInput">Buscar Artículo</label>
+        <input type="text" id="icsSearchInput" placeholder="Filtrar por nombre..." oninput="window.renderInvCountSheet()">
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:0.75rem;">
+      <label id="icsShowSysWrap" style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="icsShowSystemChk" checked onchange="window.renderInvCountSheet()"> 👁️ Mostrar stock teórico del sistema
+      </label>
+      <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="icsIncludeRetChk" checked onchange="window.renderInvCountSheet()"> 🍾 Incluir envases retornables
+      </label>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:0.8rem;">
+      <button type="button" class="btn btn-primary" onclick="window.printInvCountSheet()">🖨️ Imprimir / Guardar PDF</button>
+      <button type="button" class="btn btn-success" onclick="window.shareInvCountSheet()">📲 Compartir Listado</button>
+      <button type="button" class="btn btn-outline" onclick="window.copyInvCountSheetWA()">📋 Copiar WhatsApp</button>
+    </div>
+
+    <div id="icsSummaryBadgeRow" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.65rem;"></div>
+
+    <div class="table-wrap" style="max-height:54vh;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;">#</th>
+            <th>Artículo / Presentación</th>
+            <th class="num-col" id="icsThSys">Disponible Sist.</th>
+            <th class="center-col">Conteo Físico</th>
+            <th class="num-col" id="icsThDiff">Dif. / Vend.</th>
+          </tr>
+        </thead>
+        <tbody id="icsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Merma -->
 <div id="lossModal" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:440px;">
@@ -2928,10 +2987,10 @@
 
     list.sort(function(a, b) {
       if (invSortMode === "category") {
-        var c = a.category.localeCompare(b.category, "es");
+        var c = (a.category || "Otros").localeCompare((b.category || "Otros"), "es", { sensitivity: "base" });
         if (c !== 0) return c;
       }
-      return a.name.localeCompare(b.name, "es");
+      return (a.name || "").localeCompare((b.name || ""), "es", { sensitivity: "base" });
     });
 
     var rowsHtml = "";
@@ -3025,6 +3084,7 @@
       '<div class="card">' +
         '<div class="card-title"><span>📦 Inventario de Mercancía</span>' +
           '<div class="btn-row">' +
+            '<button type="button" class="xs-btn btn-amber" onclick="window.openInvCountSheetModal()">📋 Listado Conteo / Imprimir / Compartir</button>' +
             '<button type="button" class="xs-btn btn-primary" onclick="window.startGuidedCount()">📦 Captura Guiada</button>' +
             (blind ? '' : '<button type="button" class="xs-btn btn-success" onclick="window.openProductModal(null,false)">➕ Nuevo Artículo</button>') +
             (blind ? '' : '<button type="button" class="xs-btn btn-purple" onclick="window.openPromoModal()">🔒🎁 Entradas por Promociones</button>') +
@@ -3057,6 +3117,317 @@
   }
   window.setInvSort = function(mode) { invSortMode = mode; renderTab3(computeMetrics()); };
   window.toggleSurplusFilter = function() { invOnlySurplus = !invOnlySurplus; renderTab3(computeMetrics()); };
+
+  /* ==================== LISTADO ALFABÉTICO DE INVENTARIO (CONTEO / IMPRIMIR / COMPARTIR) ==================== */
+  function getSortedInventoryForSheet(catFilter, searchFilter) {
+    var q = normalizeNameStrict(searchFilter || "");
+    var list = state.products.slice().filter(function(p) {
+      var cat = (p.category || "Otros").trim() || "Otros";
+      if (catFilter && catFilter !== "ALL" && cat !== catFilter) return false;
+      if (q && normalizeNameStrict(p.name + " " + cat).indexOf(q) === -1) return false;
+      return true;
+    });
+    list.sort(function(a, b) {
+      var catA = (a.category || "Otros").trim() || "Otros";
+      var catB = (b.category || "Otros").trim() || "Otros";
+      var c = catA.localeCompare(catB, "es", { sensitivity: "base" });
+      if (c !== 0) return c;
+      return (a.name || "").trim().localeCompare((b.name || "").trim(), "es", { sensitivity: "base" });
+    });
+    return list;
+  }
+
+  function getSortedReturnablesForSheet() {
+    return (state.returnables || []).slice().sort(function(a, b) {
+      return (a.name || "").trim().localeCompare((b.name || "").trim(), "es", { sensitivity: "base" });
+    });
+  }
+
+  window.openInvCountSheetModal = function() {
+    var cats = {};
+    state.products.forEach(function(p) {
+      var c = (p.category || "Otros").trim() || "Otros";
+      cats[c] = true;
+    });
+    var sortedCats = Object.keys(cats).sort(function(a, b) {
+      return a.localeCompare(b, "es", { sensitivity: "base" });
+    });
+    var sel = $("icsCatSelect");
+    var prev = sel ? sel.value : "ALL";
+    if (sel) {
+      sel.innerHTML = '<option value="ALL">Todas las categorías (A → Z)</option>' +
+        sortedCats.map(function(c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
+      sel.value = cats[prev] ? prev : "ALL";
+    }
+    if ($("icsSearchInput")) $("icsSearchInput").value = "";
+
+    var blind = isBlindEncargado();
+    var sysChk = $("icsShowSystemChk");
+    var sysWrap = $("icsShowSysWrap");
+    if (sysChk && sysWrap) {
+      if (blind) {
+        sysChk.checked = false;
+        sysChk.disabled = true;
+        sysWrap.style.opacity = "0.5";
+      } else {
+        sysChk.disabled = false;
+        sysWrap.style.opacity = "1";
+      }
+    }
+
+    window.renderInvCountSheet();
+    window.openModal("invCountSheetModal");
+  };
+
+  window.renderInvCountSheet = function() {
+    var m = computeMetrics();
+    var blind = isBlindEncargado();
+    var showSys = !blind && Boolean($("icsShowSystemChk") && $("icsShowSystemChk").checked);
+    var incRet = Boolean($("icsIncludeRetChk") && $("icsIncludeRetChk").checked);
+    var catFilter = $("icsCatSelect") ? $("icsCatSelect").value : "ALL";
+    var searchFilter = $("icsSearchInput") ? $("icsSearchInput").value : "";
+
+    var list = getSortedInventoryForSheet(catFilter, searchFilter);
+    var retList = incRet ? getSortedReturnablesForSheet() : [];
+
+    if ($("icsThSys")) $("icsThSys").classList.toggle("hidden", !showSys);
+    if ($("icsThDiff")) $("icsThDiff").classList.toggle("hidden", !showSys);
+
+    var catsSet = {};
+    var countedInView = 0;
+    list.forEach(function(p) {
+      catsSet[(p.category || "Otros").trim() || "Otros"] = true;
+      if (p.finalCounted) countedInView++;
+    });
+
+    if ($("icsSummaryBadgeRow")) {
+      $("icsSummaryBadgeRow").innerHTML =
+        '<span class="badge badge-cyan">📂 ' + Object.keys(catsSet).length + ' Categorías (A→Z)</span>' +
+        '<span class="badge badge-gray">📦 ' + list.length + ' Artículos (A→Z)</span>' +
+        '<span class="badge ' + (countedInView === list.length && list.length > 0 ? 'badge-green' : 'badge-amber') + '">✓ Contados: ' + countedInView + '/' + list.length + '</span>' +
+        (incRet && retList.length ? ('<span class="badge badge-purple">🍾 ' + retList.length + ' Envases</span>') : '');
+    }
+
+    var tbody = $("icsTableBody");
+    if (!tbody) return;
+
+    var colSpan = showSys ? 5 : 3;
+    var rows = "";
+    var lastCat = "";
+    var itemNum = 0;
+
+    list.forEach(function(p) {
+      var cat = (p.category || "Otros").trim() || "Otros";
+      if (cat !== lastCat) {
+        lastCat = cat;
+        rows += '<tr class="cat-header-row"><td colspan="' + colSpan + '">📂 ' + esc(cat) + '</td></tr>';
+      }
+      itemNum++;
+      var r = m.prodMap[p.id];
+      var countBtn = p.finalCounted
+        ? '<button type="button" class="xs-btn btn-success" onclick="window.openCountModal(\'' + esc(p.id) + '\',false)">' + formatBoxesUnits(r.finalU, p.unitsPerBox, false) + '</button>'
+        : '<button type="button" class="xs-btn btn-amber" onclick="window.openCountModal(\'' + esc(p.id) + '\',false)">📝 Contar</button>';
+
+      var diffHtml = '<span class="text-muted">—</span>';
+      if (showSys && p.finalCounted) {
+        if (r.surplusU > 0) {
+          diffHtml = '<span class="badge badge-red">+' + esc(formatBUPlain(r.surplusU, p.unitsPerBox)) + '</span>';
+        } else if (r.soldU === 0) {
+          diffHtml = '<span class="text-green">0</span>';
+        } else {
+          diffHtml = '<span class="text-cyan">-' + esc(formatBUPlain(r.soldU, p.unitsPerBox)) + '</span>';
+        }
+      }
+
+      rows += '<tr>' +
+        '<td class="text-muted" style="font-weight:700;">' + itemNum + '</td>' +
+        '<td><strong>' + esc(p.name) + '</strong><div class="text-muted" style="font-size:0.73rem;">' + p.unitsPerBox + ' u/caja' + (!blind ? (' · PVP ' + fmtMoney(p.price)) : '') + '</div></td>' +
+        (showSys ? ('<td class="num-col">' + formatBoxesUnits(r.availU, p.unitsPerBox, true) + '</td>') : '') +
+        '<td class="center-col">' + countBtn + '</td>' +
+        (showSys ? ('<td class="num-col">' + diffHtml + '</td>') : '') +
+      '</tr>';
+    });
+
+    if (incRet && retList.length > 0) {
+      rows += '<tr class="cat-header-row"><td colspan="' + colSpan + '">🍾 ENVASES RETORNABLES Y GAVERAS (A → Z)</td></tr>';
+      retList.forEach(function(ret, rIdx) {
+        var expPhys = num(ret.initFull, 0) + num(ret.initEmpty, 0) + num(ret.supplierDebt, 0);
+        var countedTot = ret.finalCounted ? (num(ret.countedFull, 0) + num(ret.countedEmpty, 0)) : null;
+        var diff = countedTot !== null ? (countedTot - expPhys) : 0;
+        var retBtn = ret.finalCounted
+          ? '<button type="button" class="xs-btn btn-success" onclick="window.openRetCountModal(\'' + esc(ret.id) + '\')">' + ret.countedFull + ' ll + ' + ret.countedEmpty + ' vac</button>'
+          : '<button type="button" class="xs-btn btn-amber" onclick="window.openRetCountModal(\'' + esc(ret.id) + '\')">📝 Contar</button>';
+        rows += '<tr>' +
+          '<td class="text-muted" style="font-weight:700;">E' + (rIdx + 1) + '</td>' +
+          '<td><strong>' + esc(ret.name) + '</strong><div class="text-muted" style="font-size:0.73rem;">Cap. ' + ret.capacity + ' u/gavera</div></td>' +
+          (showSys ? ('<td class="num-col"><strong>' + expPhys + ' c</strong></td>') : '') +
+          '<td class="center-col">' + retBtn + '</td>' +
+          (showSys ? ('<td class="num-col ' + (diff < 0 ? 'text-red' : 'text-green') + '">' + (countedTot !== null ? ((diff >= 0 ? '+' : '') + diff + ' c') : '—') + '</td>') : '') +
+        '</tr>';
+      });
+    }
+
+    tbody.innerHTML = rows || '<tr><td colspan="' + colSpan + '" class="center-col text-muted" style="padding:1rem;">No hay artículos que coincidan con el filtro.</td></tr>';
+  };
+
+  function buildInvCountSheetText() {
+    var m = computeMetrics();
+    var blind = isBlindEncargado();
+    var showSys = !blind && Boolean($("icsShowSystemChk") && $("icsShowSystemChk").checked);
+    var incRet = Boolean($("icsIncludeRetChk") && $("icsIncludeRetChk").checked);
+    var catFilter = $("icsCatSelect") ? $("icsCatSelect").value : "ALL";
+    var searchFilter = $("icsSearchInput") ? $("icsSearchInput").value : "";
+
+    var list = getSortedInventoryForSheet(catFilter, searchFilter);
+    var retList = incRet ? getSortedReturnablesForSheet() : [];
+
+    var lines = [
+      "📦 *LISTADO DE INVENTARIO PARA CONTEO*",
+      "🏪 *" + state.params.businessName + "*",
+      "📅 Fecha: " + todayIso() + " | Semana: " + state.weekCode,
+      "🔤 Orden: Categoría (A-Z) → Producto (A-Z)",
+      "--------------------------------"
+    ];
+
+    var lastCat = "";
+    var idx = 0;
+    list.forEach(function(p) {
+      var cat = (p.category || "Otros").trim() || "Otros";
+      if (cat !== lastCat) {
+        lastCat = cat;
+        lines.push("");
+        lines.push("📂 *" + cat.toUpperCase() + "*");
+      }
+      idx++;
+      var r = m.prodMap[p.id];
+      var countStr = p.finalCounted ? formatBUPlain(r.finalU, p.unitsPerBox) : "Pendiente [ ___ c / ___ u ]";
+      var line = idx + ". *" + p.name + "* (" + p.unitsPerBox + "u/c)";
+      if (showSys) {
+        line += "\n   Sist: " + formatBUPlain(r.availU, p.unitsPerBox) + " | Físico: *" + countStr + "*";
+      } else {
+        line += "\n   Físico: *" + countStr + "*";
+      }
+      lines.push(line);
+    });
+
+    if (incRet && retList.length > 0) {
+      lines.push("");
+      lines.push("🍾 *ENVASES RETORNABLES Y GAVERAS*");
+      retList.forEach(function(ret, rIdx) {
+        var cStr = ret.finalCounted ? (ret.countedFull + " llenas + " + ret.countedEmpty + " vacías") : "Pendiente [ ___ ll / ___ vac ]";
+        lines.push((rIdx + 1) + ". *" + ret.name + "* → " + cStr);
+      });
+    }
+
+    lines.push("--------------------------------");
+    lines.push("Total artículos listados: " + list.length);
+    return lines.join("\n");
+  }
+
+  window.copyInvCountSheetWA = function() {
+    var txt = buildInvCountSheetText();
+    copyTextSafe(txt, "📋 Listado de inventario ordenado copiado para WhatsApp");
+  };
+
+  window.shareInvCountSheet = function() {
+    var txt = buildInvCountSheetText();
+    if (navigator && typeof navigator.share === "function") {
+      navigator.share({
+        title: "Listado de Inventario — " + state.params.businessName,
+        text: txt
+      }).catch(function() {
+        copyTextSafe(txt, "📋 Listado de inventario copiado al portapapeles");
+      });
+    } else {
+      copyTextSafe(txt, "📋 Listado de inventario copiado al portapapeles");
+    }
+  };
+
+  window.printInvCountSheet = function() {
+    var m = computeMetrics();
+    var blind = isBlindEncargado();
+    var showSys = !blind && Boolean($("icsShowSystemChk") && $("icsShowSystemChk").checked);
+    var incRet = Boolean($("icsIncludeRetChk") && $("icsIncludeRetChk").checked);
+    var catFilter = $("icsCatSelect") ? $("icsCatSelect").value : "ALL";
+    var searchFilter = $("icsSearchInput") ? $("icsSearchInput").value : "";
+
+    var list = getSortedInventoryForSheet(catFilter, searchFilter);
+    var retList = incRet ? getSortedReturnablesForSheet() : [];
+    var colSpan = showSys ? 6 : 5;
+
+    var rowsHtml = "";
+    var lastCat = "";
+    var idx = 0;
+
+    list.forEach(function(p) {
+      var cat = (p.category || "Otros").trim() || "Otros";
+      if (cat !== lastCat) {
+        lastCat = cat;
+        rowsHtml += '<tr><td colspan="' + colSpan + '" style="background:#e2e8f0 !important;font-weight:800;text-transform:uppercase;">CATEGORÍA: ' + esc(cat) + '</td></tr>';
+      }
+      idx++;
+      var r = m.prodMap[p.id];
+      var boxesCell = p.finalCounted ? ('<strong>' + p.finalBoxes + '</strong>') : '&nbsp;';
+      var unitsCell = p.finalCounted ? ('<strong>' + p.finalUnits + '</strong>') : '&nbsp;';
+      rowsHtml += '<tr>' +
+        '<td style="text-align:center;">' + idx + '</td>' +
+        '<td><strong>' + esc(p.name) + '</strong> <span style="font-size:10px;">(' + p.unitsPerBox + ' u/c)</span></td>' +
+        (showSys ? ('<td style="text-align:right;">' + esc(formatBUPlain(r.availU, p.unitsPerBox)) + '</td>') : '') +
+        '<td style="text-align:center;min-width:65px;">' + boxesCell + '</td>' +
+        '<td style="text-align:center;min-width:65px;">' + unitsCell + '</td>' +
+        '<td style="min-width:110px;">&nbsp;</td>' +
+      '</tr>';
+    });
+
+    var retTableHtml = "";
+    if (incRet && retList.length > 0) {
+      var rRows = retList.map(function(ret, rIdx) {
+        var expPhys = num(ret.initFull, 0) + num(ret.initEmpty, 0) + num(ret.supplierDebt, 0);
+        return '<tr>' +
+          '<td style="text-align:center;">' + (rIdx + 1) + '</td>' +
+          '<td><strong>' + esc(ret.name) + '</strong> (' + ret.capacity + ' u/gav)</td>' +
+          (showSys ? ('<td style="text-align:right;">' + expPhys + ' c</td>') : '') +
+          '<td style="text-align:center;">' + (ret.finalCounted ? ('<strong>' + ret.countedFull + '</strong>') : '&nbsp;') + '</td>' +
+          '<td style="text-align:center;">' + (ret.finalCounted ? ('<strong>' + ret.countedEmpty + '</strong>') : '&nbsp;') + '</td>' +
+          '<td>&nbsp;</td>' +
+        '</tr>';
+      }).join("");
+
+      retTableHtml = '<h3 style="margin:14px 0 4px 0;">Envases Retornables y Gaveras (Orden Alfabético)</h3>' +
+        '<table><thead><tr>' +
+          '<th style="width:32px;">#</th><th>Envase / Gavera</th>' +
+          (showSys ? '<th>Esperado</th>' : '') +
+          '<th>Llenas Cava</th><th>Vacías Dep.</th><th>Observaciones</th>' +
+        '</tr></thead><tbody>' + rRows + '</tbody></table>';
+    }
+
+    var html =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">' +
+        '<div>' +
+          '<h2 style="margin:0;font-size:16px;">' + esc(state.params.businessName) + ' — Planilla de Conteo Físico</h2>' +
+          '<div style="font-size:11px;">Semana: <strong>' + esc(state.weekCode) + '</strong> · Fecha: <strong>' + todayIso() + '</strong> · Orden: <strong>Categoría (A→Z) y Producto (A→Z)</strong></div>' +
+        '</div>' +
+        '<div style="font-size:11px;text-align:right;">Total Artículos: <strong>' + list.length + '</strong></div>' +
+      '</div>' +
+      '<table><thead><tr>' +
+        '<th style="width:32px;">#</th>' +
+        '<th>Artículo / Presentación</th>' +
+        (showSys ? '<th>Disp. Sistema</th>' : '') +
+        '<th>Cajas Contadas</th>' +
+        '<th>Unid. Sueltas</th>' +
+        '<th>Observaciones</th>' +
+      '</tr></thead><tbody>' +
+        (rowsHtml || '<tr><td colspan="' + colSpan + '" style="text-align:center;">Sin artículos en el filtro seleccionado</td></tr>') +
+      '</tbody></table>' +
+      retTableHtml +
+      '<div style="margin-top:24px;display:flex;justify-content:space-between;font-size:11px;">' +
+        '<div>Contado por: ___________________________________</div>' +
+        '<div>Revisado / Auditado por: ___________________________</div>' +
+      '</div>';
+
+    $("printArea").innerHTML = html;
+    window.print();
+  };
 
   /* ==================== MODALES DE ARTÍCULOS, CONTEO, MERMAS, ENVASES ==================== */
   function findRelatedProducts(rawQuery, excludeId) {
@@ -3160,7 +3531,12 @@
     setTimeout(function() { $("cmBoxes").focus(); }, 60);
   };
   window.startGuidedCount = function() {
-    guidedQueue = state.products.map(function(p) { return p.id; });
+    var sorted = state.products.slice().sort(function(a, b) {
+      var c = (a.category || "Otros").localeCompare((b.category || "Otros"), "es", { sensitivity: "base" });
+      if (c !== 0) return c;
+      return (a.name || "").localeCompare((b.name || ""), "es", { sensitivity: "base" });
+    });
+    guidedQueue = sorted.map(function(p) { return p.id; });
     if (!guidedQueue.length) return;
     guidedIdx = 0;
     window.openCountModal(guidedQueue[0], true);
@@ -3172,6 +3548,9 @@
     p.finalUnits = Math.max(0, Math.floor(num($("cmUnits").value, 0)));
     p.finalCounted = true;
     saveState(); renderAll();
+    if ($("invCountSheetModal") && !$("invCountSheetModal").classList.contains("hidden")) {
+      window.renderInvCountSheet();
+    }
     if (goNext && guidedIdx + 1 < guidedQueue.length) {
       guidedIdx++;
       window.openCountModal(guidedQueue[guidedIdx], true);
@@ -3960,7 +4339,11 @@
       ret.countedFull = Math.max(0, Math.floor(num($("rcFull").value, 0)));
       ret.countedEmpty = Math.max(0, Math.floor(num($("rcEmpty").value, 0)));
       ret.finalCounted = true;
-      window.closeModal("retCountModal"); saveState(); renderAll(); showToast("✅ Conteo de envases guardado");
+      window.closeModal("retCountModal"); saveState(); renderAll();
+      if ($("invCountSheetModal") && !$("invCountSheetModal").classList.contains("hidden")) {
+        window.renderInvCountSheet();
+      }
+      showToast("✅ Conteo de envases guardado");
     });
 
     on("eeMode", "change", updateEditExpensePreview);
