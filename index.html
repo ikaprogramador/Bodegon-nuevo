@@ -634,6 +634,15 @@
   var STORAGE_KEY = "bodegon_rincon_ocho_v15_7tabs";
   var CAT_COLORS = ["#38bdf8", "#10b981", "#f59e0b", "#a855f7", "#f97316", "#ec4899", "#14b8a6"];
 
+  var state = null;
+  var role = null;
+  var pinBuf = "";
+  var activeTab = 1;
+  var draftItems = [];
+  var sugReach = 1.5;
+  var editingExpenseId = null;
+  var expenseFilter = "all";
+
   /* ==================== UTILIDADES DEFENSIVAS ==================== */
   var memStore = {};
   var store = {
@@ -685,147 +694,65 @@
     document.body.removeChild(ta);
   }
   function downloadFile(name, mime, content) {
-    var a = document.createElement("a");
-    a.href = "data:" + mime + ";charset=utf-8," + encodeURIComponent(content);
-    a.download = name;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  }
-  window.openModal = function(id) { var el = $(id); if (el) el.classList.remove("hidden"); };
-  window.closeModal = function(id) { var el = $(id); if (el) el.classList.add("hidden"); };
-
-  function openConfirm(title, bodyHtml, btns) {
-    $("confTitle").textContent = title;
-    $("confBody").innerHTML = bodyHtml;
-    var box = $("confBtns"); box.innerHTML = "";
-    btns.forEach(function(b) {
-      var el = document.createElement("button");
-      el.type = "button"; el.className = "btn " + (b.cls || "btn-outline"); el.textContent = b.label;
-      el.onclick = function() { window.closeModal("confirmModal"); if (b.onClick) b.onClick(); };
-      box.appendChild(el);
-    });
-    window.openModal("confirmModal");
-  }
-
-  function requireOwnerPin(title, detailHtml, onOk) {
-    $("apTitle").textContent = title || "🔒 Autorización Propietario";
-    $("apDetail").innerHTML = detailHtml || "Ingresa el PIN de Propietario (2026).";
-    $("apInput").value = ""; $("apErr").textContent = "";
-    $("apConfirmBtn").onclick = function() {
-      var v = ($("apInput").value || "").trim();
-      if (v === "2026") { window.closeModal("adminPinModal"); if (onOk) onOk(); }
-      else $("apErr").textContent = "⛔ PIN incorrecto.";
-    };
-    window.openModal("adminPinModal");
-    setTimeout(function() { if ($("apInput")) $("apInput").focus(); }, 60);
-  }
-
-  /* ==================== ESTADO Y DATOS PRECARGADOS ==================== */
-  var state = null;
-  var pinBuf = "";
-  var role = null; // "owner" | "staff"
-  var activeTab = 1;
-  var draftItems = [];
-  var sugReach = 1.5;
-  var editingExpenseId = null;
-  var expenseFilter = "all";
-
-  function createDefaultState() {
-    var d0 = todayIso(0), d1 = todayIso(-1), d2 = todayIso(-2);
-    return {
-      weekCode: "202652",
-      params: {
-        businessName: "Bodegón El Rincón del Ocho C.A.",
-        initialCapital: 6850.00,
-        fixedExpensesWeekly: 165.00,
-        pctExpensesSales: 3.5,
-        waccAnnual: 18.0
-      },
-      expenses: [
-        { id: "ex1", name: "Alquiler de Local (Semanal)", type: "fixed", mode: "usd", amount: 90.00 },
-        { id: "ex2", name: "Nómina y Apoyo Operativo", type: "fixed", mode: "usd", amount: 55.00 },
-        { id: "ex3", name: "Electricidad, Agua e Internet", type: "fixed", mode: "usd", amount: 20.00 },
-        { id: "ex4", name: "Comisiones Bancarias / Punto de Venta", type: "variable", mode: "pct", amount: 3.5 },
-        { id: "ex5", name: "Bolsas, Hielo y Descartables", type: "variable", mode: "usd", amount: 18.00 }
-      ],
-      products: [
-        { id: "p1", name: "Polar Pilsen Retornable 36x222ml", cat: "Cervezas", supplier: "Empresas Polar", upb: 36, abc: "A", costBox: 22.50, pvpUnit: 1.00, initU: 144, finalU: null, batches: [{ qty: 144, costUnit: 22.50 / 36 }] },
-        { id: "p2", name: "Solera Verde 24x330ml", cat: "Cervezas", supplier: "Empresas Polar", upb: 24, abc: "A", costBox: 21.60, pvpUnit: 1.35, initU: 72, finalU: null, batches: [{ qty: 72, costUnit: 21.60 / 24 }] },
-        { id: "p3", name: "Ron Cacique 700ml", cat: "Licores", supplier: "Diageo Venezuela", upb: 12, abc: "A", costBox: 84.00, pvpUnit: 10.50, initU: 24, finalU: null, batches: [{ qty: 24, costUnit: 84.00 / 12 }] },
-        { id: "p4", name: "Agua Mineral 24x500ml", cat: "Bebidas", supplier: "Distribuidora Centro", upb: 24, abc: "B", costBox: 8.40, pvpUnit: 0.60, initU: 48, finalU: null, batches: [{ qty: 48, costUnit: 8.40 / 24 }] },
-        { id: "p5", name: "Hielo en Bolsa 5kg", cat: "Varios", supplier: "Hielo Polar", upb: 1, abc: "C", costBox: 1.50, pvpUnit: 2.00, initU: 20, finalU: null, batches: [{ qty: 20, costUnit: 1.50 }] }
-      ],
-      purchases: [
-        { id: "pur1", num: "FAC-1001", supplier: "Empresas Polar", date: d2, cond: "cash", total: 67.50, items: [{ prodId: "p1", name: "Polar Pilsen Retornable 36x222ml", qtyU: 108, costBox: 22.50, costUnit: 22.50 / 36 }] }
-      ],
-      payables: [
-        { id: "cxp1", num: "FAC-1002", supplier: "Diageo Venezuela", date: d1, cond: "credit", total: 168.00, paid: 50.00, payments: [{ date: d1, amount: 50.00, note: "Abono inicial" }] }
-      ],
-      weeklyCash: {
-        cashUsd: 0,
-        zelleUsd: 0,
-        posUsd: 0,
-        pmUsd: 0,
-        otherUsd: 0,
-        outUsd: 0,
-        note: ""
-      },
-      history: [],
-      auditLog: [
-        { date: d0, text: "Sistema inicializado con datos de prueba en $ USD." }
-      ]
-    };
-  }
-
-  function normalizeState(src, raw) {
-    var def = createDefaultState();
-    src = (src && typeof src === "object") ? src : {};
-    var st = {
-      weekCode: String(src.weekCode || def.weekCode).replace(/\D/g, "").slice(0, 6) || def.weekCode,
-      params: Object.assign({}, def.params, src.params || {}),
-      products: Array.isArray(src.products) && src.products.length ? src.products : def.products,
-      purchases: Array.isArray(src.purchases) ? src.purchases : [],
-      payables: Array.isArray(src.payables) ? src.payables : [],
-      weeklyCash: Object.assign({}, def.weeklyCash, src.weeklyCash || {}),
-      history: [],
-      auditLog: []
-    };
-    st.history = Array.isArray(src.history) ? src.history : [];
-    st.auditLog = Array.isArray(src.auditLog) ? src.auditLog : def.auditLog;
-    if (Array.isArray(src.expenses)) {
-      st.expenses = src.expenses.map(function(ex, idx) {
-        return {
-          id: ex.id || ("ex_" + Date.now() + "_" + idx),
-          name: String(ex.name || "Gasto Operativo").trim(),
-          type: ex.type === "variable" ? "variable" : "fixed",
-          mode: ex.mode === "pct" ? "pct" : "usd",
-          amount: Math.max(0, num(ex.amount, 0))
-        };
-      });
-    } else if (raw && (src.params && (src.params.fixedExpensesWeekly != null || src.params.pctExpensesSales != null))) {
-      st.expenses = [];
-      var legFix = Math.max(0, num(src.params.fixedExpensesWeekly, 0));
-      var legPct = Math.max(0, num(src.params.pctExpensesSales, 0));
-      if (legFix > 0) st.expenses.push({ id: "ex_leg_fix", name: "Gastos Fijos Semanales (Importado)", type: "fixed", mode: "usd", amount: legFix });
-      if (legPct > 0) st.expenses.push({ id: "ex_leg_pct", name: "Gastos Variables % s/Ventas (Importado)", type: "variable", mode: "pct", amount: legPct });
-    } else {
-      st.expenses = def.expenses.slice();
-    }
-    return st;
-  }
-
-  function loadState() {
     try {
-      var raw = store.get(STORAGE_KEY);
-      if (!raw) { state = createDefaultState(); return; }
-      var parsed = JSON.parse(raw);
-      state = normalizeState(parsed, raw);
-    } catch (e) {
-      state = createDefaultState();
+      var blob = new Blob([content], { type: mime + ";charset=utf-8" });
+      if (window.URL && typeof window.URL.createObjectURL === "function") {
+        var url = window.URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() {
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        }, 1200);
+        return;
+      }
+    } catch (e) {}
+    try {
+      var a2 = document.createElement("a");
+      a2.href = "data:" + mime + ";charset=utf-8," + encodeURIComponent(content);
+      a2.download = name;
+      a2.style.display = "none";
+      document.body.appendChild(a2);
+      a2.click();
+      setTimeout(function() { document.body.removeChild(a2); }, 800);
+    } catch (e2) {
+      toast("⚠️ No se pudo descargar el archivo en este navegador");
     }
   }
 
   function saveState() {
     try { store.set(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function createDefaultState() {
+    return {
+      weekCode: "202652",
+      params: {
+        businessName: "Bodegón El Rincón del Ocho C.A.",
+        initialCapital: 6850,
+        waccAnnual: 18
+      },
+      expenses: [
+        { id: "ex_1", name: "Alquiler del local", type: "fixed", mode: "usd", amount: 150 },
+        { id: "ex_2", name: "Servicios y vigilancia", type: "fixed", mode: "usd", amount: 45 },
+        { id: "ex_3", name: "Comisión punto de venta", type: "variable", mode: "pct", amount: 2 },
+        { id: "ex_4", name: "Bolsas y empaque", type: "variable", mode: "pct", amount: 1.5 }
+      ],
+      products: [
+        { id: "p_1", name: "Polar Pilsen Retornable 36x222ml", cat: "Cervezas", supplier: "Empresas Polar", upb: 36, abc: "A", costBox: 24, pvpUnit: 1.15, initU: 144, finalU: null, batches: [{ qty: 144, costUnit: 24 / 36 }] },
+        { id: "p_2", name: "Ron Cacique 0.75L (12x750ml)", cat: "Licores", supplier: "Diageo", upb: 12, abc: "A", costBox: 72, pvpUnit: 9.5, initU: 36, finalU: null, batches: [{ qty: 36, costUnit: 6 }] },
+        { id: "p_3", name: "Agua Mineral 24x500ml", cat: "Bebidas", supplier: "Minalba", upb: 24, abc: "B", costBox: 7.2, pvpUnit: 0.6, initU: 72, finalU: null, batches: [{ qty: 72, costUnit: 0.3 }] }
+      ],
+      purchases: [],
+      payables: [],
+      weeklyCash: { cashUsd: 0, zelleUsd: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" },
+      history: [],
+      auditLog: [{ date: todayIso(0), text: "Sistema inicializado con datos de prueba." }]
+    };
   }
 
   function logAudit(text) {
@@ -959,58 +886,190 @@
       var stockNowU = hasFinal ? finalU : availU;
       var soldU = hasFinal ? Math.max(0, availU - finalU) : 0;
 
-      // Motor FIFO interno
       var batches = Array.isArray(p.batches) && p.batches.length
-        ? p.batches.map(function(b) { return { qty: Math.max(0, num(b.qty, 0)), costUnit: Math.max(0, num(b.costUnit, num(p.costBox, 0) / upb)) }; })
-        : [{ qty: availU, costUnit: num(p.costBox, 0) / upb }];
-      var remToConsume = soldU;
-      var pCogs = 0;
-      for (var i = 0; i < batches.length && remToConsume > 0; i++) {
-        var take = Math.min(batches[i].qty, remToConsume);
-        pCogs += take * batches[i].costUnit;
-        batches[i].qty -= take;
-        remToConsume -= take;
-      }
-      var remBatches = batches.filter(function(b) { return b.qty > 0.0001; });
-      var pStockCost = remBatches.reduce(function(a, b) { return a + (b.qty * b.costUnit); }, 0);
-      if (!hasFinal) pStockCost = availU * (num(p.costBox, 0) / upb);
+        ? p.batches.map(function(b) { return { qty: Math.max(0, num(b.qty, 0)), costUnit: Math.max(0, num(b.costUnit, costBox / upb)) }; })
+        : [{ qty: availU, costUnit: costBox / upb }];
 
-      var pvp = num(p.pvpUnit, 0);
-      var pSales = soldU * pvp;
-      var pPossible = stockNowU * pvp;
-      if (pvp > 0 && (num(p.costBox, 0) / upb) >= pvp) priceWarns++;
+      var remToConsume = soldU;
+      var itemCogs = 0;
+      var remBatches = [];
+      for (var i = 0; i < batches.length; i++) {
+        var b = batches[i];
+        if (remToConsume > 0) {
+          var take = Math.min(b.qty, remToConsume);
+          itemCogs += take * b.costUnit;
+          remToConsume -= take;
+          var left = b.qty - take;
+          if (left > 0) remBatches.push({ qty: left, costUnit: b.costUnit });
+        } else if (b.qty > 0) {
+          remBatches.push({ qty: b.qty, costUnit: b.costUnit });
+        }
+      }
+      if (remToConsume > 0) {
+        fifoMismatches++;
+        itemCogs += remToConsume * (costBox / upb);
+      }
+
+      var itemStockCost = remBatches.reduce(function(acc, b) { return acc + (b.qty * b.costUnit); }, 0);
+      var itemSales = soldU * pvpUnit;
+      var itemPossible = stockNowU * pvpUnit;
+      if (pvpUnit > 0 && (costBox / upb) >= pvpUnit) priceWarns++;
       if (p.abc === "A" && stockNowU <= upb) lowA++;
 
-      salesUsd += pSales;
-      possibleSalesUsd += pPossible;
-      cogsUsd += pCogs;
-      stockCostUsd += pStockCost;
+      salesUsd += itemSales;
+      possibleSalesUsd += itemPossible;
+      cogsUsd += itemCogs;
+      stockCostUsd += itemStockCost;
 
-      pMap[p.id] = { p: p, upb: upb, hasFinal: hasFinal, initU: initU, purU: purU, availU: availU, finalU: finalU, stockNowU: stockNowU, soldU: soldU, surplusU: surplusU, salesUsd: pSales, cogsUsd: pCogs, remBatches: remBatches };
+      pMap[p.id] = {
+        p: p, upb: upb, availU: availU, hasFinal: hasFinal, finalU: finalU,
+        surplusU: surplusU, stockNowU: stockNowU, soldU: soldU, salesUsd: itemSales, remBatches: remBatches
+      };
     });
 
-    var fixedExp = 0, varExp = 0, fixedUsdBase = 0, pctRate = 0;
+    var fixedExp = 0, varExp = 0, pctRate = 0;
     (state.expenses || []).forEach(function(ex) {
       var amt = Math.max(0, num(ex.amount, 0));
-      var calcUsd = ex.mode === "pct" ? (salesUsd * (amt / 100)) : amt;
-      if (ex.mode === "pct") pctRate += amt;
-      else fixedUsdBase += amt;
-      if (ex.type === "variable") varExp += calcUsd;
-      else fixedExp += calcUsd;
+      if (ex.mode === "pct") {
+        var v = salesUsd * (amt / 100);
+        if (ex.type === "variable") { varExp += v; pctRate += amt; }
+        else { fixedExp += v; }
+      } else {
+        if (ex.type === "variable") varExp += amt;
+        else fixedExp += amt;
+      }
     });
+
     var totalExp = fixedExp + varExp;
     var grossProfit = salesUsd - cogsUsd;
     var netProfit = grossProfit - totalExp;
-
-    var cj = calcWeeklyCash(state.weeklyCash);
-    var cxpPending = (state.payables || []).reduce(function(a, inv) { return a + Math.max(0, num(inv.total, 0) - num(inv.paid, 0)); }, 0);
+    var caja = calcWeeklyCash(state.weeklyCash);
+    var cxpPending = (state.payables || []).reduce(function(acc, inv) {
+      return acc + Math.max(0, num(inv.total, 0) - num(inv.paid, 0));
+    }, 0);
 
     return {
-      pMap: pMap, counted: counted, surpluses: surpluses, fifoMismatches: fifoMismatches, priceWarns: priceWarns, lowA: lowA,
-      salesUsd: salesUsd, possibleSalesUsd: possibleSalesUsd, cogsUsd: cogsUsd, stockCostUsd: stockCostUsd, purchasesUsd: purchasesUsd,
-      fixedExp: fixedExp, varExp: varExp, totalExp: totalExp, fixedUsdBase: fixedUsdBase, pctRate: pctRate, pctExp: varExp, grossProfit: grossProfit, netProfit: netProfit,
-      caja: cj, cajaGrossUsd: cj.grossUsd, cajaOutUsd: cj.outUsd, cajaNetUsd: cj.netUsd, cxpPending: cxpPending
+      pMap: pMap, counted: counted, surpluses: surpluses, fifoMismatches: fifoMismatches,
+      priceWarns: priceWarns, lowA: lowA, salesUsd: salesUsd, possibleSalesUsd: possibleSalesUsd,
+      cogsUsd: cogsUsd, stockCostUsd: stockCostUsd, purchasesUsd: purchasesUsd,
+      grossProfit: grossProfit, fixedExp: fixedExp, varExp: varExp, fixedUsdBase: fixedExp,
+      pctRate: pctRate, totalExp: totalExp, netProfit: netProfit, caja: caja,
+      cajaGrossUsd: caja.grossUsd, cajaOutUsd: caja.outUsd, cajaNetUsd: caja.netUsd,
+      cxpPending: cxpPending
     };
+  }
+
+  function normalizeState(src, raw) {
+    var def = createDefaultState();
+    var root = (src && typeof src === "object") ? src : {};
+    if (root.data && typeof root.data === "object" && !Array.isArray(root.products)) {
+      root = Object.assign({}, root, root.data);
+    }
+    if (root.state && typeof root.state === "object" && !Array.isArray(root.products)) {
+      root = Object.assign({}, root, root.state);
+    }
+
+    var rawProducts = Array.isArray(root.products) ? root.products
+      : (Array.isArray(root.inventory) ? root.inventory
+      : (Array.isArray(root.items) ? root.items
+      : (Array.isArray(root.catalog) ? root.catalog : null)));
+
+    var normalizedProducts = [];
+    if (Array.isArray(rawProducts)) {
+      normalizedProducts = rawProducts.map(function(p, idx) {
+        if (!p || typeof p !== "object") return null;
+        var name = String(p.name || p.nombre || p.title || p.producto || "").trim();
+        if (!name) return null;
+        var upb = Math.max(1, Math.floor(num(p.upb != null ? p.upb : (p.unitsPerBox != null ? p.unitsPerBox : (p.unidCaja != null ? p.unidCaja : 1)), 1)));
+        var costBox = Math.max(0, num(p.costBox != null ? p.costBox : (p.cost_box != null ? p.cost_box : (p.costoCaja != null ? p.costoCaja : 0)), 0));
+        var pvpUnit = Math.max(0, num(p.pvpUnit != null ? p.pvpUnit : (p.pvp != null ? p.pvp : (p.precioUnit != null ? p.precioUnit : 0)), 0));
+        var initU = Math.max(0, Math.round(num(p.initU != null ? p.initU : (p.stockInit != null ? p.stockInit : (p.inicialU != null ? p.inicialU : 0)), 0)));
+        var finalRaw = (p.finalU !== undefined) ? p.finalU : (p.stockFinal !== undefined ? p.stockFinal : null);
+        var finalU = (finalRaw === null || finalRaw === "" || finalRaw === undefined) ? null : Math.max(0, Math.round(num(finalRaw, 0)));
+        var batches = Array.isArray(p.batches) && p.batches.length
+          ? p.batches.map(function(b) { return { qty: Math.max(0, num(b.qty, 0)), costUnit: Math.max(0, num(b.costUnit, costBox / upb)) }; })
+          : [{ qty: initU, costUnit: costBox / upb }];
+        return {
+          id: String(p.id || ("p_imp_" + Date.now() + "_" + idx)),
+          name: name,
+          cat: String(p.cat || p.categoria || p.category || "General").trim() || "General",
+          supplier: String(p.supplier || p.proveedor || "Proveedor General").trim() || "Proveedor General",
+          upb: upb,
+          abc: String(p.abc || "B").toUpperCase(),
+          costBox: costBox,
+          pvpUnit: pvpUnit,
+          initU: initU,
+          finalU: finalU,
+          batches: batches
+        };
+      }).filter(Boolean);
+    }
+
+    var st = {
+      weekCode: String(root.weekCode || root.week || def.weekCode).replace(/\D/g, "").slice(0, 6) || def.weekCode,
+      params: Object.assign({}, def.params, root.params || {}),
+      products: rawProducts ? normalizedProducts : def.products,
+      purchases: Array.isArray(root.purchases) ? root.purchases : (Array.isArray(root.compras) ? root.compras : []),
+      payables: Array.isArray(root.payables) ? root.payables : (Array.isArray(root.cxp) ? root.cxp : []),
+      weeklyCash: Object.assign({}, def.weeklyCash, root.weeklyCash || root.caja || {}),
+      history: Array.isArray(root.history) ? root.history : (Array.isArray(root.historico) ? root.historico : []),
+      auditLog: Array.isArray(root.auditLog) ? root.auditLog : def.auditLog,
+      expenses: Array.isArray(root.expenses) && root.expenses.length
+        ? root.expenses
+        : (num(root.params && root.params.fixedExpenses, 0) > 0
+          ? [{ id: "ex_imp_fixed", name: "Gastos fijos importados", type: "fixed", mode: "usd", amount: num(root.params.fixedExpenses, 0) }]
+          : def.expenses)
+    };
+    return st;
+  }
+
+  function loadState() {
+    try {
+      var raw = store.get(STORAGE_KEY);
+      if (!raw) { state = createDefaultState(); return; }
+      state = normalizeState(JSON.parse(raw), raw);
+    } catch (e) {
+      state = createDefaultState();
+    }
+  }
+
+  /* ==================== MODALES Y CONFIRMACIONES ==================== */
+  window.openModal = function(id) { var el = $(id); if (el) el.classList.remove("hidden"); };
+  window.closeModal = function(id) { var el = $(id); if (el) el.classList.add("hidden"); };
+
+  function openConfirm(title, bodyHtml, btns) {
+    $("confTitle").innerHTML = title;
+    $("confBody").innerHTML = bodyHtml;
+    var box = $("confBtns");
+    box.innerHTML = "";
+    (btns || []).forEach(function(b) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn " + (b.cls || "btn-outline");
+      btn.textContent = b.label;
+      btn.onclick = function() {
+        window.closeModal("confirmModal");
+        if (typeof b.onClick === "function") b.onClick();
+      };
+      box.appendChild(btn);
+    });
+    window.openModal("confirmModal");
+  }
+
+  function requireOwnerPin(title, detailHtml, onOk) {
+    $("apTitle").innerHTML = title;
+    $("apDetail").innerHTML = detailHtml;
+    $("apInput").value = "";
+    $("apErr").textContent = "";
+    $("apConfirmBtn").onclick = function() {
+      if ($("apInput").value === "2026") {
+        window.closeModal("adminPinModal");
+        if (typeof onOk === "function") onOk();
+      } else {
+        $("apErr").textContent = "⛔ PIN de propietario incorrecto (2026).";
+      }
+    };
+    window.openModal("adminPinModal");
   }
 
   /* ==================== NAVEGACIÓN Y RENDER GENERAL ==================== */
@@ -1853,8 +1912,13 @@
   };
 
   window.exportJSON = function() {
-    downloadFile("respaldo_bodegon_" + state.weekCode + ".json", "application/json", JSON.stringify(state, null, 2));
-    toast("⬇️ Respaldo .JSON descargado");
+    try {
+      var payload = JSON.stringify(state, null, 2);
+      downloadFile("respaldo_bodegon_" + state.weekCode + ".json", "application/json", payload);
+      toast("⬇️ Respaldo .JSON descargado (" + (state.products ? state.products.length : 0) + " art.)");
+    } catch (e) {
+      toast("⚠️ Error al generar el respaldo .JSON");
+    }
   };
 
   window.triggerImportJSON = function() {
@@ -1898,14 +1962,19 @@
       var reader = new FileReader();
       reader.onload = function(ev) {
         try {
-          var raw = String(ev.target.result || "");
+          var raw = String(ev.target.result || "").replace(/^\uFEFF/, "").trim();
           var parsed = JSON.parse(raw);
           state = normalizeState(parsed, raw);
-          logAudit("Respaldo .JSON importado (" + file.name + ")");
-          saveState(); renderAll(); toast("✅ Respaldo .JSON importado");
+          logAudit("Respaldo .JSON importado (" + file.name + " · " + state.products.length + " art.)");
+          saveState();
+          renderAll();
+          toast("✅ Respaldo importado: " + state.products.length + " artículos");
         } catch (err) {
-          toast("⚠️ Archivo .JSON inválido");
+          toast("⚠️ Error al leer .JSON: archivo corrupto o no válido");
         }
+      };
+      reader.onerror = function() {
+        toast("⚠️ No se pudo abrir el archivo seleccionado");
       };
       reader.readAsText(file);
     });
