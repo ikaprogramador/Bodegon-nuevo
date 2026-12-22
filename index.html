@@ -726,6 +726,8 @@
   var activeTab = 1;
   var draftItems = [];
   var sugReach = 1.5;
+  var editingExpenseId = null;
+  var expenseFilter = "all";
 
   function createDefaultState() {
     var d0 = todayIso(0), d1 = todayIso(-1), d2 = todayIso(-2);
@@ -738,561 +740,563 @@
         pctExpensesSales: 3.5,
         waccAnnual: 18.0
       },
+      expenses: [
+        { id: "ex1", name: "Alquiler de Local (Semanal)", type: "fixed", mode: "usd", amount: 90.00 },
+        { id: "ex2", name: "Nómina y Apoyo Operativo", type: "fixed", mode: "usd", amount: 55.00 },
+        { id: "ex3", name: "Electricidad, Agua e Internet", type: "fixed", mode: "usd", amount: 20.00 },
+        { id: "ex4", name: "Comisiones Bancarias / Punto de Venta", type: "variable", mode: "pct", amount: 3.5 },
+        { id: "ex5", name: "Bolsas, Hielo y Descartables", type: "variable", mode: "usd", amount: 18.00 }
+      ],
       products: [
-        { id: "p1", name: "Polar Pilsen Retornable 36x222ml", category: "Cervezas", supplier: "Empresas Polar", unitsPerBox: 36, costBox: 24.00, priceUnit: 0.95, initBoxes: 14, initUnits: 12, finalBoxes: 3, finalUnits: 6, finalCounted: true, abc: "A", batches: [{ date: "2026-12-10", qtyUnits: 516, unitCost: 24 / 36 }] },
-        { id: "p2", name: "Zulia Lata 24x355ml", category: "Cervezas", supplier: "Empresas Polar", unitsPerBox: 24, costBox: 21.60, priceUnit: 1.25, initBoxes: 8, initUnits: 0, finalBoxes: 2, finalUnits: 6, finalCounted: true, abc: "A", batches: [{ date: "2026-12-11", qtyUnits: 192, unitCost: 21.6 / 24 }] },
-        { id: "p3", name: "Ron Cacique 500 12x0.75L", category: "Rones", supplier: "Diageo / Distribuidora Central", unitsPerBox: 12, costBox: 108.00, priceUnit: 12.00, initBoxes: 4, initUnits: 0, finalBoxes: 1, finalUnits: 4, finalCounted: true, abc: "A", batches: [{ date: "2026-12-09", qtyUnits: 48, unitCost: 9.00 }] },
-        { id: "p4", name: "Ron Santa Teresa Linaje 12x0.75L", category: "Rones", supplier: "Destilería Santa Teresa", unitsPerBox: 12, costBox: 120.00, priceUnit: 13.50, initBoxes: 3, initUnits: 6, finalBoxes: 1, finalUnits: 2, finalCounted: true, abc: "A", batches: [{ date: "2026-12-09", qtyUnits: 42, unitCost: 10.00 }] },
-        { id: "p5", name: "Whisky Old Parr 12 Años 12x0.75L", category: "Whiskies", supplier: "Diageo / Distribuidora Central", unitsPerBox: 12, costBox: 312.00, priceUnit: 34.00, initBoxes: 1, initUnits: 4, finalBoxes: 0, finalUnits: 9, finalCounted: true, abc: "B", batches: [{ date: "2026-12-05", qtyUnits: 16, unitCost: 26.00 }] },
-        { id: "p6", name: "Vodka Gordon's 12x0.75L", category: "Destilados", supplier: "Diageo / Distribuidora Central", unitsPerBox: 12, costBox: 126.00, priceUnit: 14.50, initBoxes: 1, initUnits: 6, finalBoxes: 1, finalUnits: 0, finalCounted: true, abc: "B", batches: [{ date: "2026-12-08", qtyUnits: 18, unitCost: 10.50 }] },
-        { id: "p7", name: "Anís Cartujo 12x0.75L", category: "Destilados", supplier: "Licorería Maracay", unitsPerBox: 12, costBox: 66.00, priceUnit: 7.50, initBoxes: 3, initUnits: 0, finalBoxes: 1, finalUnits: 3, finalCounted: true, abc: "A", batches: [{ date: "2026-12-12", qtyUnits: 36, unitCost: 5.50 }] },
-        { id: "p8", name: "Vino Gato Negro 12x0.75L", category: "Vinos", supplier: "Licorería Maracay", unitsPerBox: 12, costBox: 72.00, priceUnit: 8.50, initBoxes: 2, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, abc: "C", batches: [{ date: "2026-12-12", qtyUnits: 24, unitCost: 6.00 }] },
-        { id: "p9", name: "Hielo 5Kg (Bolsa)", category: "Mezcladores", supplier: "Licorería Maracay", unitsPerBox: 1, costBox: 0.90, priceUnit: 1.80, initBoxes: 0, initUnits: 50, finalBoxes: 0, finalUnits: 14, finalCounted: true, abc: "A", batches: [{ date: "2026-12-18", qtyUnits: 50, unitCost: 0.90 }] },
-        { id: "p10", name: "Refresco Pepsi 2L (6u)", category: "Mezcladores", supplier: "Empresas Polar", unitsPerBox: 6, costBox: 8.40, priceUnit: 2.00, initBoxes: 10, initUnits: 0, finalBoxes: 2, finalUnits: 2, finalCounted: true, abc: "B", batches: [{ date: "2026-12-14", qtyUnits: 60, unitCost: 1.40 }] }
+        { id: "p1", name: "Polar Pilsen Retornable 36x222ml", cat: "Cervezas", supplier: "Empresas Polar", upb: 36, abc: "A", costBox: 22.50, pvpUnit: 1.00, initU: 144, finalU: null, batches: [{ qty: 144, costUnit: 22.50 / 36 }] },
+        { id: "p2", name: "Solera Verde 24x330ml", cat: "Cervezas", supplier: "Empresas Polar", upb: 24, abc: "A", costBox: 21.60, pvpUnit: 1.35, initU: 72, finalU: null, batches: [{ qty: 72, costUnit: 21.60 / 24 }] },
+        { id: "p3", name: "Ron Cacique 700ml", cat: "Licores", supplier: "Diageo Venezuela", upb: 12, abc: "A", costBox: 84.00, pvpUnit: 10.50, initU: 24, finalU: null, batches: [{ qty: 24, costUnit: 84.00 / 12 }] },
+        { id: "p4", name: "Agua Mineral 24x500ml", cat: "Bebidas", supplier: "Distribuidora Centro", upb: 24, abc: "B", costBox: 8.40, pvpUnit: 0.60, initU: 48, finalU: null, batches: [{ qty: 48, costUnit: 8.40 / 24 }] },
+        { id: "p5", name: "Hielo en Bolsa 5kg", cat: "Varios", supplier: "Hielo Polar", upb: 1, abc: "C", costBox: 1.50, pvpUnit: 2.00, initU: 20, finalU: null, batches: [{ qty: 20, costUnit: 1.50 }] }
       ],
       purchases: [
-        { id: "pu1", invoiceId: "INV-101", invoiceNum: "FAC-88412", date: d2, supplier: "Empresas Polar", condition: "credit", productId: "p1", boxes: 6, units: 0, costBox: 24.00, totalCost: 144.00 },
-        { id: "pu2", invoiceId: "INV-101", invoiceNum: "FAC-88412", date: d2, supplier: "Empresas Polar", condition: "credit", productId: "p2", boxes: 4, units: 0, costBox: 21.60, totalCost: 86.40 },
-        { id: "pu3", invoiceId: "INV-102", invoiceNum: "FAC-3091", date: d1, supplier: "Licorería Maracay", condition: "cash", productId: "p7", boxes: 2, units: 0, costBox: 66.00, totalCost: 132.00 }
+        { id: "pur1", num: "FAC-1001", supplier: "Empresas Polar", date: d2, cond: "cash", total: 67.50, items: [{ prodId: "p1", name: "Polar Pilsen Retornable 36x222ml", qtyU: 108, costBox: 22.50, costUnit: 22.50 / 36 }] }
       ],
       payables: [
-        { id: "INV-101", invoiceNum: "FAC-88412", supplier: "Empresas Polar", date: d2, total: 230.40, paid: 80.00, payments: [{ date: d1, amount: 80.00, note: "Pago Móvil #4412" }] }
+        { id: "cxp1", num: "FAC-1002", supplier: "Diageo Venezuela", date: d1, cond: "credit", total: 168.00, paid: 50.00, payments: [{ date: d1, amount: 50.00, note: "Abono inicial" }] }
       ],
       weeklyCash: {
-        usdCash: 540.00,
-        zelle: 310.00,
-        posUsd: 420.00,
-        pmUsd: 290.00,
-        otherUsd: 65.00,
-        outUsd: 45.00,
-        note: "Hielo, bolsas y transporte semanal"
+        cashUsd: 0,
+        zelleUsd: 0,
+        posUsd: 0,
+        pmUsd: 0,
+        otherUsd: 0,
+        outUsd: 0,
+        note: ""
       },
-      history: [
-        { weekCode: "202649", closedAt: "2026-12-01", salesUsd: 1850.00, cogsUsd: 1240.00, netProfitUsd: 380.25, cashUsd: 1845.00, cashOutUsd: 40.00, cashNetUsd: 1805.00, itemsSnapshot: [{ id: "p1", soldU: 432 }, { id: "p2", soldU: 144 }, { id: "p3", soldU: 30 }, { id: "p4", soldU: 24 }, { id: "p5", soldU: 6 }, { id: "p7", soldU: 24 }, { id: "p9", soldU: 35 }, { id: "p10", soldU: 42 }] },
-        { weekCode: "202650", closedAt: "2026-12-08", salesUsd: 2040.00, cogsUsd: 1365.00, netProfitUsd: 438.60, cashUsd: 2040.00, cashOutUsd: 55.00, cashNetUsd: 1985.00, itemsSnapshot: [{ id: "p1", soldU: 468 }, { id: "p2", soldU: 168 }, { id: "p3", soldU: 34 }, { id: "p4", soldU: 28 }, { id: "p5", soldU: 7 }, { id: "p7", soldU: 28 }, { id: "p9", soldU: 38 }, { id: "p10", soldU: 48 }] },
-        { weekCode: "202651", closedAt: "2026-12-15", salesUsd: 2195.00, cogsUsd: 1470.00, netProfitUsd: 483.18, cashUsd: 2188.00, cashOutUsd: 48.00, cashNetUsd: 2140.00, itemsSnapshot: [{ id: "p1", soldU: 504 }, { id: "p2", soldU: 180 }, { id: "p3", soldU: 36 }, { id: "p4", soldU: 30 }, { id: "p5", soldU: 8 }, { id: "p7", soldU: 30 }, { id: "p9", soldU: 40 }, { id: "p10", soldU: 50 }] }
-      ],
-      auditLog: [{ at: d0 + " 08:30", msg: "Sistema inicializado (100% $ USD, 7 pestañas y motor FIFO)" }]
+      history: [],
+      auditLog: [
+        { date: d0, text: "Sistema inicializado con datos de prueba en $ USD." }
+      ]
     };
   }
 
-  function migrateState(raw) {
+  function normalizeState(src, raw) {
     var def = createDefaultState();
-    var src = (raw && raw.state) ? raw.state : (raw || {});
-    var st = Object.assign({}, def, src);
-    st.params = Object.assign({}, def.params, src.params || {});
-    st.products = Array.isArray(src.products) ? src.products : def.products;
-    st.products.forEach(function(p) {
-      p.unitsPerBox = Math.max(1, Math.floor(num(p.unitsPerBox, 1)));
-      p.costBox = Math.max(0, num(p.costBox, 0));
-      p.priceUnit = Math.max(0, num(p.priceUnit, 0));
-      p.supplier = p.supplier || "Sin Proveedor";
-      p.abc = p.abc || "B";
-      var rawBatches = Array.isArray(p.batches) ? p.batches : (Array.isArray(p.lots) ? p.lots : null);
-      if (!rawBatches) {
-        var initU = (num(p.initBoxes, 0) * p.unitsPerBox) + num(p.initUnits, 0);
-        p.batches = initU > 0 ? [{ date: todayIso(-5), qtyUnits: initU, unitCost: p.costBox / p.unitsPerBox }] : [];
-      } else {
-        p.batches = rawBatches;
-      }
-    });
-    st.purchases = Array.isArray(src.purchases) ? src.purchases : [];
-    st.payables = Array.isArray(src.payables) ? src.payables : [];
-    if (src.weeklyCash && typeof src.weeklyCash === "object") {
-      st.weeklyCash = Object.assign({ usdCash: 0, zelle: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" }, src.weeklyCash);
-    } else if (Array.isArray(src.cashClosings)) {
-      // Compatibilidad con respaldos anteriores: consolida montos a USD semanal
-      var agg = { usdCash: 0, zelle: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" };
-      src.cashClosings.filter(function(c) { return (c.weekCode || st.weekCode) === st.weekCode; }).forEach(function(c) {
-        var r = Math.max(0.01, num(c.rateBod, 58));
-        agg.usdCash += num(c.usdCash, 0);
-        agg.zelle += num(c.zelle, 0);
-        agg.posUsd += num(c.posUsd, num(c.posBs, 0) / r);
-        agg.pmUsd += num(c.pmUsd, num(c.pmBs, 0) / r);
-        agg.otherUsd += num(c.otherUsd, (num(c.bsCash, 0) + num(c.bioBs, 0)) / r);
-        agg.outUsd += num(c.outUsd, 0);
-      });
-      st.weeklyCash = agg;
-    } else {
-      st.weeklyCash = Object.assign({}, def.weeklyCash);
-    }
+    src = (src && typeof src === "object") ? src : {};
+    var st = {
+      weekCode: String(src.weekCode || def.weekCode).replace(/\D/g, "").slice(0, 6) || def.weekCode,
+      params: Object.assign({}, def.params, src.params || {}),
+      products: Array.isArray(src.products) && src.products.length ? src.products : def.products,
+      purchases: Array.isArray(src.purchases) ? src.purchases : [],
+      payables: Array.isArray(src.payables) ? src.payables : [],
+      weeklyCash: Object.assign({}, def.weeklyCash, src.weeklyCash || {}),
+      history: [],
+      auditLog: []
+    };
     st.history = Array.isArray(src.history) ? src.history : [];
     st.auditLog = Array.isArray(src.auditLog) ? src.auditLog : def.auditLog;
+    if (Array.isArray(src.expenses)) {
+      st.expenses = src.expenses.map(function(ex, idx) {
+        return {
+          id: ex.id || ("ex_" + Date.now() + "_" + idx),
+          name: String(ex.name || "Gasto Operativo").trim(),
+          type: ex.type === "variable" ? "variable" : "fixed",
+          mode: ex.mode === "pct" ? "pct" : "usd",
+          amount: Math.max(0, num(ex.amount, 0))
+        };
+      });
+    } else if (raw && (src.params && (src.params.fixedExpensesWeekly != null || src.params.pctExpensesSales != null))) {
+      st.expenses = [];
+      var legFix = Math.max(0, num(src.params.fixedExpensesWeekly, 0));
+      var legPct = Math.max(0, num(src.params.pctExpensesSales, 0));
+      if (legFix > 0) st.expenses.push({ id: "ex_leg_fix", name: "Gastos Fijos Semanales (Importado)", type: "fixed", mode: "usd", amount: legFix });
+      if (legPct > 0) st.expenses.push({ id: "ex_leg_pct", name: "Gastos Variables % s/Ventas (Importado)", type: "variable", mode: "pct", amount: legPct });
+    } else {
+      st.expenses = def.expenses.slice();
+    }
     return st;
   }
 
   function loadState() {
-    var raw = store.get(STORAGE_KEY);
-    if (!raw) { state = createDefaultState(); return; }
-    try { state = migrateState(JSON.parse(raw)); }
-    catch (e) { state = createDefaultState(); }
-  }
-  function saveState() { store.set(STORAGE_KEY, JSON.stringify(state)); }
-  function logAudit(msg) {
-    state.auditLog.unshift({ at: todayIso(0) + " " + new Date().toTimeString().slice(0, 5), msg: msg });
-    if (state.auditLog.length > 50) state.auditLog.length = 50;
+    try {
+      var raw = store.get(STORAGE_KEY);
+      if (!raw) { state = createDefaultState(); return; }
+      var parsed = JSON.parse(raw);
+      state = normalizeState(parsed, raw);
+    } catch (e) {
+      state = createDefaultState();
+    }
   }
 
-  /* ==================== PIN INFALIBLE ==================== */
-  function renderPinDots() {
-    var box = $("pinDots"); if (!box) return;
-    var n = Math.max(4, Math.min(6, pinBuf.length)), h = "";
-    for (var i = 0; i < n; i++) {
-      var f = i < pinBuf.length;
-      h += '<span style="width:14px;height:14px;border-radius:50%;border:2px solid ' + (f ? '#38bdf8' : '#475569') + ';background:' + (f ? '#38bdf8' : 'transparent') + ';display:inline-block;"></span>';
-    }
-    box.innerHTML = h;
+  function saveState() {
+    try { store.set(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
-  window.pinPress = function(d) { if (pinBuf.length >= 6) return; pinBuf += String(d); $("pinMsg").textContent = ""; renderPinDots(); };
-  window.pinBackspace = function() { pinBuf = pinBuf.slice(0, -1); renderPinDots(); };
-  window.pinClear = function() { pinBuf = ""; $("pinMsg").textContent = ""; renderPinDots(); };
-  window.pinSubmit = function() {
-    if (pinBuf === "2026") role = "owner";
-    else if (pinBuf === "0000") role = "staff";
-    else { $("pinMsg").textContent = "⛔ PIN incorrecto (Propietario: 2026 / Encargado: 0000)"; pinBuf = ""; renderPinDots(); return; }
-    pinBuf = ""; renderPinDots();
-    $("pinScreen").classList.add("hidden");
-    $("appShell").classList.remove("hidden");
-    applyRoleUI();
-    syncCajaInputs();
-    window.switchTab(1);
+
+  function logAudit(text) {
+    state.auditLog = state.auditLog || [];
+    state.auditLog.unshift({ date: todayIso(0), text: String(text || "") });
+    if (state.auditLog.length > 60) state.auditLog.length = 60;
+  }
+
+  /* ==================== TECLADO NUMÉRICO Y SESIÓN ==================== */
+  function renderPinDots() {
+    var box = $("pinDots");
+    if (!box) return;
+    var html = "";
+    for (var i = 0; i < 4; i++) {
+      var filled = i < pinBuf.length;
+      html += '<span style="width:14px;height:14px;border-radius:999px;border:2px solid #38bdf8;background:' + (filled ? "#38bdf8" : "transparent") + ';display:inline-block;"></span>';
+    }
+    box.innerHTML = html;
+  }
+
+  function setPinMsg(txt, isOk) {
+    var el = $("pinMsg");
+    if (!el) return;
+    el.textContent = txt || "";
+    el.style.color = isOk ? "#34d399" : "#f87171";
+  }
+
+  window.pinPress = function(d) {
+    var digit = String(d || "").replace(/\D/g, "").slice(0, 1);
+    if (!digit || pinBuf.length >= 4) return;
+    pinBuf += digit;
+    setPinMsg("");
+    renderPinDots();
+    if (pinBuf.length === 4) {
+      setTimeout(function() { window.pinSubmit(); }, 110);
+    }
   };
+
+  window.pinBackspace = function() {
+    pinBuf = pinBuf.slice(0, -1);
+    setPinMsg("");
+    renderPinDots();
+  };
+
+  window.pinClear = function() {
+    pinBuf = "";
+    setPinMsg("");
+    renderPinDots();
+  };
+
+  window.pinSubmit = function() {
+    if (pinBuf === "2026") {
+      role = "owner";
+      pinBuf = "";
+      renderPinDots();
+      setPinMsg("");
+      $("pinScreen").classList.add("hidden");
+      $("appShell").classList.remove("hidden");
+      window.switchTab(1);
+      toast("👑 Bienvenido, Propietario");
+    } else if (pinBuf === "0000") {
+      role = "staff";
+      pinBuf = "";
+      renderPinDots();
+      setPinMsg("");
+      $("pinScreen").classList.add("hidden");
+      $("appShell").classList.remove("hidden");
+      window.switchTab(3);
+      toast("🧑‍💼 Bienvenido, Encargado");
+    } else {
+      setPinMsg("⛔ PIN incorrecto. Usa 2026 o 0000.");
+      pinBuf = "";
+      renderPinDots();
+    }
+  };
+
   window.lockSession = function() {
-    role = null; pinBuf = ""; renderPinDots();
+    role = null;
+    pinBuf = "";
+    renderPinDots();
+    setPinMsg("");
     $("appShell").classList.add("hidden");
     $("pinScreen").classList.remove("hidden");
   };
 
-  function applyRoleUI() {
-    var isOwner = role === "owner";
-    document.querySelectorAll(".tab-btn").forEach(function(b) {
-      var t = parseInt(b.getAttribute("data-tab"), 10);
-      // Encargado: Tablero (1), Caja (3), Inventario (4), Compras (5)
-      var allow = isOwner || (t === 1 || t === 3 || t === 4 || t === 5);
-      b.classList.toggle("hidden", !allow);
-    });
-  }
+  document.addEventListener("keydown", function(ev) {
+    var pinScreen = $("pinScreen");
+    if (!pinScreen || pinScreen.classList.contains("hidden")) return;
+    if (ev.key >= "0" && ev.key <= "9") { ev.preventDefault(); window.pinPress(ev.key); }
+    else if (ev.key === "Backspace") { ev.preventDefault(); window.pinBackspace(); }
+    else if (ev.key === "Enter") { ev.preventDefault(); window.pinSubmit(); }
+    else if (ev.key === "Escape") { ev.preventDefault(); window.pinClear(); }
+  });
 
-  /* ==================== MOTOR FIFO Y CÁLCULOS ==================== */
+  /* ==================== CÁLCULOS FIFO Y CAJA ==================== */
   function calcWeeklyCash(wc) {
-    var c = wc || {};
-    var usdCash = Math.max(0, num(c.usdCash, 0));
-    var zelle = Math.max(0, num(c.zelle, 0));
-    var posUsd = Math.max(0, num(c.posUsd, 0));
-    var pmUsd = Math.max(0, num(c.pmUsd, 0));
-    var otherUsd = Math.max(0, num(c.otherUsd, 0));
-    var outUsd = Math.max(0, num(c.outUsd, 0));
-    var grossUsd = usdCash + zelle + posUsd + pmUsd + otherUsd;
+    wc = wc || {};
+    var cashUsd = Math.max(0, num(wc.cashUsd, 0));
+    var zelleUsd = Math.max(0, num(wc.zelleUsd, 0));
+    var posUsd = Math.max(0, num(wc.posUsd, 0));
+    var pmUsd = Math.max(0, num(wc.pmUsd, 0));
+    var otherUsd = Math.max(0, num(wc.otherUsd, 0));
+    var outUsd = Math.max(0, num(wc.outUsd, 0));
+    var grossUsd = cashUsd + zelleUsd + posUsd + pmUsd + otherUsd;
     var netUsd = grossUsd - outUsd;
-    return { usdCash: usdCash, zelle: zelle, posUsd: posUsd, pmUsd: pmUsd, otherUsd: otherUsd, grossUsd: grossUsd, outUsd: outUsd, netUsd: netUsd, note: c.note || "" };
+    return { cashUsd: cashUsd, zelleUsd: zelleUsd, posUsd: posUsd, pmUsd: pmUsd, otherUsd: otherUsd, outUsd: outUsd, grossUsd: grossUsd, netUsd: netUsd };
   }
 
   function computeAll() {
     var pMap = {};
+    var counted = 0, surpluses = 0, fifoMismatches = 0, priceWarns = 0, lowA = 0;
     var salesUsd = 0, possibleSalesUsd = 0, cogsUsd = 0, stockCostUsd = 0, purchasesUsd = 0;
-    var counted = 0, surpluses = [], fifoMismatches = [], priceWarns = [], lowA = [];
 
-    state.purchases.forEach(function(pu) { purchasesUsd += num(pu.totalCost, 0); });
+    (state.purchases || []).forEach(function(pur) { purchasesUsd += num(pur.total, 0); });
 
-    state.products.forEach(function(p) {
-      var upb = Math.max(1, Math.floor(num(p.unitsPerBox, 1)));
-      var costU = num(p.costBox, 0) / upb;
-      var priceU = num(p.priceUnit, 0);
-      var initU = (num(p.initBoxes, 0) * upb) + num(p.initUnits, 0);
-      var pPurs = state.purchases.filter(function(pu) { return pu.productId === p.id; });
-      var purU = pPurs.reduce(function(a, pu) { return a + (num(pu.boxes, 0) * upb) + num(pu.units, 0); }, 0);
-      var availU = initU + purU;
-      var finalU = p.finalCounted ? ((num(p.finalBoxes, 0) * upb) + num(p.finalUnits, 0)) : null;
-      if (p.finalCounted) counted++;
-
-      var batchSum = (p.batches || []).reduce(function(a, b) { return a + num(b.qtyUnits, 0); }, 0);
-      if (Math.abs(batchSum - initU) > 1) fifoMismatches.push(p.name);
-      if (priceU <= costU && costU > 0) priceWarns.push(p.name);
-
-      // Cola FIFO interna
-      var q = (p.batches || []).map(function(b) { return { date: b.date || "2026-01-01", qtyUnits: num(b.qtyUnits, 0), unitCost: num(b.unitCost, costU) }; });
-      pPurs.forEach(function(pu) {
-        var u = (num(pu.boxes, 0) * upb) + num(pu.units, 0);
-        if (u > 0) q.push({ date: pu.date || todayIso(0), qtyUnits: u, unitCost: num(pu.costBox, p.costBox) / upb });
+    (state.products || []).forEach(function(p) {
+      var upb = Math.max(1, Math.floor(num(p.upb, 1)));
+      var initU = Math.max(0, Math.round(num(p.initU, 0)));
+      var purU = 0;
+      (state.purchases || []).forEach(function(pur) {
+        (pur.items || []).forEach(function(it) { if (it.prodId === p.id) purU += Math.max(0, Math.round(num(it.qtyU, 0))); });
       });
-      q.sort(function(a, b) { return String(a.date).localeCompare(String(b.date)); });
-
-      var soldU = 0, surplusU = 0, pSales = 0, pCogs = 0;
-      if (finalU !== null) {
-        if (finalU > availU) {
-          surplusU = finalU - availU;
-          surpluses.push({ p: p, surplusU: surplusU, upb: upb });
-        } else {
-          soldU = availU - finalU;
-          pSales = soldU * priceU;
-          var rem = soldU;
-          for (var i = 0; i < q.length && rem > 0; i++) {
-            var tk = Math.min(q[i].qtyUnits, rem);
-            q[i].qtyUnits -= tk; rem -= tk;
-            pCogs += tk * q[i].unitCost;
-          }
-          if (rem > 0) pCogs += rem * costU;
-        }
+      var availU = initU + purU;
+      var hasFinal = p.finalU !== null && p.finalU !== undefined && p.finalU !== "";
+      var finalU = hasFinal ? Math.max(0, Math.round(num(p.finalU, 0))) : null;
+      var surplusU = (hasFinal && finalU > availU) ? (finalU - availU) : 0;
+      if (hasFinal) {
+        counted++;
+        if (surplusU > 0) surpluses++;
       }
-      var remBatches = q.filter(function(b) { return b.qtyUnits > 0; });
-      var stockNowU = finalU !== null ? finalU : availU;
-      var valFifo = remBatches.reduce(function(a, b) { return a + (b.qtyUnits * b.unitCost); }, 0) + (surplusU * costU);
+      var stockNowU = hasFinal ? finalU : availU;
+      var soldU = hasFinal ? Math.max(0, availU - finalU) : 0;
+
+      // Motor FIFO interno
+      var batches = Array.isArray(p.batches) && p.batches.length
+        ? p.batches.map(function(b) { return { qty: Math.max(0, num(b.qty, 0)), costUnit: Math.max(0, num(b.costUnit, num(p.costBox, 0) / upb)) }; })
+        : [{ qty: availU, costUnit: num(p.costBox, 0) / upb }];
+      var remToConsume = soldU;
+      var pCogs = 0;
+      for (var i = 0; i < batches.length && remToConsume > 0; i++) {
+        var take = Math.min(batches[i].qty, remToConsume);
+        pCogs += take * batches[i].costUnit;
+        batches[i].qty -= take;
+        remToConsume -= take;
+      }
+      var remBatches = batches.filter(function(b) { return b.qty > 0.0001; });
+      var pStockCost = remBatches.reduce(function(a, b) { return a + (b.qty * b.costUnit); }, 0);
+      if (!hasFinal) pStockCost = availU * (num(p.costBox, 0) / upb);
+
+      var pvp = num(p.pvpUnit, 0);
+      var pSales = soldU * pvp;
+      var pPossible = stockNowU * pvp;
+      if (pvp > 0 && (num(p.costBox, 0) / upb) >= pvp) priceWarns++;
+      if (p.abc === "A" && stockNowU <= upb) lowA++;
 
       salesUsd += pSales;
-      possibleSalesUsd += availU * priceU;
+      possibleSalesUsd += pPossible;
       cogsUsd += pCogs;
-      stockCostUsd += valFifo;
-      if (p.abc === "A" && stockNowU <= upb * 1.5) lowA.push(p.name);
+      stockCostUsd += pStockCost;
 
-      pMap[p.id] = { p: p, upb: upb, initU: initU, purU: purU, availU: availU, finalU: finalU, stockNowU: stockNowU, soldU: soldU, surplusU: surplusU, salesUsd: pSales, cogsUsd: pCogs, remBatches: remBatches };
+      pMap[p.id] = { p: p, upb: upb, hasFinal: hasFinal, initU: initU, purU: purU, availU: availU, finalU: finalU, stockNowU: stockNowU, soldU: soldU, surplusU: surplusU, salesUsd: pSales, cogsUsd: pCogs, remBatches: remBatches };
     });
 
-    var fixedExp = num(state.params.fixedExpensesWeekly, 165);
-    var pctRate = num(state.params.pctExpensesSales, 3.5);
-    var pctExp = salesUsd * (pctRate / 100);
+    var fixedExp = 0, varExp = 0, fixedUsdBase = 0, pctRate = 0;
+    (state.expenses || []).forEach(function(ex) {
+      var amt = Math.max(0, num(ex.amount, 0));
+      var calcUsd = ex.mode === "pct" ? (salesUsd * (amt / 100)) : amt;
+      if (ex.mode === "pct") pctRate += amt;
+      else fixedUsdBase += amt;
+      if (ex.type === "variable") varExp += calcUsd;
+      else fixedExp += calcUsd;
+    });
+    var totalExp = fixedExp + varExp;
     var grossProfit = salesUsd - cogsUsd;
-    var netProfit = grossProfit - fixedExp - pctExp;
+    var netProfit = grossProfit - totalExp;
 
     var cj = calcWeeklyCash(state.weeklyCash);
-    var cxpPending = state.payables.reduce(function(a, inv) { return a + Math.max(0, num(inv.total, 0) - num(inv.paid, 0)); }, 0);
+    var cxpPending = (state.payables || []).reduce(function(a, inv) { return a + Math.max(0, num(inv.total, 0) - num(inv.paid, 0)); }, 0);
 
     return {
       pMap: pMap, counted: counted, surpluses: surpluses, fifoMismatches: fifoMismatches, priceWarns: priceWarns, lowA: lowA,
       salesUsd: salesUsd, possibleSalesUsd: possibleSalesUsd, cogsUsd: cogsUsd, stockCostUsd: stockCostUsd, purchasesUsd: purchasesUsd,
-      fixedExp: fixedExp, pctRate: pctRate, pctExp: pctExp, grossProfit: grossProfit, netProfit: netProfit,
+      fixedExp: fixedExp, varExp: varExp, totalExp: totalExp, fixedUsdBase: fixedUsdBase, pctRate: pctRate, pctExp: varExp, grossProfit: grossProfit, netProfit: netProfit,
       caja: cj, cajaGrossUsd: cj.grossUsd, cajaOutUsd: cj.outUsd, cajaNetUsd: cj.netUsd, cxpPending: cxpPending
     };
   }
 
-  /* ==================== 1. TABLERO ==================== */
-  function renderTab1(m) {
-    var pending = state.products.length - m.counted;
-    var cajaDiff = m.cajaGrossUsd - m.salesUsd;
-    var warns = [];
-
-    if (m.surpluses.length) {
-      warns.push('<div class="alert a-red" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;"><span>⚠️ <strong>Sobrantes de Inventario (' + m.surpluses.length + '):</strong> ' + m.surpluses.map(function(s) { return esc(s.p.name) + ' (+' + fmtBU(s.surplusU, s.upb) + ')'; }).join(', ') + '</span><button type="button" class="xs-btn btn-danger" onclick="window.jumpInv(\'surplus\')">🔍 Ver Sobrantes</button></div>');
-    }
-    if (pending > 0) {
-      warns.push('<div class="alert a-amber" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;"><span>🔴 <strong>Conteos Físicos Pendientes:</strong> Faltan <strong>' + pending + '</strong> de ' + state.products.length + ' artículos.</span><button type="button" class="xs-btn btn-amber" onclick="window.jumpInv(\'pending\')">📦 Contar</button></div>');
-    }
-    if (Math.abs(cajaDiff) > 5 && (m.cajaGrossUsd > 0 || m.salesUsd > 0)) {
-      warns.push('<div class="alert ' + (cajaDiff < 0 ? 'a-red' : 'a-amber') + '" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;"><span>🛡️ <strong>Descuadre Caja vs. Inventario:</strong> Caja (' + fmt$(m.cajaGrossUsd) + ') vs. Inventario (' + fmt$(m.salesUsd) + ') → <strong>' + (cajaDiff >= 0 ? '+' : '') + fmt$(cajaDiff) + '</strong></span><button type="button" class="xs-btn btn-primary" onclick="window.switchTab(3)">💵 Ir a Caja</button></div>');
-    }
-    if (m.fifoMismatches.length || m.priceWarns.length) {
-      warns.push('<div class="alert a-amber">🛡️ <strong>Integridad Interna:</strong> ' + (m.fifoMismatches.length ? ('Desfase FIFO en ' + m.fifoMismatches.length + ' art. ') : '') + (m.priceWarns.length ? ('PVP ≤ Costo en: ' + esc(m.priceWarns.join(', '))) : '') + '</div>');
-    }
-    if (m.lowA.length) {
-      warns.push('<div class="alert a-cyan" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;"><span>🔥 <strong>Stock Bajo en Clase A (' + m.lowA.length + '):</strong> ' + esc(m.lowA.slice(0, 4).join(', ')) + '</span><button type="button" class="xs-btn btn-primary" onclick="window.switchTab(5)">🛒 Compras Sugeridas</button></div>');
-    }
-
-    var auditCard = warns.length
-      ? '<div class="card"><div class="card-title">🛡️ Advertencias de Auditoría e Integridad</div>' + warns.join("") + '</div>'
-      : '<div class="alert a-green">✅ <strong>Cuadre Limpio:</strong> Sin sobrantes, sin desfases FIFO ni pendientes de conteo.</div>';
-
-    // Ventas por categoría
-    var cMap = {};
-    state.products.forEach(function(p) {
-      var cat = p.category || "Otros", r = m.pMap[p.id];
-      if (!cMap[cat]) cMap[cat] = { cat: cat, sales: 0 };
-      cMap[cat].sales += r.salesUsd;
+  /* ==================== NAVEGACIÓN Y RENDER GENERAL ==================== */
+  window.switchTab = function(t) {
+    activeTab = Number(t) || 1;
+    if (role === "staff" && [1, 2, 6, 7].indexOf(activeTab) !== -1) activeTab = 3;
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      var bt = Number(btn.getAttribute("data-tab"));
+      var allowed = !(role === "staff" && [1, 2, 6, 7].indexOf(bt) !== -1);
+      btn.classList.toggle("hidden", !allowed);
+      btn.classList.toggle("active", bt === activeTab);
     });
-    var cats = Object.keys(cMap).map(function(k) { return cMap[k]; }).sort(function(a, b) { return b.sales - a.sales; });
-    var catRows = cats.map(function(c, i) {
-      var pct = m.salesUsd > 0 ? ((c.sales / m.salesUsd) * 100) : 0;
-      var col = CAT_COLORS[i % CAT_COLORS.length];
-      return '<div style="margin-bottom:0.65rem;"><div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:0.2rem;"><strong>' + esc(c.cat) + '</strong><span><strong class="c-green">' + fmt$(c.sales) + '</strong> <span class="muted">(' + pct.toFixed(1) + '%)</span></span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%;background:' + col + ';"></div></div></div>';
-    }).join("");
-
-    var logs = state.auditLog.slice(0, 8).map(function(l) {
-      return '<div style="font-size:0.78rem;padding:0.3rem 0;border-bottom:1px solid rgba(38,52,73,0.6);"><span class="muted">' + esc(l.at) + '</span> — ' + esc(l.msg) + '</div>';
-    }).join("");
-
-    var kpiHtml = role === "owner"
-      ? '<div class="kpi-grid">' +
-          '<div class="kpi-card"><div class="kpi-label">Ventas (Inventario)</div><div class="kpi-val c-green">' + fmt$(m.salesUsd) + '</div><div class="kpi-sub">Contados: ' + m.counted + '/' + state.products.length + '</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Caja Semanal ($ USD)</div><div class="kpi-val c-cyan">' + fmt$(m.cajaGrossUsd) + '</div><div class="kpi-sub">Neto: ' + fmt$(m.cajaNetUsd) + '</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Utilidad Neta Est.</div><div class="kpi-val ' + (m.netProfit >= 0 ? 'c-amber' : 'c-red') + '">' + fmt$(m.netProfit) + '</div><div class="kpi-sub">COGS FIFO interno</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Saldo CxP Pendiente</div><div class="kpi-val c-amber">' + fmt$(m.cxpPending) + '</div><div class="kpi-sub">Proveedores crédito</div></div>' +
-        '</div>'
-      : '<div class="kpi-grid cols-3">' +
-          '<div class="kpi-card"><div class="kpi-label">Conteo Físico</div><div class="kpi-val c-cyan">' + m.counted + '/' + state.products.length + '</div><div class="kpi-sub">Artículos contados</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Caja Semanal ($ USD)</div><div class="kpi-val c-green">' + fmt$(m.cajaGrossUsd) + '</div><div class="kpi-sub">Neto: ' + fmt$(m.cajaNetUsd) + '</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Sobrantes Detectados</div><div class="kpi-val ' + (m.surpluses.length ? 'c-red' : 'c-green') + '">' + m.surpluses.length + '</div><div class="kpi-sub">Auditoría rápida</div></div>' +
-        '</div>';
-
-    $("tab1Body").innerHTML = auditCard + kpiHtml +
-      '<div class="card"><div class="card-title"><span>📊 Ventas por Categoría</span><button type="button" class="xs-btn btn-success" onclick="window.copyTab1WA()">📋 Copiar Resumen WA</button></div>' + (catRows || '<div class="muted">Sin ventas registradas.</div>') + '</div>' +
-      '<div class="card"><div class="card-title">📝 Bitácora Reciente</div>' + (logs || '<div class="muted">Sin registros.</div>') + '</div>';
-  }
-  window.jumpInv = function(st) { $("invStatusFilter").value = st; window.switchTab(4); };
-  window.copyTab1WA = function() {
-    var m = computeAll();
-    var txt = "📊 *RESUMEN SEMANA " + state.weekCode + " — " + state.params.businessName + "*\n" +
-      "• Ventas Inventario: " + fmt$(m.salesUsd) + "\n• Caja Acumulada: " + fmt$(m.cajaGrossUsd) + "\n• CxP Pendiente: " + fmt$(m.cxpPending);
-    copyText(txt, "📋 Resumen copiado para WhatsApp");
+    document.querySelectorAll(".tab-panel").forEach(function(sec) {
+      sec.classList.toggle("active", sec.id === ("tab" + activeTab));
+    });
+    renderAll();
   };
 
-  /* ==================== 2. BALANCE (SOLO PROPIETARIO) ==================== */
+  function renderAll() {
+    try {
+      if (!state) loadState();
+      var m = computeAll();
+      if ($("hdrBizName")) $("hdrBizName").textContent = state.params.businessName || "Bodegón El Rincón del Ocho C.A.";
+      if ($("pinBizTitle")) $("pinBizTitle").textContent = state.params.businessName || "Bodegón El Rincón del Ocho C.A.";
+      if ($("hdrWeekBadge")) $("hdrWeekBadge").textContent = "Semana " + state.weekCode;
+      if ($("cajaWeekLbl")) $("cajaWeekLbl").textContent = "Semana " + state.weekCode;
+      if ($("hdrRoleBadge")) $("hdrRoleBadge").textContent = role === "owner" ? "👑 Propietario" : "🧑‍💼 Encargado";
+
+      if (activeTab === 1 && role === "owner") renderTab1(m);
+      else if (activeTab === 2 && role === "owner") renderTab2(m);
+      else if (activeTab === 3) renderTab3(m);
+      else if (activeTab === 4) renderTab4(m);
+      else if (activeTab === 5) renderTab5(m);
+      else if (activeTab === 6 && role === "owner") renderTab6(m);
+      else if (activeTab === 7 && role === "owner") renderTab7(m);
+    } catch (e) {
+      toast("⚠️ Error al renderizar vista");
+    }
+  }
+
+  /* ==================== 1. TABLERO ==================== */
+  function renderTab1(m) {
+    var pendingCount = Math.max(0, state.products.length - m.counted);
+    var diffCash = m.cajaGrossUsd - m.salesUsd;
+    var diffCls = Math.abs(diffCash) <= 5 ? "b-green" : (diffCash < 0 ? "b-red" : "b-amber");
+    var diffLbl = Math.abs(diffCash) <= 5 ? "Cuadrado" : (diffCash < 0 ? "Faltante" : "Sobrante");
+
+    var alerts = [];
+    if (pendingCount > 0) alerts.push('<div class="alert a-amber">⚠️ Faltan <strong>' + pendingCount + '</strong> artículos por registrar su conteo final.</div>');
+    if (m.surpluses > 0) alerts.push('<div class="alert a-red">🚨 Hay <strong>' + m.surpluses + '</strong> artículos con sobrante físico respecto al disponible.</div>');
+    if (m.priceWarns > 0) alerts.push('<div class="alert a-red">💲 Hay <strong>' + m.priceWarns + '</strong> artículos con costo unitario igual o mayor al PVP.</div>');
+    if (m.cxpPending > 0) alerts.push('<div class="alert a-cyan">💳 Saldo pendiente en Cuentas por Pagar: <strong>' + fmt$(m.cxpPending) + '</strong>.</div>');
+    if (!alerts.length) alerts.push('<div class="alert a-green">✅ Sin alertas críticas de auditoría en esta semana.</div>');
+
+    var byCat = {};
+    state.products.forEach(function(p) {
+      var c = p.cat || "General";
+      byCat[c] = (byCat[c] || 0) + (m.pMap[p.id] ? m.pMap[p.id].salesUsd : 0);
+    });
+    var catEntries = Object.keys(byCat).map(function(k) { return { k: k, v: byCat[k] }; }).sort(function(a, b) { return b.v - a.v; });
+    var catHtml = catEntries.map(function(it, i) {
+      var pct = m.salesUsd > 0 ? (it.v / m.salesUsd) * 100 : 0;
+      var col = CAT_COLORS[i % CAT_COLORS.length];
+      return '<div style="margin-bottom:0.55rem;">' +
+        '<div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;"><span>' + esc(it.k) + '</span><span>' + fmt$(it.v) + ' (' + pct.toFixed(1) + '%)</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, pct).toFixed(1) + '%;background:' + col + ';"></div></div>' +
+      '</div>';
+    }).join("");
+
+    var logHtml = (state.auditLog || []).slice(0, 8).map(function(ev) {
+      return '<tr><td>' + esc(ev.date) + '</td><td>' + esc(ev.text) + '</td></tr>';
+    }).join("");
+
+    $("tab1Body").innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi-card"><div class="kpi-label">Ventas (Inventario)</div><div class="kpi-val c-green">' + fmt$(m.salesUsd) + '</div><div class="kpi-sub">Contados: ' + m.counted + '/' + state.products.length + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Caja Semanal ($ USD)</div><div class="kpi-val c-cyan">' + fmt$(m.cajaGrossUsd) + '</div><div class="kpi-sub">Neto: ' + fmt$(m.cajaNetUsd) + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Gastos Operativos</div><div class="kpi-val c-red">' + fmt$(m.totalExp) + '</div><div class="kpi-sub">Fijos: ' + fmt$(m.fixedExp) + ' · Var: ' + fmt$(m.varExp) + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Utilidad Neta Est.</div><div class="kpi-val ' + (m.netProfit >= 0 ? 'c-amber' : 'c-red') + '">' + fmt$(m.netProfit) + '</div><div class="kpi-sub">CxP: ' + fmt$(m.cxpPending) + '</div></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title"><span>🚨 Alertas de Auditoría en Tiempo Real</span><span class="badge ' + diffCls + '">Caja vs Inv: ' + diffLbl + ' (' + fmt$(diffCash) + ')</span></div>' + alerts.join("") + '</div>' +
+      '<div class="form-grid cols-2">' +
+        '<div class="card"><div class="card-title"><span>📊 Ventas por Categoría</span><button type="button" class="xs-btn btn-primary" onclick="window.copyFinanceWA()">📲 Copiar Resumen WA</button></div>' + (catHtml || '<div class="muted">Sin ventas aún.</div>') + '</div>' +
+        '<div class="card"><div class="card-title"><span>🕵️ Bitácora Reciente</span></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Evento</th></tr></thead><tbody>' + logHtml + '</tbody></table></div></div>' +
+      '</div>';
+  }
+
+  window.copyFinanceWA = function() {
+    var m = computeAll();
+    var txt = "*" + state.params.businessName + "* — Semana " + state.weekCode + "\n" +
+      "• Ventas (Inv): " + fmt$(m.salesUsd) + "\n" +
+      "• Costo FIFO: " + fmt$(m.cogsUsd) + "\n" +
+      "• Utilidad Bruta: " + fmt$(m.grossProfit) + "\n" +
+      "• Gastos Fijos: " + fmt$(m.fixedExp) + "\n" +
+      "• Gastos Variables: " + fmt$(m.varExp) + "\n" +
+      "• Utilidad Neta: " + fmt$(m.netProfit) + "\n" +
+      "• Caja Bruta: " + fmt$(m.cajaGrossUsd) + " | Dif: " + fmt$(m.cajaGrossUsd - m.salesUsd);
+    copyText(txt, "📲 Resumen financiero copiado para WhatsApp");
+  };
+
+  /* ==================== 2. BALANCE ==================== */
   function renderTab2(m) {
-    if (role !== "owner") { $("tab2Body").innerHTML = '<div class="alert a-red">🔒 Acceso exclusivo para Propietario.</div>'; return; }
+    var margin = m.salesUsd > 0 ? (m.grossProfit / m.salesUsd) * 100 : 0;
     var cap = Math.max(1, num(state.params.initialCapital, 6850));
     var wacc = Math.max(0, num(state.params.waccAnnual, 18));
-    var rw = Math.pow(1 + (wacc / 100), 1 / 52) - 1;
-    var margin = m.salesUsd > 0 ? ((m.grossProfit / m.salesUsd) * 100) : 0;
-
-    var ser = state.history.map(function(h) { return { w: h.weekCode, s: num(h.salesUsd, 0), n: num(h.netProfitUsd, 0) }; });
-    ser.push({ w: state.weekCode + "*", s: m.salesUsd, n: m.netProfit });
-    var avgNet = ser.reduce(function(a, b) { return a + b.n; }, 0) / Math.max(1, ser.length);
-
-    var pvF = rw > 0 ? ((1 - Math.pow(1 + rw, -52)) / rw) : 52;
-    var pv = avgNet * pvF;
-    var vpn = pv - cap;
-    var ir = pv / cap;
-    var roic = ((avgNet * 52) / cap) * 100;
+    var rw = (wacc / 100) / 52;
+    var histNet = (state.history || []).map(function(h) { return num(h.netProfitUsd, 0); });
+    var seriesNet = histNet.concat([m.netProfit]);
+    var avgNet = seriesNet.reduce(function(a, b) { return a + b; }, 0) / Math.max(1, seriesNet.length);
     var evaW = m.netProfit - (cap * rw);
     var payback = avgNet > 0 ? (cap / avgNet) : null;
     var contrib = Math.max(0.08, (margin / 100) - (m.pctRate / 100));
-    var eq = m.fixedExp / contrib;
+    var eq = m.fixedUsdBase / contrib;
 
-    var tirTxt = "N/A";
-    if (avgNet > 0) {
-      var npv = function(r) { return Math.abs(r) < 1e-7 ? (avgNet * 52 - cap) : (avgNet * ((1 - Math.pow(1 + r, -52)) / r) - cap); };
-      var lo = -0.1, hi = 1.5;
-      if (npv(lo) >= 0 && npv(hi) <= 0) {
-        for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2; if (npv(mid) > 0) lo = mid; else hi = mid; }
-        tirTxt = ((Math.pow(1 + ((lo + hi) / 2), 52) - 1) * 100).toFixed(1) + "%";
-      } else tirTxt = npv(hi) > 0 ? ">500%" : "<0%";
-    }
-
-    // Gráfico SVG
-    var mx = Math.max(100, ser.reduce(function(a, p) { return Math.max(a, p.s, Math.abs(p.n)); }, 0));
-    var W = 600, H = 185, padB = 26, uH = H - padB - 18, cW = (W - 24) / Math.max(1, ser.length);
-    var bars = ser.map(function(pt, i) {
-      var x = 12 + i * cW + cW * 0.16, bw = Math.max(14, cW * 0.28);
-      var hs = Math.max(4, (pt.s / mx) * uH), hn = Math.max(4, (Math.abs(pt.n) / mx) * uH);
-      return '<rect x="' + x.toFixed(1) + '" y="' + (H - padB - hs).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hs.toFixed(1) + '" rx="3" fill="#38bdf8"></rect>' +
-        '<rect x="' + (x + bw + 4).toFixed(1) + '" y="' + (H - padB - hn).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hn.toFixed(1) + '" rx="3" fill="' + (pt.n >= 0 ? '#10b981' : '#ef4444') + '"></rect>' +
-        '<text x="' + (x + bw).toFixed(1) + '" y="' + (H - 8) + '" fill="#cbd5e1" font-size="11" text-anchor="middle">' + esc(pt.w) + '</text>';
+    var maxAbs = Math.max(100, seriesNet.reduce(function(mx, v) { return Math.max(mx, Math.abs(v)); }, 0));
+    var barsSvg = seriesNet.map(function(v, idx) {
+      var x = 28 + idx * 54;
+      var h = Math.max(4, (Math.abs(v) / maxAbs) * 75);
+      var y = v >= 0 ? (95 - h) : 95;
+      var fill = v >= 0 ? "#10b981" : "#ef4444";
+      return '<rect x="' + x + '" y="' + y + '" width="34" height="' + h.toFixed(1) + '" rx="4" fill="' + fill + '"></rect>' +
+        '<text x="' + (x + 17) + '" y="182" text-anchor="middle" fill="#94a3b8" font-size="10">S' + (idx + 1) + '</text>';
     }).join("");
 
-    window.__balWA = "💰 *BALANCE SEMANA " + state.weekCode + " — " + state.params.businessName + "*\n" +
-      "• Ventas: " + fmt$(m.salesUsd) + " | Margen Bruto: " + margin.toFixed(1) + "%\n" +
-      "• Ut. Neta: " + fmt$(m.netProfit) + " | Equilibrio: " + fmt$(eq) + "/sem\n" +
-      "• VPN (52s): " + fmt$(vpn) + " | IR: " + ir.toFixed(2) + "x | TIR: " + tirTxt + " | ROIC: " + roic.toFixed(1) + "%";
-
     $("tab2Body").innerHTML =
-      '<div class="card" style="border:2px solid #0284c7;">' +
-        '<div class="card-title">📋 Estado de Resultados y Comportamiento — Semana ' + esc(state.weekCode) + '</div>' +
+      '<div class="card">' +
+        '<div class="card-title"><span>📋 Estado de Resultados — Semana ' + esc(state.weekCode) + '</span><span class="badge b-cyan">Margen Bruto: ' + margin.toFixed(1) + '%</span></div>' +
         '<div class="table-wrap"><table><tbody>' +
-          '<tr><td>Ventas Realizadas vs. Posibles a PVP</td><td class="num"><strong class="c-green">' + fmt$(m.salesUsd) + '</strong> <span class="muted">/ ' + fmt$(m.possibleSalesUsd) + '</span></td></tr>' +
-          '<tr><td>Compras de la Semana</td><td class="num c-amber">' + fmt$(m.purchasesUsd) + '</td></tr>' +
-          '<tr><td>Inventario Valorizado (Costo FIFO)</td><td class="num c-cyan">' + fmt$(m.stockCostUsd) + '</td></tr>' +
+          '<tr><td>Ventas Realizadas (Inventario)</td><td class="num c-green"><strong>' + fmt$(m.salesUsd) + '</strong></td></tr>' +
+          '<tr><td>Posibles Ventas a PVP (Stock Actual)</td><td class="num muted">' + fmt$(m.possibleSalesUsd) + '</td></tr>' +
+          '<tr><td>Compras de la Semana</td><td class="num">' + fmt$(m.purchasesUsd) + '</td></tr>' +
+          '<tr><td>Inventario Valorizado (Costo FIFO)</td><td class="num">' + fmt$(m.stockCostUsd) + '</td></tr>' +
           '<tr><td>(-) Costo de Ventas (COGS FIFO)</td><td class="num c-red">' + fmt$(-m.cogsUsd) + '</td></tr>' +
           '<tr><td><strong>Utilidad Bruta</strong> <span class="badge b-cyan">' + margin.toFixed(1) + '%</span></td><td class="num"><strong>' + fmt$(m.grossProfit) + '</strong></td></tr>' +
-          '<tr><td>(-) Gastos Fijos + Porcentuales (' + m.pctRate.toFixed(1) + '%)</td><td class="num c-red">' + fmt$(-m.fixedExp) + ' / ' + fmt$(-m.pctExp) + '</td></tr>' +
+          '<tr><td>(-) Gastos Fijos Semanales</td><td class="num c-red">' + fmt$(-m.fixedExp) + '</td></tr>' +
+          '<tr><td>(-) Gastos Variables Semanales</td><td class="num c-red">' + fmt$(-m.varExp) + '</td></tr>' +
+          '<tr><td><strong>Total Gastos Operativos</strong></td><td class="num c-red"><strong>' + fmt$(-m.totalExp) + '</strong></td></tr>' +
           '<tr style="background:#1e293b;"><td><strong>UTILIDAD NETA SEMANAL</strong></td><td class="num ' + (m.netProfit >= 0 ? 'c-amber' : 'c-red') + '"><strong>' + fmt$(m.netProfit) + '</strong></td></tr>' +
         '</tbody></table></div>' +
       '</div>' +
-
-      '<div class="card"><div class="card-title">📐 Indicadores Financieros (Horizonte 52 Semanas)</div>' +
-        '<div class="kpi-grid">' +
-          '<div class="kpi-card"><div class="kpi-label">Capital Inicial</div><div class="kpi-val">' + fmt$(cap) + '</div><div class="kpi-sub">WACC: ' + wacc.toFixed(1) + '%</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Punto Equilibrio</div><div class="kpi-val c-amber">' + fmt$(eq) + '</div><div class="kpi-sub">Venta mín./sem</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Payback</div><div class="kpi-val c-cyan">' + (payback ? payback.toFixed(1) + ' sem' : 'N/A') + '</div><div class="kpi-sub">Recuperación</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">VPN (52 sem)</div><div class="kpi-val ' + (vpn >= 0 ? 'c-green' : 'c-red') + '">' + fmt$(vpn) + '</div><div class="kpi-sub">IR: ' + ir.toFixed(2) + 'x</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">TIR Estimada</div><div class="kpi-val c-cyan">' + tirTxt + '</div><div class="kpi-sub">Anualizada</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">EVA Semanal</div><div class="kpi-val ' + (evaW >= 0 ? 'c-green' : 'c-red') + '">' + fmt$(evaW) + '</div><div class="kpi-sub">Valor agregado</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">ROIC Anual</div><div class="kpi-val c-green">' + roic.toFixed(1) + '%</div><div class="kpi-sub">Retorno s/capital</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Ut. Neta Prom.</div><div class="kpi-val c-amber">' + fmt$(avgNet) + '</div><div class="kpi-sub">' + ser.length + ' semanas</div></div>' +
-        '</div>' +
+      '<div class="kpi-grid">' +
+        '<div class="kpi-card"><div class="kpi-label">Punto de Equilibrio</div><div class="kpi-val c-cyan">' + fmt$(eq) + '</div><div class="kpi-sub">Ventas mín./sem</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">EVA Semanal</div><div class="kpi-val ' + (evaW >= 0 ? 'c-green' : 'c-red') + '">' + fmt$(evaW) + '</div><div class="kpi-sub">WACC ' + wacc.toFixed(1) + '%</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Payback Estimado</div><div class="kpi-val c-amber">' + (payback ? payback.toFixed(1) + ' sem' : 'N/A') + '</div><div class="kpi-sub">Cap: ' + fmt$(cap) + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Proyección 52 Sem.</div><div class="kpi-val c-green">' + fmt$(avgNet * 52) + '</div><div class="kpi-sub">Prom: ' + fmt$(avgNet) + '/sem</div></div>' +
       '</div>' +
-
-      '<div class="card"><div class="card-title"><span>🧠 Análisis Inteligente en Términos Sencillos</span><button type="button" class="xs-btn btn-success" onclick="window.copyBalWA()">📲 Copiar Análisis WhatsApp</button></div>' +
-        '<div class="alert ' + (m.salesUsd >= eq ? 'a-green' : 'a-amber') + '"><strong>Cobertura de Punto de Equilibrio:</strong> Necesitas vender <strong>' + fmt$(eq) + '</strong> semanales para cubrir gastos. Esta semana llevas <strong>' + fmt$(m.salesUsd) + '</strong> (' + (m.salesUsd >= eq ? '✅ superado' : '⚠️ por debajo') + ').</div>' +
-        '<div class="alert a-cyan"><strong>Margen y Rentabilidad:</strong> Tu margen bruto es de <strong>' + margin.toFixed(1) + '%</strong>. Al ritmo actual, cada $1 invertido retorna <strong>$' + ir.toFixed(2) + '</strong> en 52 semanas.</div>' +
-        '<div class="alert ' + (Math.abs(m.cajaGrossUsd - m.salesUsd) <= 10 ? 'a-green' : 'a-amber') + '"><strong>Salud de Caja:</strong> Has recaudado <strong>' + fmt$(m.cajaGrossUsd) + '</strong> en Caja frente a <strong>' + fmt$(m.salesUsd) + '</strong> en ventas por inventario.</div>' +
-      '</div>' +
-
-      '<div class="card"><div class="card-title">📈 Tendencia de Ventas (Azul) vs. Utilidad Neta (Verde)</div>' +
-        '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;background:#0f172a;border:1px solid #263449;border-radius:10px;">' + bars + '</svg>' +
+      '<div class="card"><div class="card-title"><span>📈 Tendencia de Utilidad Neta ($ USD)</span></div>' +
+        '<div style="overflow-x:auto;"><svg viewBox="0 0 ' + Math.max(360, seriesNet.length * 54 + 60) + ' 195" style="width:100%;max-width:760px;height:auto;display:block;">' +
+          '<line x1="20" y1="95" x2="' + Math.max(340, seriesNet.length * 54 + 40) + '" y2="95" stroke="#475569" stroke-dasharray="4 4"></line>' +
+          barsSvg +
+        '</svg></div>' +
       '</div>';
   }
-  window.copyBalWA = function() { copyText(window.__balWA || "", "📲 Análisis copiado para WhatsApp"); };
 
-  /* ==================== 3. CAJA (100% $ USD SEMANAL) ==================== */
-  function syncCajaInputs() {
-    var c = state.weeklyCash || {};
-    $("cjUsdCash").value = num(c.usdCash, 0) ? num(c.usdCash, 0).toFixed(2) : "";
-    $("cjZelle").value = num(c.zelle, 0) ? num(c.zelle, 0).toFixed(2) : "";
-    $("cjPosUsd").value = num(c.posUsd, 0) ? num(c.posUsd, 0).toFixed(2) : "";
-    $("cjPmUsd").value = num(c.pmUsd, 0) ? num(c.pmUsd, 0).toFixed(2) : "";
-    $("cjOtherUsd").value = num(c.otherUsd, 0) ? num(c.otherUsd, 0).toFixed(2) : "";
-    $("cjOutUsd").value = num(c.outUsd, 0) ? num(c.outUsd, 0).toFixed(2) : "";
-    $("cjNote").value = c.note || "";
+  /* ==================== 3. CAJA SEMANAL ==================== */
+  function renderTab3(m) {
+    var wc = state.weeklyCash || {};
+    if ($("cjUsdCash")) $("cjUsdCash").value = num(wc.cashUsd, 0) || "";
+    if ($("cjZelle")) $("cjZelle").value = num(wc.zelleUsd, 0) || "";
+    if ($("cjPosUsd")) $("cjPosUsd").value = num(wc.posUsd, 0) || "";
+    if ($("cjPmUsd")) $("cjPmUsd").value = num(wc.pmUsd, 0) || "";
+    if ($("cjOtherUsd")) $("cjOtherUsd").value = num(wc.otherUsd, 0) || "";
+    if ($("cjOutUsd")) $("cjOutUsd").value = num(wc.outUsd, 0) || "";
+    if ($("cjNote")) $("cjNote").value = wc.note || "";
+    window.updateCajaLive();
+
+    var cj = m.caja;
+    var diff = cj.grossUsd - m.salesUsd;
+    var statusBadge = Math.abs(diff) <= 5
+      ? '<span class="badge b-green">✅ Cuadrado</span>'
+      : (diff < 0 ? '<span class="badge b-red">🔴 Faltante ' + fmt$(Math.abs(diff)) + '</span>' : '<span class="badge b-amber">⚠️ Sobrante ' + fmt$(diff) + '</span>');
+
+    $("cajaWeeklySummary").innerHTML =
+      '<div class="card"><div class="card-title"><span>⚖️ Cuadre Automático Caja vs. Inventario</span>' + statusBadge + '</div>' +
+        '<div class="kpi-grid cols-3">' +
+          '<div class="kpi-card"><div class="kpi-label">Caja Bruta Registrada</div><div class="kpi-val c-cyan">' + fmt$(cj.grossUsd) + '</div><div class="kpi-sub">Retiros: ' + fmt$(cj.outUsd) + '</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Ventas por Inventario</div><div class="kpi-val c-green">' + fmt$(m.salesUsd) + '</div><div class="kpi-sub">Contados: ' + m.counted + '/' + state.products.length + '</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Diferencia (Caja - Inv.)</div><div class="kpi-val ' + (Math.abs(diff) <= 5 ? 'c-green' : (diff < 0 ? 'c-red' : 'c-amber')) + '">' + fmt$(diff) + '</div><div class="kpi-sub">Tolerancia: ±$5.00</div></div>' +
+        '</div>' +
+      '</div>';
   }
-  function getCajaInput() {
-    return {
-      usdCash: Math.max(0, num($("cjUsdCash").value, 0)),
-      zelle: Math.max(0, num($("cjZelle").value, 0)),
+
+  window.updateCajaLive = function() {
+    var box = $("cajaLivePreview");
+    if (!box) return;
+    var cj = calcWeeklyCash({
+      cashUsd: $("cjUsdCash") ? $("cjUsdCash").value : 0,
+      zelleUsd: $("cjZelle") ? $("cjZelle").value : 0,
+      posUsd: $("cjPosUsd") ? $("cjPosUsd").value : 0,
+      pmUsd: $("cjPmUsd") ? $("cjPmUsd").value : 0,
+      otherUsd: $("cjOtherUsd") ? $("cjOtherUsd").value : 0,
+      outUsd: $("cjOutUsd") ? $("cjOutUsd").value : 0
+    });
+    var m = computeAll();
+    var diff = cj.grossUsd - m.salesUsd;
+    var pct = function(v) { return cj.grossUsd > 0 ? ((v / cj.grossUsd) * 100).toFixed(1) + "%" : "0.0%"; };
+    box.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.85rem;">' +
+        '<div><strong>Caja Bruta:</strong> <span class="c-cyan">' + fmt$(cj.grossUsd) + '</span> · <strong>Retiros:</strong> <span class="c-red">' + fmt$(cj.outUsd) + '</span> · <strong>Neto:</strong> <span class="c-green">' + fmt$(cj.netUsd) + '</span></div>' +
+        '<div><strong>Dif. vs Inventario:</strong> <span class="' + (Math.abs(diff) <= 5 ? 'c-green' : (diff < 0 ? 'c-red' : 'c-amber')) + '"><strong>' + fmt$(diff) + '</strong></span></div>' +
+      '</div>' +
+      '<div class="muted" style="font-size:0.75rem;margin-top:0.35rem;">Efectivo ' + pct(cj.cashUsd) + ' · Zelle ' + pct(cj.zelleUsd) + ' · Punto ' + pct(cj.posUsd) + ' · Pago Móvil ' + pct(cj.pmUsd) + ' · Otros ' + pct(cj.otherUsd) + '</div>';
+  };
+
+  window.saveWeeklyCaja = function() {
+    state.weeklyCash = {
+      cashUsd: Math.max(0, num($("cjUsdCash").value, 0)),
+      zelleUsd: Math.max(0, num($("cjZelle").value, 0)),
       posUsd: Math.max(0, num($("cjPosUsd").value, 0)),
       pmUsd: Math.max(0, num($("cjPmUsd").value, 0)),
       otherUsd: Math.max(0, num($("cjOtherUsd").value, 0)),
       outUsd: Math.max(0, num($("cjOutUsd").value, 0)),
       note: ($("cjNote").value || "").trim()
     };
-  }
-  window.updateCajaLive = function() {
-    var r = calcWeeklyCash(getCajaInput());
-    var m = computeAll();
-    var diff = r.grossUsd - m.salesUsd;
-    $("cajaLivePreview").innerHTML =
-      '<div class="kpi-grid" style="margin-bottom:0;">' +
-        '<div class="kpi-card"><div class="kpi-label">Ingresos Brutos ($)</div><div class="kpi-val c-green">' + fmt$(r.grossUsd) + '</div><div class="kpi-sub">Total recaudado</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">Retiros / Gastos ($)</div><div class="kpi-val c-red">' + fmt$(r.outUsd) + '</div><div class="kpi-sub">Salidas de caja</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">Neto en Caja ($)</div><div class="kpi-val c-cyan">' + fmt$(r.netUsd) + '</div><div class="kpi-sub">Disponible semanal</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">Cuadre vs. Inventario</div><div class="kpi-val ' + (Math.abs(diff) <= 5 ? 'c-green' : (diff < 0 ? 'c-red' : 'c-amber')) + '">' + (diff >= 0 ? '+' : '') + fmt$(diff) + '</div><div class="kpi-sub">Inv: ' + fmt$(m.salesUsd) + '</div></div>' +
-      '</div>';
+    logAudit("Caja semanal guardada: " + fmt$(calcWeeklyCash(state.weeklyCash).grossUsd));
+    saveState(); renderAll(); toast("💾 Caja semanal guardada");
   };
-  window.saveWeeklyCaja = function() {
-    state.weeklyCash = getCajaInput();
-    var r = calcWeeklyCash(state.weeklyCash);
-    logAudit("Caja semanal actualizada (" + state.weekCode + "): Bruto " + fmt$(r.grossUsd) + " / Neto " + fmt$(r.netUsd));
-    saveState(); renderAll(); toast("💾 Caja semanal en $ USD guardada");
-  };
+
   window.resetWeeklyCaja = function() {
-    var clearFn = function() {
-      state.weeklyCash = { usdCash: 0, zelle: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" };
-      syncCajaInputs();
-      logAudit("Montos de Caja semanal puestos en cero (" + state.weekCode + ")");
-      saveState(); renderAll(); toast("🧹 Caja semanal en cero");
-    };
-    if (role === "owner") {
-      openConfirm("🧹 Poner Caja en Cero", "Se borrarán los montos de Caja de la semana <strong>" + esc(state.weekCode) + "</strong>.", [
-        { label: "Cancelar", cls: "btn-outline" },
-        { label: "✅ Sí, Poner en Cero", cls: "btn-danger", onClick: clearFn }
-      ]);
-    } else {
-      requireOwnerPin("🔒 Poner Caja en Cero", "Se requiere PIN de Propietario para reiniciar la Caja semanal.", clearFn);
-    }
+    state.weeklyCash = { cashUsd: 0, zelleUsd: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" };
+    saveState(); renderAll(); toast("🧹 Caja semanal en $0.00");
   };
 
-  function renderTab3(m) {
-    $("cajaWeekLbl").textContent = "Semana " + state.weekCode;
-    var activeId = document.activeElement ? document.activeElement.id : "";
-    if (activeId.indexOf("cj") !== 0) syncCajaInputs();
-    window.updateCajaLive();
-
-    var r = m.caja;
-    var items = [
-      { label: "Efectivo ($ USD)", val: r.usdCash, col: "#10b981" },
-      { label: "Zelle / Divisas Digitales", val: r.zelle, col: "#34d399" },
-      { label: "Punto de Venta / Débito", val: r.posUsd, col: "#38bdf8" },
-      { label: "Pago Móvil / Transferencias", val: r.pmUsd, col: "#f59e0b" },
-      { label: "Otros Ingresos", val: r.otherUsd, col: "#a855f7" }
-    ];
-    var bars = items.map(function(it) {
-      var pct = r.grossUsd > 0 ? ((it.val / r.grossUsd) * 100) : 0;
-      return '<div style="margin-bottom:0.65rem;">' +
-        '<div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:0.2rem;">' +
-          '<strong>' + esc(it.label) + '</strong>' +
-          '<span><strong class="c-cyan">' + fmt$(it.val) + '</strong> <span class="muted">(' + pct.toFixed(1) + '%)</span></span>' +
-        '</div>' +
-        '<div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%;background:' + it.col + ';"></div></div>' +
-      '</div>';
-    }).join("");
-
-    var diff = r.grossUsd - m.salesUsd;
-    var diffCls = Math.abs(diff) <= 5 ? "a-green" : (diff < 0 ? "a-red" : "a-amber");
-
-    $("cajaWeeklySummary").innerHTML =
-      '<div class="card">' +
-        '<div class="card-title"><span>📊 Distribución de Recaudación Semanal ($ USD)</span><span class="badge b-green">Bruto: ' + fmt$(r.grossUsd) + '</span></div>' +
-        bars +
-        (r.note ? '<div class="alert a-cyan" style="margin-top:0.5rem;">📝 <strong>Observaciones:</strong> ' + esc(r.note) + '</div>' : '') +
-        '<div class="alert ' + diffCls + '" style="margin-bottom:0;"><strong>⚖️ Cuadre Automático Caja vs. Inventario:</strong> Caja Semanal <strong>' + fmt$(r.grossUsd) + '</strong> vs. Ventas por Inventario <strong>' + fmt$(m.salesUsd) + '</strong> → Diferencia: <strong>' + (diff >= 0 ? '+' : '') + fmt$(diff) + '</strong> ' + (Math.abs(diff) <= 5 ? '✅ (Cuadrado)' : (diff < 0 ? '🔴 (Faltante en Caja)' : '⚠️ (Sobrante en Caja)')) + '</div>' +
-      '</div>';
-  }
   window.copyWeeklyCajaWA = function() {
-    var m = computeAll(), r = calcWeeklyCash(getCajaInput());
-    var diff = r.grossUsd - m.salesUsd;
-    var txt = "💵 *CAJA SEMANAL ($ USD) — " + state.params.businessName + "*\n📅 Semana " + state.weekCode +
-      "\n• Efectivo USD: " + fmt$(r.usdCash) +
-      "\n• Zelle / Digital: " + fmt$(r.zelle) +
-      "\n• Punto de Venta: " + fmt$(r.posUsd) +
-      "\n• Pago Móvil / Transf.: " + fmt$(r.pmUsd) +
-      "\n• Otros Ingresos: " + fmt$(r.otherUsd) +
-      "\n-------------------------" +
-      "\n💰 *Total Bruto Caja:* " + fmt$(r.grossUsd) +
-      "\n➖ *Retiros / Gastos:* " + fmt$(r.outUsd) +
-      "\n✅ *Neto en Caja:* " + fmt$(r.netUsd) +
-      "\n📦 *Ventas Inventario:* " + fmt$(m.salesUsd) + " (Dif: " + (diff >= 0 ? "+" : "") + fmt$(diff) + ")" +
-      (r.note ? ("\n📝 Nota: " + r.note) : "");
-    copyText(txt, "📲 Reporte de Caja Semanal copiado para WhatsApp");
+    var m = computeAll(), cj = m.caja, diff = cj.grossUsd - m.salesUsd;
+    var txt = "*CAJA SEMANAL ($ USD)* — " + state.params.businessName + " (Sem " + state.weekCode + ")\n" +
+      "• Efectivo: " + fmt$(cj.cashUsd) + "\n• Zelle: " + fmt$(cj.zelleUsd) + "\n• Punto: " + fmt$(cj.posUsd) + "\n• Pago Móvil: " + fmt$(cj.pmUsd) + "\n• Otros: " + fmt$(cj.otherUsd) + "\n" +
+      "• Caja Bruta: " + fmt$(cj.grossUsd) + "\n• Retiros: " + fmt$(cj.outUsd) + "\n• Caja Neta: " + fmt$(cj.netUsd) + "\n" +
+      "• Ventas Inventario: " + fmt$(m.salesUsd) + "\n• Diferencia: " + fmt$(diff);
+    copyText(txt, "📲 Reporte de Caja copiado para WhatsApp");
   };
 
   /* ==================== 4. INVENTARIO ==================== */
-  function getCats() {
-    var s = {}; state.products.forEach(function(p) { if (p.category) s[p.category] = 1; });
-    return Object.keys(s).sort(function(a, b) { return a.localeCompare(b, "es"); });
-  }
-  function getSups() {
-    var s = {};
-    state.products.forEach(function(p) { if (p.supplier) s[p.supplier] = 1; });
-    state.purchases.forEach(function(pu) { if (pu.supplier) s[pu.supplier] = 1; });
-    return Object.keys(s).sort(function(a, b) { return a.localeCompare(b, "es"); });
-  }
-  function sortAndFilter(q) {
-    var nq = norm(q);
-    var arr = state.products.slice().sort(function(a, b) { return a.name.localeCompare(b.name, "es", { sensitivity: "base" }); });
-    if (!nq) return arr;
-    return arr.filter(function(p) { return norm(p.name + " " + p.category + " " + p.supplier).indexOf(nq) !== -1; });
+  function renderTab4(m) {
+    var cats = ["all"];
+    state.products.forEach(function(p) { if (p.cat && cats.indexOf(p.cat) === -1) cats.push(p.cat); });
+    var sel = $("invCatFilter");
+    if (sel) {
+      var cur = sel.value || "all";
+      sel.innerHTML = cats.map(function(c) { return '<option value="' + esc(c) + '">' + (c === "all" ? "Todas las categorías" : esc(c)) + '</option>'; }).join("");
+      sel.value = cats.indexOf(cur) !== -1 ? cur : "all";
+    }
+    window.renderInventory();
   }
 
   window.renderInventory = function() {
-    var m = computeAll(), isOwner = role === "owner";
-    $("btnNewProd").classList.toggle("hidden", !isOwner);
+    var m = computeAll();
+    var q = norm($("invSearch") ? $("invSearch").value : "");
+    var cat = $("invCatFilter") ? $("invCatFilter").value : "all";
+    var st = $("invStatusFilter") ? $("invStatusFilter").value : "all";
 
-    var cSel = $("invCatFilter"), prevC = cSel.value || "all";
-    cSel.innerHTML = '<option value="all">Todas las categorías</option>' + getCats().map(function(c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
-    if (Array.prototype.some.call(cSel.options, function(o) { return o.value === prevC; })) cSel.value = prevC;
-
-    var stF = $("invStatusFilter").value;
-    var list = sortAndFilter($("invSearch").value).filter(function(p) {
-      if (cSel.value !== "all" && p.category !== cSel.value) return false;
-      var r = m.pMap[p.id];
-      if (stF === "pending") return !p.finalCounted;
-      if (stF === "counted") return p.finalCounted;
-      if (stF === "surplus") return r.surplusU > 0;
+    var list = state.products.slice().sort(function(a, b) { return a.name.localeCompare(b.name, "es"); }).filter(function(p) {
+      var info = m.pMap[p.id];
+      if (cat !== "all" && p.cat !== cat) return false;
+      if (st === "pending" && info.hasFinal) return false;
+      if (st === "counted" && !info.hasFinal) return false;
+      if (st === "surplus" && info.surplusU <= 0) return false;
+      if (q && norm(p.name + " " + p.cat + " " + p.supplier).indexOf(q) === -1) return false;
       return true;
     });
 
-    $("invCountBadge").textContent = list.length + " art.";
-    $("invProgBadge").textContent = "Contados: " + m.counted + "/" + state.products.length;
+    if ($("invCountBadge")) $("invCountBadge").textContent = state.products.length + " art.";
+    if ($("invProgBadge")) $("invProgBadge").textContent = "Contados: " + m.counted + "/" + state.products.length;
 
-    $("invTbody").innerHTML = list.length ? list.map(function(p) {
-      var r = m.pMap[p.id], isSurp = r.surplusU > 0;
-      var cls = isSurp ? "row-surplus" : (!p.finalCounted ? "row-pending" : "");
-      var cntBtn = !p.finalCounted
-        ? '<button type="button" class="xs-btn btn-danger" onclick="window.openCountModal(\'' + esc(p.id) + '\')">🔴 PENDIENTE</button>'
-        : (isSurp
-          ? '<button type="button" class="xs-btn btn-amber" onclick="window.openCountModal(\'' + esc(p.id) + '\')">⚠️ SOBRANTE (+' + fmtBU(r.surplusU, r.upb) + ')</button>'
-          : '<button type="button" class="xs-btn btn-success" onclick="window.openCountModal(\'' + esc(p.id) + '\')">✅ ' + fmtBU(r.finalU, r.upb) + '</button>');
+    var tb = $("invTbody");
+    if (!tb) return;
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="7" class="ctr muted">No hay artículos con ese filtro.</td></tr>'; return; }
 
-      var actBtns = isOwner
-        ? '<div class="btn-row" style="margin-top:0.35rem;gap:0.3rem;"><button type="button" class="xs-btn btn-primary" onclick="window.openProductModal(\'' + esc(p.id) + '\')">✏️ Editar</button><button type="button" class="xs-btn btn-danger" onclick="window.deleteProdPin(\'' + esc(p.id) + '\')">🗑️ Eliminar</button></div>'
-        : '';
-
-      return '<tr class="' + cls + '">' +
-        '<td><strong>' + esc(p.name) + '</strong><div class="muted" style="font-size:0.73rem;">' + r.upb + ' u/c · ' + esc(p.supplier) + '</div>' + actBtns + '</td>' +
-        '<td><span class="badge b-gray">' + esc(p.category) + '</span> <span class="badge b-cyan">' + esc(p.abc) + '</span></td>' +
+    tb.innerHTML = list.map(function(p) {
+      var info = m.pMap[p.id];
+      var rowCls = info.surplusU > 0 ? "row-surplus" : (!info.hasFinal ? "row-pending" : "");
+      var badge = info.surplusU > 0 ? '<span class="badge b-red">⚠️ SOBRANTE</span>' : (info.hasFinal ? '<span class="badge b-green">✅ CONTADO</span>' : '<span class="badge b-amber">🔴 PENDIENTE</span>');
+      return '<tr class="' + rowCls + '">' +
+        '<td><div><strong>' + esc(p.name) + '</strong> ' + badge + '</div>' +
+          '<div class="btn-row" style="margin-top:0.3rem;gap:0.25rem;">' +
+            '<button type="button" class="xs-btn btn-primary" onclick="window.openProductModal(\'' + esc(p.id) + '\')">✏️ Editar</button>' +
+            (role === "owner" ? '<button type="button" class="xs-btn btn-danger" onclick="window.deleteProduct(\'' + esc(p.id) + '\')">🗑️</button>' : '') +
+          '</div></td>' +
+        '<td>' + esc(p.cat) + ' <span class="badge b-gray">' + esc(p.abc) + '</span></td>' +
         '<td class="num">' + fmt$(p.costBox) + '</td>' +
-        '<td class="num c-amber"><strong>' + fmt$(p.priceUnit) + '</strong></td>' +
-        '<td class="num"><strong>' + fmtBU(r.availU, r.upb) + '</strong></td>' +
-        '<td class="ctr">' + cntBtn + '</td>' +
-        '<td class="num c-green">' + (p.finalCounted && !isSurp ? ('<strong>' + fmtBU(r.soldU, r.upb) + '</strong><div style="font-size:0.72rem;">' + fmt$(r.salesUsd) + '</div>') : '—') + '</td>' +
+        '<td class="num">' + fmt$(p.pvpUnit) + '</td>' +
+        '<td class="num">' + fmtBU(info.availU, info.upb) + '</td>' +
+        '<td class="ctr"><button type="button" class="xs-btn btn-success" onclick="window.openCountModal(\'' + esc(p.id) + '\')">' + (info.hasFinal ? fmtBU(info.finalU, info.upb) : "Contar") + '</button></td>' +
+        '<td class="num c-green"><strong>' + fmtBU(info.soldU, info.upb) + '</strong></td>' +
       '</tr>';
-    }).join("") : '<tr><td colspan="7" class="ctr muted" style="padding:1rem;">Sin artículos bajo este filtro.</td></tr>';
+    }).join("");
   };
 
   window.openProductModal = function(id) {
@@ -1300,369 +1304,452 @@
     $("pmTitle").textContent = p ? "✏️ Editar Artículo" : "➕ Nuevo Artículo";
     $("pmId").value = p ? p.id : "";
     $("pmName").value = p ? p.name : "";
-    $("pmCat").value = p ? p.category : "Cervezas";
+    $("pmCat").value = p ? p.cat : "";
     $("pmSup").value = p ? p.supplier : "";
-    $("pmUpb").value = p ? p.unitsPerBox : 36;
-    $("pmAbc").value = p ? p.abc : "A";
+    $("pmUpb").value = p ? p.upb : 12;
+    $("pmAbc").value = p ? p.abc : "B";
     $("pmCost").value = p ? p.costBox : "";
-    $("pmPvp").value = p ? p.priceUnit : "";
-    $("pmInitB").value = p ? num(p.initBoxes, 0) : 0;
-    $("pmInitU").value = p ? num(p.initUnits, 0) : 0;
-    $("pmDupWarn").classList.add("hidden");
-    $("catDatalist").innerHTML = getCats().map(function(c) { return '<option value="' + esc(c) + '">'; }).join("");
-    $("supDatalist").innerHTML = getSups().map(function(s) { return '<option value="' + esc(s) + '">'; }).join("");
+    $("pmPvp").value = p ? p.pvpUnit : "";
+    var upb = Math.max(1, Math.floor(num(p ? p.upb : 12, 12)));
+    var initU = p ? Math.max(0, Math.round(num(p.initU, 0))) : 0;
+    $("pmInitB").value = Math.floor(initU / upb);
+    $("pmInitU").value = initU % upb;
     window.openModal("prodModal");
   };
+
   window.saveProdModal = function() {
-    var id = $("pmId").value, name = ($("pmName").value || "").trim().replace(/\s+/g, " ");
-    if (!name) { toast("⚠️ Escribe el nombre"); return; }
-    var dup = state.products.find(function(x) { return x.id !== id && norm(x.name) === norm(name); });
-    if (dup) { $("pmDupWarn").textContent = "⛔ Ya existe: " + dup.name; $("pmDupWarn").classList.remove("hidden"); return; }
+    var id = $("pmId").value;
+    var name = ($("pmName").value || "").trim();
+    if (!name) { toast("⚠️ Escribe el nombre del artículo"); return; }
     var upb = Math.max(1, Math.floor(num($("pmUpb").value, 1)));
-    var cost = Math.max(0, num($("pmCost").value, 0)), pvp = Math.max(0, num($("pmPvp").value, 0));
-    var ib = Math.max(0, Math.floor(num($("pmInitB").value, 0))), iu = Math.max(0, Math.floor(num($("pmInitU").value, 0)));
-    var totU = (ib * upb) + iu;
+    var initU = Math.max(0, Math.round(num($("pmInitB").value, 0)) * upb + Math.round(num($("pmInitU").value, 0)));
+    var costBox = Math.max(0, num($("pmCost").value, 0));
+    var pvpUnit = Math.max(0, num($("pmPvp").value, 0));
+    var cat = ($("pmCat").value || "General").trim();
+    var sup = ($("pmSup").value || "Proveedor General").trim();
+    var abc = $("pmAbc").value || "B";
 
     if (id) {
       var p = state.products.find(function(x) { return x.id === id; });
-      if (p) {
-        p.name = name; p.category = ($("pmCat").value || "Otros").trim(); p.supplier = ($("pmSup").value || "Sin Proveedor").trim();
-        p.unitsPerBox = upb; p.abc = $("pmAbc").value; p.costBox = cost; p.priceUnit = pvp; p.initBoxes = ib; p.initUnits = iu;
-        p.batches = totU > 0 ? [{ date: todayIso(0), qtyUnits: totU, unitCost: cost / upb }] : [];
-        logAudit("Artículo editado: " + name);
-      }
+      if (p) { p.name = name; p.cat = cat; p.supplier = sup; p.upb = upb; p.abc = abc; p.costBox = costBox; p.pvpUnit = pvpUnit; p.initU = initU; }
+      logAudit("Artículo editado: " + name);
     } else {
-      state.products.push({
-        id: "p_" + Date.now(), name: name, category: ($("pmCat").value || "Otros").trim(), supplier: ($("pmSup").value || "Sin Proveedor").trim(),
-        unitsPerBox: upb, abc: $("pmAbc").value, costBox: cost, priceUnit: pvp, initBoxes: ib, initUnits: iu, finalBoxes: 0, finalUnits: 0, finalCounted: false,
-        batches: totU > 0 ? [{ date: todayIso(0), qtyUnits: totU, unitCost: cost / upb }] : []
-      });
+      state.products.push({ id: "p_" + Date.now(), name: name, cat: cat, supplier: sup, upb: upb, abc: abc, costBox: costBox, pvpUnit: pvpUnit, initU: initU, finalU: null, batches: [{ qty: initU, costUnit: costBox / upb }] });
       logAudit("Artículo creado: " + name);
     }
-    window.closeModal("prodModal"); saveState(); renderAll(); toast("✅ Artículo guardado");
+    window.closeModal("prodModal");
+    saveState(); renderAll(); toast("💾 Artículo guardado");
   };
-  window.deleteProdPin = function(id) {
-    var p = state.products.find(function(x) { return x.id === id; }); if (!p) return;
-    requireOwnerPin("🔒 Eliminar Artículo", "Se eliminará <strong>" + esc(p.name) + "</strong> del catálogo.", function() {
-      state.products = state.products.filter(function(x) { return x.id !== id; });
-      logAudit("Artículo eliminado: " + p.name);
-      saveState(); renderAll(); toast("🗑️ Artículo eliminado");
-    });
+
+  window.deleteProduct = function(id) {
+    var p = state.products.find(function(x) { return x.id === id; });
+    if (!p) return;
+    openConfirm("🗑️ Eliminar Artículo", "Se eliminará <strong>" + esc(p.name) + "</strong>.", [
+      { label: "Cancelar", cls: "btn-outline" },
+      { label: "Eliminar", cls: "btn-danger", onClick: function() {
+        state.products = state.products.filter(function(x) { return x.id !== id; });
+        logAudit("Artículo eliminado: " + p.name);
+        saveState(); renderAll(); toast("🗑️ Eliminado");
+      } }
+    ]);
   };
+
   window.openCountModal = function(id) {
-    var p = state.products.find(function(x) { return x.id === id; }); if (!p) return;
-    var r = computeAll().pMap[p.id];
-    $("cmId").value = p.id;
-    $("cmInfo").innerHTML = '<strong>' + esc(p.name) + '</strong> (' + r.upb + ' u/c)<br>Stock Disponible: <strong>' + fmtBU(r.availU, r.upb) + '</strong>';
-    $("cmBoxes").value = p.finalCounted ? num(p.finalBoxes, 0) : 0;
-    $("cmUnits").value = p.finalCounted ? num(p.finalUnits, 0) : 0;
+    var m = computeAll(), info = m.pMap[id];
+    if (!info) return;
+    $("cmId").value = id;
+    $("cmInfo").innerHTML = "<strong>" + esc(info.p.name) + "</strong><br>Disponible: <strong>" + fmtBU(info.availU, info.upb) + "</strong>";
+    var baseU = info.hasFinal ? info.finalU : 0;
+    $("cmBoxes").value = Math.floor(baseU / info.upb);
+    $("cmUnits").value = baseU % info.upb;
     window.checkCountSurplus();
     window.openModal("countModal");
   };
+
   window.checkCountSurplus = function() {
-    var p = state.products.find(function(x) { return x.id === $("cmId").value; }); if (!p) return;
-    var r = computeAll().pMap[p.id];
-    var cnt = (Math.max(0, Math.floor(num($("cmBoxes").value, 0))) * r.upb) + Math.max(0, Math.floor(num($("cmUnits").value, 0)));
-    var w = $("cmSurplus");
-    if (cnt > r.availU) { w.innerHTML = '⚠️ <strong>SOBRANTE:</strong> +' + fmtBU(cnt - r.availU, r.upb) + ' por encima del stock disponible.'; w.classList.remove("hidden"); }
-    else w.classList.add("hidden");
-  };
-  window.saveCountModal = function() {
-    var p = state.products.find(function(x) { return x.id === $("cmId").value; }); if (!p) return;
-    p.finalBoxes = Math.max(0, Math.floor(num($("cmBoxes").value, 0)));
-    p.finalUnits = Math.max(0, Math.floor(num($("cmUnits").value, 0)));
-    p.finalCounted = true;
-    window.closeModal("countModal"); saveState(); renderAll(); toast("✅ Conteo guardado");
+    var m = computeAll(), info = m.pMap[$("cmId").value];
+    if (!info) return;
+    var tot = Math.max(0, Math.round(num($("cmBoxes").value, 0)) * info.upb + Math.round(num($("cmUnits").value, 0)));
+    var box = $("cmSurplus");
+    if (tot > info.availU) { box.classList.remove("hidden"); box.textContent = "⚠️ Sobrante de " + fmtBU(tot - info.availU, info.upb) + " sobre el disponible."; }
+    else box.classList.add("hidden");
   };
 
-  /* ==================== 5. COMPRAS, SUGERIDO POR PROVEEDOR Y CxP ==================== */
-  function refreshPurSelect() {
-    var sel = $("purProdSel"), prev = sel.value, list = sortAndFilter($("purSearch").value);
-    sel.innerHTML = list.map(function(p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + p.unitsPerBox + 'u/c · ' + fmt$(p.costBox) + ')</option>'; }).join("");
-    if (list.some(function(p) { return p.id === prev; })) sel.value = prev;
-    window.syncPurCost();
-  }
-  window.syncPurCost = function() {
-    var p = state.products.find(function(x) { return x.id === $("purProdSel").value; });
-    if (p) $("purCostBox").value = num(p.costBox, 0).toFixed(2);
+  window.saveCountModal = function() {
+    var id = $("cmId").value;
+    var p = state.products.find(function(x) { return x.id === id; });
+    if (!p) return;
+    var upb = Math.max(1, Math.floor(num(p.upb, 1)));
+    p.finalU = Math.max(0, Math.round(num($("cmBoxes").value, 0)) * upb + Math.round(num($("cmUnits").value, 0)));
+    logAudit("Conteo registrado: " + p.name + " (" + fmtBU(p.finalU, upb) + ")");
+    window.closeModal("countModal");
+    saveState(); renderAll(); toast("✅ Conteo guardado");
   };
+
+  /* ==================== 5. COMPRAS, SUGERIDOS Y CXP ==================== */
+  function renderTab5(m) {
+    if (!$("invDate").value) $("invDate").value = todayIso(0);
+    var sups = [];
+    state.products.forEach(function(p) { if (p.supplier && sups.indexOf(p.supplier) === -1) sups.push(p.supplier); });
+    if ($("supDatalist")) $("supDatalist").innerHTML = sups.map(function(s) { return '<option value="' + esc(s) + '">'; }).join("");
+    if ($("sugSup")) {
+      var curS = $("sugSup").value || "all";
+      $("sugSup").innerHTML = '<option value="all">Todos los proveedores</option>' + sups.map(function(s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join("");
+      $("sugSup").value = sups.indexOf(curS) !== -1 ? curS : "all";
+    }
+    var cats = [];
+    state.products.forEach(function(p) { if (p.cat && cats.indexOf(p.cat) === -1) cats.push(p.cat); });
+    if ($("sugCat")) {
+      var curC = $("sugCat").value || "all";
+      $("sugCat").innerHTML = '<option value="all">Todas las categorías</option>' + cats.map(function(c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
+      $("sugCat").value = cats.indexOf(curC) !== -1 ? curC : "all";
+    }
+    window.fillPurProdSelect();
+    window.renderDraft();
+    window.renderSuggested();
+    renderCxpAndHistory(m);
+  }
+
+  window.fillPurProdSelect = function() {
+    var q = norm($("purSearch") ? $("purSearch").value : "");
+    var list = state.products.slice().sort(function(a, b) { return a.name.localeCompare(b.name, "es"); }).filter(function(p) {
+      return !q || norm(p.name + " " + p.supplier).indexOf(q) !== -1;
+    });
+    var sel = $("purProdSel");
+    if (!sel) return;
+    sel.innerHTML = list.map(function(p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + esc(p.supplier) + ')</option>'; }).join("");
+    window.syncPurCost();
+  };
+
+  window.syncPurCost = function() {
+    var p = state.products.find(function(x) { return x.id === ($("purProdSel") ? $("purProdSel").value : ""); });
+    if (p && $("purCostBox")) $("purCostBox").value = num(p.costBox, 0).toFixed(2);
+  };
+
   window.addDraftItem = function() {
-    var p = state.products.find(function(x) { return x.id === $("purProdSel").value; }); if (!p) return;
-    var b = Math.max(0, Math.floor(num($("purBoxes").value, 0))), u = Math.max(0, Math.floor(num($("purUnits").value, 0)));
-    if (b === 0 && u === 0) { toast("⚠️ Indica cajas o unidades"); return; }
-    var cb = Math.max(0, num($("purCostBox").value, p.costBox)), upb = Math.max(1, p.unitsPerBox);
-    var tot = cb * (((b * upb) + u) / upb);
-    draftItems.push({ productId: p.id, name: p.name, upb: upb, boxes: b, units: u, costBox: cb, totalCost: tot });
+    var p = state.products.find(function(x) { return x.id === $("purProdSel").value; });
+    if (!p) return;
+    var upb = Math.max(1, Math.floor(num(p.upb, 1)));
+    var qtyU = Math.max(0, Math.round(num($("purBoxes").value, 0)) * upb + Math.round(num($("purUnits").value, 0)));
+    if (qtyU <= 0) { toast("⚠️ Indica cajas o unidades"); return; }
+    var costBox = Math.max(0, num($("purCostBox").value, p.costBox));
+    var costUnit = costBox / upb;
+    draftItems.push({ prodId: p.id, name: p.name, supplier: p.supplier, upb: upb, qtyU: qtyU, costBox: costBox, costUnit: costUnit, sub: qtyU * costUnit });
+    if (!$("invSupplier").value) $("invSupplier").value = p.supplier;
     $("purBoxes").value = 0; $("purUnits").value = 0;
     window.renderDraft();
-    var sum = draftItems.reduce(function(a, d) { return a + d.totalCost; }, 0);
-    openConfirm("➕ Ítem Agregado al Borrador",
-      "Agregado <strong>" + esc(p.name) + "</strong> (" + fmtBU((b * upb) + u, upb) + ").<br>Acumulado: <strong>" + draftItems.length + " ítem(s) · " + fmt$(sum) + "</strong>.",
-      [
-        { label: "➕ Agregar otro artículo", cls: "btn-primary" },
-        { label: "💾 Grabar Factura Definitivamente", cls: "btn-success", onClick: window.confirmSaveInvoice }
-      ]
-    );
   };
+
   window.renderDraft = function() {
-    $("draftBadge").textContent = draftItems.length + " ítems";
-    var numF = ($("invNum").value || "").trim() || "(Por asignar)";
-    var sup = ($("invSupplier").value || "").trim() || "(Sin proveedor)";
-    var dt = $("invDate").value || todayIso(0), cond = $("invCond").value;
-    var tot = draftItems.reduce(function(a, d) { return a + d.totalCost; }, 0);
-    var rows = draftItems.length ? draftItems.map(function(d, i) {
-      return '<tr><td><strong>' + esc(d.name) + '</strong></td><td class="num">' + fmtBU((d.boxes * d.upb) + d.units, d.upb) + '</td><td class="num">' + fmt$(d.costBox) + '</td><td class="num c-amber"><strong>' + fmt$(d.totalCost) + '</strong></td><td class="ctr"><button type="button" class="xs-btn btn-danger" onclick="window.rmDraft(' + i + ')">✕</button></td></tr>';
-    }).join("") : '<tr><td colspan="5" class="ctr muted" style="padding:0.9rem;">Borrador vacío — agrega ítems arriba o desde el Sugerido por Proveedor.</td></tr>';
-
+    if ($("draftBadge")) $("draftBadge").textContent = draftItems.length + " ítems";
+    var total = draftItems.reduce(function(a, b) { return a + b.sub; }, 0);
+    var rows = draftItems.map(function(it, i) {
+      return '<tr><td>' + esc(it.name) + '</td><td class="num">' + fmtBU(it.qtyU, it.upb) + '</td><td class="num">' + fmt$(it.costBox) + '</td><td class="num">' + fmt$(it.sub) + '</td><td class="ctr"><button type="button" class="xs-btn btn-danger" onclick="window.removeDraftItem(' + i + ')">✕</button></td></tr>';
+    }).join("");
     $("draftModelBox").innerHTML =
-      '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.6rem;">' +
-        '<div><strong class="c-amber">📑 Modelo de Factura en Borrador</strong><div class="muted" style="font-size:0.76rem;">N.º: <strong>' + esc(numF) + '</strong> · Proveedor: <strong>' + esc(sup) + '</strong> · Fecha: ' + esc(dt) + '</div></div>' +
-        '<div>' + (cond === "credit" ? '<span class="badge b-amber">💳 CRÉDITO → CxP: ' + fmt$(tot) + '</span>' : '<span class="badge b-green">💵 CONTADO</span>') + '</div>' +
-      '</div>' +
-      '<div class="table-wrap" style="margin-bottom:0.7rem;"><table><thead><tr><th>Artículo</th><th class="num">Cantidad</th><th class="num">Costo/c</th><th class="num">Subtotal</th><th class="ctr">Quitar</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">' +
-        '<div><div class="muted" style="font-size:0.74rem;font-weight:700;">TOTAL FACTURA A GRABAR</div><div class="c-green" style="font-size:1.3rem;font-weight:800;">' + fmt$(tot) + '</div></div>' +
-        '<div class="btn-row"><button type="button" class="btn btn-outline" onclick="window.clearDraft()">🧹 Limpiar</button><button type="button" class="btn btn-success" onclick="window.confirmSaveInvoice()" ' + (draftItems.length ? '' : 'disabled') + '>💾 GRABAR FACTURA DEFINITIVAMENTE</button></div>' +
-      '</div>';
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;"><strong>🧾 Borrador de Factura</strong><span class="badge b-green">Total: ' + fmt$(total) + '</span></div>' +
+      '<div class="table-wrap" style="margin-bottom:0.6rem;"><table><thead><tr><th>Artículo</th><th class="num">Cant.</th><th class="num">Costo/Caja</th><th class="num">Subtotal</th><th class="ctr">Quitar</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="5" class="ctr muted">Agrega ítems o carga desde Compras Sugeridas.</td></tr>') +
+      '</tbody></table></div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-success" onclick="window.commitInvoice()" ' + (!draftItems.length ? "disabled" : "") + '>✅ Registrar Factura</button><button type="button" class="btn btn-outline" onclick="window.clearDraft()">🧹 Limpiar</button></div>';
   };
-  window.rmDraft = function(i) { draftItems.splice(i, 1); window.renderDraft(); };
+
+  window.removeDraftItem = function(i) { draftItems.splice(i, 1); window.renderDraft(); };
   window.clearDraft = function() { draftItems = []; window.renderDraft(); };
-  window.confirmSaveInvoice = function() {
+
+  window.commitInvoice = function() {
     if (!draftItems.length) return;
-    var tot = draftItems.reduce(function(a, d) { return a + d.totalCost; }, 0);
-    var sup = ($("invSupplier").value || "").trim() || "Proveedor General";
-    var cond = $("invCond").value === "credit" ? "CRÉDITO (CxP)" : "CONTADO";
-    openConfirm("💾 Grabar Factura Definitivamente",
-      "Se impactará el inventario FIFO y se actualizará el proveedor habitual:<br><strong>Proveedor:</strong> " + esc(sup) + "<br><strong>Condición:</strong> " + cond + "<br><strong>Ítems:</strong> " + draftItems.length + " · <strong>Total: " + fmt$(tot) + "</strong>",
-      [{ label: "Cancelar", cls: "btn-outline" }, { label: "✅ Sí, Grabar", cls: "btn-success", onClick: saveFullInvoice }]
-    );
-  };
-  function saveFullInvoice() {
-    var invNum = ($("invNum").value || "").trim() || ("FAC-" + String(Date.now()).slice(-5));
-    var sup = ($("invSupplier").value || "").trim() || "Proveedor General";
-    var dt = $("invDate").value || todayIso(0), cond = $("invCond").value, invId = "INV-" + Date.now(), tot = 0;
-    draftItems.forEach(function(d) {
-      tot += d.totalCost;
-      state.purchases.push({ id: "pu_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), invoiceId: invId, invoiceNum: invNum, date: dt, supplier: sup, condition: cond, productId: d.productId, boxes: d.boxes, units: d.units, costBox: d.costBox, totalCost: d.totalCost });
-      var p = state.products.find(function(x) { return x.id === d.productId; });
-      if (p) { if (d.costBox > 0) p.costBox = d.costBox; if (sup !== "Proveedor General") p.supplier = sup; }
+    var numFac = ($("invNum").value || ("FAC-" + Date.now().toString().slice(-4))).trim();
+    var sup = ($("invSupplier").value || draftItems[0].supplier || "Proveedor General").trim();
+    var date = $("invDate").value || todayIso(0);
+    var cond = $("invCond").value || "cash";
+    var total = draftItems.reduce(function(a, b) { return a + b.sub; }, 0);
+
+    draftItems.forEach(function(it) {
+      var p = state.products.find(function(x) { return x.id === it.prodId; });
+      if (p) {
+        p.costBox = it.costBox;
+        p.batches = p.batches || [];
+        p.batches.push({ qty: it.qtyU, costUnit: it.costUnit });
+      }
     });
-    if (cond === "credit") state.payables.push({ id: invId, invoiceNum: invNum, supplier: sup, date: dt, total: tot, paid: 0, payments: [] });
-    logAudit("Factura grabada " + invNum + " (" + sup + "): " + fmt$(tot));
+    state.purchases.unshift({ id: "pur_" + Date.now(), num: numFac, supplier: sup, date: date, cond: cond, total: total, items: draftItems.slice() });
+    if (cond === "credit") {
+      state.payables.unshift({ id: "cxp_" + Date.now(), num: numFac, supplier: sup, date: date, cond: "credit", total: total, paid: 0, payments: [] });
+    }
+    logAudit("Factura " + numFac + " (" + sup + ") registrada por " + fmt$(total));
     draftItems = []; $("invNum").value = "";
-    saveState(); renderAll(); toast("💾 Factura " + invNum + " grabada");
-  }
+    saveState(); renderAll(); toast("✅ Factura registrada");
+  };
 
-  /* Sugeridos por Proveedor */
-  window.setReach = function(v) { sugReach = v; $("sugReachCustom").value = v.toFixed(1); window.renderSuggested(); };
-  function getSugData() {
-    var m = computeAll(), base = $("sugBase").value, rnd = $("sugRound").value, abc = $("sugAbc").value, cat = $("sugCat").value || "all", sup = $("sugSup").value || "all", q = norm($("sugSearch").value);
-    var rows = [];
-    state.products.forEach(function(p) {
-      if (abc !== "all" && p.abc !== abc) return;
-      if (cat !== "all" && p.category !== cat) return;
-      if (sup !== "all" && p.supplier !== sup) return;
-      if (q && norm(p.name + " " + p.supplier).indexOf(q) === -1) return;
-      var r = m.pMap[p.id], hU = 0, hW = 0;
-      state.history.forEach(function(h) {
-        var sn = (h.itemsSnapshot || []).find(function(it) { return it.id === p.id; });
-        if (sn) { hU += num(sn.soldU, 0); hW++; }
-      });
-      var avg = base === "history" ? (hW ? hU / hW : 0) : (base === "current" ? (p.finalCounted ? r.soldU : 0) : ((hW + (p.finalCounted ? 1 : 0)) ? ((hU + (p.finalCounted ? r.soldU : 0)) / (hW + (p.finalCounted ? 1 : 0))) : 0));
-      var need = Math.max(0, Math.ceil((avg * sugReach) - r.stockNowU));
-      var sugU = (rnd === "boxes" && r.upb > 1 && need > 0) ? (Math.ceil(need / r.upb) * r.upb) : need;
-      if (sugU > 0) rows.push({ p: p, upb: r.upb, avg: avg, stock: r.stockNowU, sugU: sugU, invEst: sugU * (p.costBox / r.upb), sup: p.supplier || "Sin Proveedor" });
-    });
-    var bySup = {};
-    rows.forEach(function(r) { if (!bySup[r.sup]) bySup[r.sup] = { supplier: r.sup, items: [], totalUsd: 0 }; bySup[r.sup].items.push(r); bySup[r.sup].totalUsd += r.invEst; });
-    return { rows: rows, bySup: bySup };
-  }
+  window.setReach = function(r) {
+    sugReach = Math.max(0.5, num(r, 1.5));
+    if ($("sugReachCustom")) $("sugReachCustom").value = sugReach;
+    if ($("sugReachBadge")) $("sugReachBadge").textContent = "Alcance: " + sugReach.toFixed(1) + " sem";
+    document.querySelectorAll(".chip[data-reach]").forEach(function(c) { c.classList.toggle("active", num(c.getAttribute("data-reach"), 0) === sugReach); });
+    window.renderSuggested();
+  };
+
   window.renderSuggested = function() {
-    $("sugReachBadge").textContent = "Alcance: " + sugReach.toFixed(1) + " sem";
-    document.querySelectorAll(".chip[data-reach]").forEach(function(b) { b.classList.toggle("active", Math.abs(num(b.getAttribute("data-reach"), 0) - sugReach) < 0.05); });
+    if ($("sugReachCustom")) sugReach = Math.max(0.5, num($("sugReachCustom").value, sugReach));
+    if ($("sugReachBadge")) $("sugReachBadge").textContent = "Alcance: " + sugReach.toFixed(1) + " sem";
+    var m = computeAll();
+    var supF = $("sugSup") ? $("sugSup").value : "all";
+    var catF = $("sugCat") ? $("sugCat").value : "all";
+    var abcF = $("sugAbc") ? $("sugAbc").value : "all";
+    var q = norm($("sugSearch") ? $("sugSearch").value : "");
+    var roundMode = $("sugRound") ? $("sugRound").value : "boxes";
 
-    var cSel = $("sugCat"), pC = cSel.value || "all";
-    cSel.innerHTML = '<option value="all">Todas</option>' + getCats().map(function(c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
-    if (Array.prototype.some.call(cSel.options, function(o) { return o.value === pC; })) cSel.value = pC;
-
-    var sSel = $("sugSup"), pS = sSel.value || "all";
-    sSel.innerHTML = '<option value="all">Todos los Proveedores</option>' + getSups().map(function(s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join("");
-    if (Array.prototype.some.call(sSel.options, function(o) { return o.value === pS; })) sSel.value = pS;
-
-    var data = getSugData();
-    var totInv = data.rows.reduce(function(a, r) { return a + r.invEst; }, 0);
-    var totC = data.rows.reduce(function(a, r) { return a + (r.sugU / r.upb); }, 0);
-    var crit = data.rows.filter(function(r) { return r.stock <= r.avg * 0.5; }).length;
-    $("sugKpis").innerHTML =
-      '<div class="kpi-card"><div class="kpi-label">Artículos Sugeridos</div><div class="kpi-val c-cyan">' + data.rows.length + '</div></div>' +
-      '<div class="kpi-card"><div class="kpi-label">Cajas Totales</div><div class="kpi-val">' + totC.toFixed(1) + ' c</div></div>' +
-      '<div class="kpi-card"><div class="kpi-label">Inversión Est.</div><div class="kpi-val c-amber">' + fmt$(totInv) + '</div></div>' +
-      '<div class="kpi-card"><div class="kpi-label">Críticos</div><div class="kpi-val c-red">' + crit + '</div></div>';
-
-    var keys = Object.keys(data.bySup).sort();
-    $("sugSupCards").innerHTML = keys.length ? keys.map(function(k) {
-      var g = data.bySup[k];
-      var lst = g.items.map(function(it) { return '<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:0.2rem 0;border-bottom:1px solid rgba(38,52,73,0.5);"><span>' + esc(it.p.name) + '</span><strong class="c-green">' + fmtBU(it.sugU, it.upb) + '</strong></div>'; }).join("");
-      return '<div class="sup-card"><div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;"><strong>🚚 ' + esc(g.supplier) + '</strong><span class="badge b-amber">' + g.items.length + ' art. · ' + fmt$(g.totalUsd) + '</span></div>' + lst + '</div>' +
-        '<div class="btn-row"><button type="button" class="xs-btn btn-success" data-sup="' + esc(g.supplier) + '" onclick="window.supWA(this.dataset.sup, true)">📲 WhatsApp</button><button type="button" class="xs-btn btn-outline" data-sup="' + esc(g.supplier) + '" onclick="window.supWA(this.dataset.sup, false)">📋 Copiar Pedido</button><button type="button" class="xs-btn btn-amber" data-sup="' + esc(g.supplier) + '" onclick="window.supToDraft(this.dataset.sup)">⚡ A Factura</button></div></div>';
-    }).join("") : '<div class="alert a-green">✅ Sin pedidos sugeridos pendientes.</div>';
-
-    var tH = "";
-    keys.forEach(function(k) {
-      var g = data.bySup[k];
-      tH += '<tr class="row-group"><td colspan="6">🚚 ' + esc(g.supplier) + ' — Est: ' + fmt$(g.totalUsd) + '</td></tr>';
-      g.items.forEach(function(r) {
-        tH += '<tr><td><strong>' + esc(r.p.name) + '</strong> <span class="badge b-cyan">' + esc(r.p.abc) + '</span></td><td class="num">' + fmtBU(Math.round(r.avg), r.upb) + '</td><td class="num">' + fmtBU(r.stock, r.upb) + '</td><td class="num c-green"><strong>' + fmtBU(r.sugU, r.upb) + '</strong></td><td class="num c-amber"><strong>' + fmt$(r.invEst) + '</strong></td><td class="ctr"><button type="button" class="xs-btn btn-primary" onclick="window.addSugItem(\'' + esc(r.p.id) + '\',' + r.sugU + ')">➕ A Factura</button></td></tr>';
-      });
+    var items = [];
+    state.products.forEach(function(p) {
+      if (supF !== "all" && p.supplier !== supF) return;
+      if (catF !== "all" && p.cat !== catF) return;
+      if (abcF !== "all" && p.abc !== abcF) return;
+      if (q && norm(p.name + " " + p.supplier).indexOf(q) === -1) return;
+      var info = m.pMap[p.id];
+      var wkSalesU = info.soldU > 0 ? info.soldU : Math.round(info.upb * 0.5);
+      var targetU = wkSalesU * sugReach;
+      var needU = Math.max(0, targetU - info.stockNowU);
+      var sugU = roundMode === "boxes" ? Math.ceil(needU / info.upb) * info.upb : Math.ceil(needU);
+      if (sugU <= 0) return;
+      var costEst = (sugU / info.upb) * num(p.costBox, 0);
+      items.push({ p: p, info: info, wkSalesU: wkSalesU, sugU: sugU, costEst: costEst });
     });
-    $("sugTbody").innerHTML = tH || '<tr><td colspan="6" class="ctr muted" style="padding:1rem;">Sin sugeridos.</td></tr>';
+
+    var totCost = items.reduce(function(a, b) { return a + b.costEst; }, 0);
+    if ($("sugKpis")) {
+      $("sugKpis").innerHTML =
+        '<div class="kpi-card"><div class="kpi-label">Artículos a Pedir</div><div class="kpi-val c-cyan">' + items.length + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Inversión Estimada</div><div class="kpi-val c-amber">' + fmt$(totCost) + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Alcance</div><div class="kpi-val c-green">' + sugReach.toFixed(1) + ' sem</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">CxP Activas</div><div class="kpi-val c-red">' + fmt$(m.cxpPending) + '</div></div>';
+    }
+
+    var groups = {};
+    items.forEach(function(it) {
+      var s = it.p.supplier || "Proveedor General";
+      if (!groups[s]) groups[s] = [];
+      groups[s].push(it);
+    });
+    var supNames = Object.keys(groups).sort();
+
+    if ($("sugSupCards")) {
+      $("sugSupCards").innerHTML = supNames.map(function(s) {
+        var g = groups[s], gCost = g.reduce(function(a, b) { return a + b.costEst; }, 0);
+        return '<div class="sup-card"><div><strong>' + esc(s) + '</strong><div class="muted" style="font-size:0.78rem;">' + g.length + ' artículos · Est: <strong class="c-amber">' + fmt$(gCost) + '</strong></div></div>' +
+          '<div class="btn-row"><button type="button" class="xs-btn btn-amber" onclick="window.loadSupSugToDraft(\'' + esc(s) + '\')">⚡ A Factura</button><button type="button" class="xs-btn btn-success" onclick="window.copySupSugWA(\'' + esc(s) + '\')">📲 WA</button></div></div>';
+      }).join("") || '<div class="muted">No hay sugeridos con los filtros actuales.</div>';
+    }
+
+    if ($("sugTbody")) {
+      var html = "";
+      supNames.forEach(function(s) {
+        html += '<tr class="row-group"><td colspan="6">' + esc(s) + '</td></tr>';
+        groups[s].forEach(function(it) {
+          html += '<tr><td><strong>' + esc(it.p.name) + '</strong> <span class="badge b-gray">' + esc(it.p.abc) + '</span></td>' +
+            '<td class="num">' + fmtBU(it.wkSalesU, it.info.upb) + '</td><td class="num">' + fmtBU(it.info.stockNowU, it.info.upb) + '</td>' +
+            '<td class="num c-cyan"><strong>' + fmtBU(it.sugU, it.info.upb) + '</strong></td><td class="num">' + fmt$(it.costEst) + '</td>' +
+            '<td class="ctr"><button type="button" class="xs-btn btn-primary" onclick="window.addSugToDraft(\'' + esc(it.p.id) + '\',' + it.sugU + ')">+ Borrador</button></td></tr>';
+        });
+      });
+      $("sugTbody").innerHTML = html || '<tr><td colspan="6" class="ctr muted">Sin sugeridos.</td></tr>';
+    }
   };
-  window.supWA = function(sup, openWa) {
-    var g = getSugData().bySup[sup]; if (!g) return;
-    var lines = ["🚚 *PEDIDO PARA " + g.supplier.toUpperCase() + "*", "🏪 " + state.params.businessName + " | 📅 " + todayIso(0), "-------------------------"];
-    g.items.forEach(function(it, i) { lines.push((i + 1) + ". *" + it.p.name + "*: " + fmtBU(it.sugU, it.upb)); });
-    lines.push("-------------------------\n💰 Estimado ref: " + fmt$(g.totalUsd));
-    var txt = lines.join("\n");
-    copyText(txt, "📋 Pedido para " + g.supplier + " copiado");
-    if (openWa) window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
-  };
-  window.supToDraft = function(sup) {
-    var g = getSugData().bySup[sup]; if (!g) return;
-    $("invSupplier").value = g.supplier;
-    g.items.forEach(function(it) { draftItems.push({ productId: it.p.id, name: it.p.name, upb: it.upb, boxes: it.upb > 1 ? Math.floor(it.sugU / it.upb) : 0, units: it.upb > 1 ? (it.sugU % it.upb) : it.sugU, costBox: it.p.costBox, totalCost: it.invEst }); });
-    window.renderDraft(); $("purEntryCard").scrollIntoView({ behavior: "smooth" }); toast("⚡ Cargado al borrador");
-  };
-  window.addSugItem = function(pid, sugU) {
-    var p = state.products.find(function(x) { return x.id === pid; }); if (!p) return;
-    var upb = Math.max(1, p.unitsPerBox);
-    draftItems.push({ productId: p.id, name: p.name, upb: upb, boxes: upb > 1 ? Math.floor(sugU / upb) : 0, units: upb > 1 ? (sugU % upb) : sugU, costBox: p.costBox, totalCost: sugU * (p.costBox / upb) });
+
+  window.addSugToDraft = function(prodId, qtyU) {
+    var p = state.products.find(function(x) { return x.id === prodId; });
+    if (!p) return;
+    var upb = Math.max(1, Math.floor(num(p.upb, 1)));
+    draftItems.push({ prodId: p.id, name: p.name, supplier: p.supplier, upb: upb, qtyU: qtyU, costBox: p.costBox, costUnit: p.costBox / upb, sub: (qtyU / upb) * p.costBox });
+    if (!$("invSupplier").value) $("invSupplier").value = p.supplier;
     window.renderDraft(); toast("➕ Agregado al borrador");
   };
+
+  window.loadSupSugToDraft = function(sup) {
+    var m = computeAll(), added = 0;
+    state.products.forEach(function(p) {
+      if (p.supplier !== sup) return;
+      var info = m.pMap[p.id], needU = Math.max(0, (info.soldU || Math.round(info.upb * 0.5)) * sugReach - info.stockNowU);
+      var sugU = Math.ceil(needU / info.upb) * info.upb;
+      if (sugU > 0) { window.addSugToDraft(p.id, sugU); added++; }
+    });
+    $("invSupplier").value = sup;
+    toast(added ? ("⚡ " + added + " ítems cargados de " + sup) : "Sin ítems pendientes");
+  };
+
   window.loadAllSugToDraft = function() {
-    var rows = getSugData().rows; if (!rows.length) { toast("ℹ️ Sin sugeridos"); return; }
-    rows.forEach(function(it) { draftItems.push({ productId: it.p.id, name: it.p.name, upb: it.upb, boxes: it.upb > 1 ? Math.floor(it.sugU / it.upb) : 0, units: it.upb > 1 ? (it.sugU % it.upb) : it.sugU, costBox: it.p.costBox, totalCost: it.invEst }); });
-    window.renderDraft(); $("purEntryCard").scrollIntoView({ behavior: "smooth" }); toast("⚡ " + rows.length + " ítems cargados");
+    var m = computeAll(), added = 0;
+    state.products.forEach(function(p) {
+      var info = m.pMap[p.id], needU = Math.max(0, (info.soldU || Math.round(info.upb * 0.5)) * sugReach - info.stockNowU);
+      var sugU = Math.ceil(needU / info.upb) * info.upb;
+      if (sugU > 0) { window.addSugToDraft(p.id, sugU); added++; }
+    });
+    toast(added ? ("⚡ " + added + " ítems cargados") : "Sin ítems pendientes");
   };
+
+  window.copySupSugWA = function(sup) {
+    var m = computeAll(), lines = ["*PEDIDO — " + sup.toUpperCase() + "* (" + state.params.businessName + ")"];
+    state.products.forEach(function(p) {
+      if (p.supplier !== sup) return;
+      var info = m.pMap[p.id], needU = Math.max(0, (info.soldU || Math.round(info.upb * 0.5)) * sugReach - info.stockNowU);
+      var sugU = Math.ceil(needU / info.upb) * info.upb;
+      if (sugU > 0) lines.push("• " + p.name + ": " + fmtBU(sugU, info.upb));
+    });
+    copyText(lines.join("\n"), "📲 Pedido de " + sup + " copiado");
+  };
+
   window.printSuggested = function() {
-    var data = getSugData(), keys = Object.keys(data.bySup).sort();
-    var h = "<h2>Compras Sugeridas — " + esc(state.params.businessName) + " (Alcance " + sugReach.toFixed(1) + " sem)</h2>";
-    keys.forEach(function(k) {
-      var g = data.bySup[k];
-      h += "<h3>" + esc(g.supplier) + " (" + fmt$(g.totalUsd) + ")</h3><table><thead><tr><th>Artículo</th><th>Stock</th><th>Sugerido</th><th>Est. $</th></tr></thead><tbody>" +
-        g.items.map(function(it) { return "<tr><td>" + esc(it.p.name) + "</td><td>" + fmtBU(it.stock, it.upb) + "</td><td>" + fmtBU(it.sugU, it.upb) + "</td><td>" + fmt$(it.invEst) + "</td></tr>"; }).join("") + "</tbody></table>";
-    });
-    $("printArea").innerHTML = h; window.print();
+    $("printArea").innerHTML = "<h2>Compras Sugeridas — " + esc(state.params.businessName) + "</h2>" + ($("sugTbody") ? "<table>" + $("sugTbody").innerHTML + "</table>" : "");
+    window.print();
   };
 
-  function renderCxp() {
-    var pendTot = 0;
-    var h = state.payables.slice().reverse().map(function(inv) {
-      var pend = Math.max(0, num(inv.total, 0) - num(inv.paid, 0)), paid = pend <= 0.01;
-      if (!paid) pendTot += pend;
-      return '<div style="background:#1e293b;border:1px solid var(--border);border-radius:10px;padding:0.75rem;margin-bottom:0.55rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">' +
-        '<div><strong>🧾 ' + esc(inv.invoiceNum) + '</strong> · ' + esc(inv.supplier) + ' ' + (paid ? '<span class="badge b-green">✅ PAGADA ($0.00)</span>' : '<span class="badge b-amber">⏳ Pendiente</span>') +
-        '<div class="muted" style="font-size:0.75rem;">Fecha: ' + esc(inv.date) + ' · Total: ' + fmt$(inv.total) + ' · Abonado: ' + fmt$(inv.paid) + '</div></div>' +
-        '<div class="btn-row"><strong class="c-amber">' + fmt$(pend) + '</strong>' + (!paid ? '<button type="button" class="xs-btn btn-success" onclick="window.openPayModal(\'' + esc(inv.id) + '\')">💵 Abonar / Liquidar</button>' : '') + '</div></div>';
+  function renderCxpAndHistory(m) {
+    if ($("cxpBadge")) $("cxpBadge").textContent = "Saldo: " + fmt$(m.cxpPending);
+    var cxpRows = (state.payables || []).map(function(inv) {
+      var bal = Math.max(0, num(inv.total, 0) - num(inv.paid, 0));
+      return '<tr><td>' + esc(inv.num) + '</td><td>' + esc(inv.supplier) + '</td><td class="num">' + fmt$(inv.total) + '</td><td class="num c-green">' + fmt$(inv.paid) + '</td><td class="num c-red"><strong>' + fmt$(bal) + '</strong></td>' +
+        '<td class="ctr">' + (bal > 0 ? '<button type="button" class="xs-btn btn-success" onclick="window.openPayModal(\'' + esc(inv.id) + '\')">💵 Abonar</button>' : '<span class="badge b-green">Pagada</span>') + '</td></tr>';
     }).join("");
-    $("cxpBadge").textContent = "Saldo: " + fmt$(pendTot);
-    $("cxpContainer").innerHTML = h || '<div class="muted">Sin facturas a crédito.</div>';
+    $("cxpContainer").innerHTML = '<div class="table-wrap"><table><thead><tr><th>Factura</th><th>Proveedor</th><th class="num">Total</th><th class="num">Abonado</th><th class="num">Saldo</th><th class="ctr">Acción</th></tr></thead><tbody>' + (cxpRows || '<tr><td colspan="6" class="ctr muted">Sin cuentas por pagar.</td></tr>') + '</tbody></table></div>';
 
-    var g = {};
-    state.purchases.forEach(function(pu) {
-      var k = pu.invoiceId || pu.id;
-      if (!g[k]) g[k] = { num: pu.invoiceNum, date: pu.date, sup: pu.supplier, cond: pu.condition, tot: 0, cnt: 0 };
-      g[k].tot += num(pu.totalCost, 0); g[k].cnt++;
-    });
-    var keys = Object.keys(g).reverse();
-    $("invHistContainer").innerHTML = keys.length ? '<div class="table-wrap"><table><thead><tr><th>Factura</th><th>Proveedor</th><th>Cond.</th><th class="num">Ítems</th><th class="num">Total</th></tr></thead><tbody>' +
-      keys.map(function(k) { var x = g[k]; return '<tr><td><strong>' + esc(x.num) + '</strong><div class="muted" style="font-size:0.72rem;">' + esc(x.date) + '</div></td><td>' + esc(x.sup) + '</td><td>' + (x.cond === "credit" ? '<span class="badge b-amber">Crédito</span>' : '<span class="badge b-green">Contado</span>') + '</td><td class="num">' + x.cnt + '</td><td class="num c-amber"><strong>' + fmt$(x.tot) + '</strong></td></tr>'; }).join("") + '</tbody></table></div>' : '<div class="muted">Sin facturas cargadas.</div>';
+    var purRows = (state.purchases || []).map(function(pur) {
+      return '<tr><td>' + esc(pur.date) + '</td><td>' + esc(pur.num) + '</td><td>' + esc(pur.supplier) + '</td><td>' + (pur.cond === "credit" ? "Crédito" : "Contado") + '</td><td class="num"><strong>' + fmt$(pur.total) + '</strong></td></tr>';
+    }).join("");
+    $("invHistContainer").innerHTML = '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Factura</th><th>Proveedor</th><th>Condición</th><th class="num">Total</th></tr></thead><tbody>' + (purRows || '<tr><td colspan="5" class="ctr muted">Sin facturas registradas.</td></tr>') + '</tbody></table></div>';
   }
+
   window.openPayModal = function(id) {
-    var inv = state.payables.find(function(x) { return x.id === id; }); if (!inv) return;
-    var pend = Math.max(0, num(inv.total, 0) - num(inv.paid, 0));
-    $("payInfo").innerHTML = "<strong>" + esc(inv.invoiceNum) + "</strong> · " + esc(inv.supplier) + "<br>Saldo pendiente: <strong>" + fmt$(pend) + "</strong>";
-    $("payAmt").value = pend.toFixed(2); $("payDate").value = todayIso(0); $("payNote").value = "Pago Móvil";
+    var inv = state.payables.find(function(x) { return x.id === id; });
+    if (!inv) return;
+    var bal = Math.max(0, num(inv.total, 0) - num(inv.paid, 0));
+    $("payInfo").innerHTML = "Factura <strong>" + esc(inv.num) + "</strong> · " + esc(inv.supplier) + "<br>Saldo pendiente: <strong>" + fmt$(bal) + "</strong>";
+    $("payAmt").value = bal.toFixed(2);
+    $("payDate").value = todayIso(0);
+    $("payNote").value = "Abono";
     $("paySaveBtn").onclick = function() {
-      var amt = Math.min(pend, Math.max(0, num($("payAmt").value, 0)));
-      if (amt <= 0) { toast("⚠️ Monto inválido"); return; }
-      inv.payments = inv.payments || [];
-      inv.payments.push({ date: $("payDate").value || todayIso(0), amount: amt, note: $("payNote").value || "" });
+      var amt = Math.min(bal, Math.max(0, num($("payAmt").value, 0)));
+      if (amt <= 0) return;
       inv.paid = num(inv.paid, 0) + amt;
-      logAudit("Abono CxP " + inv.invoiceNum + ": " + fmt$(amt));
-      window.closeModal("payModal"); saveState(); renderAll(); toast("✅ Abono aplicado");
+      inv.payments = inv.payments || [];
+      inv.payments.push({ date: $("payDate").value || todayIso(0), amount: amt, note: $("payNote").value || "Abono" });
+      logAudit("Abono CxP " + inv.num + ": " + fmt$(amt));
+      window.closeModal("payModal"); saveState(); renderAll(); toast("💵 Abono aplicado");
     };
     window.openModal("payModal");
   };
-  function renderTab5() {
-    if (!$("invDate").value) $("invDate").value = todayIso(0);
-    $("supDatalist").innerHTML = getSups().map(function(s) { return '<option value="' + esc(s) + '">'; }).join("");
-    refreshPurSelect(); window.renderDraft(); window.renderSuggested(); renderCxp();
-  }
 
   /* ==================== 6. HISTÓRICO ==================== */
-  function renderTab6() {
-    if (role !== "owner") { $("tab6Body").innerHTML = '<div class="alert a-red">🔒 Acceso exclusivo para Propietario.</div>'; return; }
-    var wkRows = state.history.slice().reverse().map(function(h) {
-      var diff = num(h.cashUsd, 0) - num(h.salesUsd, 0);
-      return '<tr><td><strong>' + esc(h.weekCode) + '</strong><div class="muted" style="font-size:0.72rem;">' + esc(h.closedAt || "") + '</div></td><td class="num c-green">' + fmt$(h.salesUsd) + '</td><td class="num c-red">' + fmt$(h.cogsUsd) + '</td><td class="num c-amber"><strong>' + fmt$(h.netProfitUsd) + '</strong></td><td class="num c-cyan">' + fmt$(h.cashUsd) + '</td><td class="num ' + (Math.abs(diff) <= 5 ? 'c-green' : 'c-red') + '">' + (diff >= 0 ? '+' : '') + fmt$(diff) + '</td></tr>';
+  function renderTab6(m) {
+    var rows = (state.history || []).slice().reverse().map(function(h) {
+      return '<tr><td>' + esc(h.weekCode) + '</td><td>' + esc(h.closedAt || "") + '</td><td class="num c-green">' + fmt$(h.salesUsd) + '</td><td class="num c-red">' + fmt$(num(h.fixedExpUsd, 0) + num(h.varExpUsd, 0)) + '</td><td class="num c-cyan">' + fmt$(h.cashUsd) + '</td><td class="num"><strong>' + fmt$(h.netProfitUsd) + '</strong></td></tr>';
     }).join("");
-
-    var cjRows = state.history.slice().reverse().map(function(h) {
-      var outU = num(h.cashOutUsd, 0);
-      var netU = h.cashNetUsd != null ? num(h.cashNetUsd, 0) : (num(h.cashUsd, 0) - outU);
-      var diff = num(h.cashUsd, 0) - num(h.salesUsd, 0);
-      return '<tr><td><strong>' + esc(h.weekCode) + '</strong><div class="muted" style="font-size:0.72rem;">' + esc(h.closedAt || "") + '</div></td><td class="num c-green">' + fmt$(h.cashUsd) + '</td><td class="num c-red">' + fmt$(outU) + '</td><td class="num c-cyan"><strong>' + fmt$(netU) + '</strong></td><td class="num">' + fmt$(h.salesUsd) + '</td><td class="num ' + (Math.abs(diff) <= 5 ? 'c-green' : 'c-red') + '">' + (diff >= 0 ? '+' : '') + fmt$(diff) + '</td></tr>';
-    }).join("");
-
     $("tab6Body").innerHTML =
-      '<div class="card"><div class="card-title">📥 Exportaciones a CSV ($ USD)</div>' +
-        '<div class="btn-row">' +
-          '<button type="button" class="btn btn-primary" onclick="window.expCSV(\'inv\')">📄 Inventario CSV</button>' +
-          '<button type="button" class="btn btn-success" onclick="window.expCSV(\'weeks\')">📄 Semanas y Balance CSV</button>' +
-          '<button type="button" class="btn btn-amber" onclick="window.expCSV(\'caja\')">📄 Caja Semanal CSV</button>' +
-          '<button type="button" class="btn btn-outline" onclick="window.expCSV(\'pur\')">📄 Compras y CxP CSV</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="card"><div class="card-title">📅 Historial de Semanas Cerradas</div>' +
-        '<div class="table-wrap"><table><thead><tr><th>Semana</th><th class="num">Ventas</th><th class="num">COGS</th><th class="num">Ut. Neta</th><th class="num">Caja Bruta $</th><th class="num">Diferencia</th></tr></thead><tbody>' +
-        (wkRows || '<tr><td colspan="6" class="ctr muted" style="padding:1rem;">Sin semanas cerradas.</td></tr>') + '</tbody></table></div>' +
-      '</div>' +
-      '<div class="card"><div class="card-title">💵 Histórico de Caja Semanal ($ USD)</div>' +
-        '<div class="table-wrap"><table><thead><tr><th>Semana</th><th class="num">Ingresos Caja $</th><th class="num">Retiros $</th><th class="num">Neto Caja $</th><th class="num">Ventas Inv. $</th><th class="num">Cuadre $</th></tr></thead><tbody>' +
-        (cjRows || '<tr><td colspan="6" class="ctr muted" style="padding:1rem;">Sin cierres semanales registrados.</td></tr>') + '</tbody></table></div>' +
-      '</div>';
+      '<div class="card"><div class="card-title"><span>📜 Histórico de Semanas Cerradas</span><div class="btn-row">' +
+        '<button type="button" class="xs-btn btn-primary" onclick="window.exportCsv(\'history\')">CSV Histórico</button>' +
+        '<button type="button" class="xs-btn btn-success" onclick="window.exportCsv(\'inventory\')">CSV Inventario</button>' +
+        '<button type="button" class="xs-btn btn-amber" onclick="window.exportCsv(\'cxp\')">CSV CxP</button>' +
+      '</div></div><div class="table-wrap"><table><thead><tr><th>Semana</th><th>Cierre</th><th class="num">Ventas</th><th class="num">Gastos</th><th class="num">Caja</th><th class="num">Utilidad Neta</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6" class="ctr muted">Aún no hay semanas cerradas.</td></tr>') + '</tbody></table></div></div>';
   }
-  window.expCSV = function(type) {
-    var rows = [], fn = "export.csv";
-    if (type === "inv") {
-      var m = computeAll(); fn = "Inventario_" + state.weekCode + ".csv";
-      rows.push(["Articulo", "Categoria", "Proveedor", "u/Caja", "CostoCaja", "PVP", "Disponible", "InvFinal", "Vendido", "VentasUSD"]);
-      state.products.forEach(function(p) { var r = m.pMap[p.id]; rows.push(['"' + p.name + '"', '"' + p.category + '"', '"' + p.supplier + '"', r.upb, p.costBox, p.priceUnit, r.availU, p.finalCounted ? r.finalU : "PEND", r.soldU, r.salesUsd.toFixed(2)]); });
-    } else if (type === "weeks") {
-      fn = "Semanas_Balance_" + state.weekCode + ".csv";
-      rows.push(["Semana", "FechaCierre", "VentasUSD", "COGS_USD", "UtilidadNetaUSD", "CajaUSD"]);
-      state.history.forEach(function(h) { rows.push([h.weekCode, h.closedAt || "", h.salesUsd, h.cogsUsd, h.netProfitUsd, h.cashUsd]); });
-    } else if (type === "caja") {
-      fn = "Caja_Semanal_USD_" + state.weekCode + ".csv";
-      rows.push(["Semana", "FechaCierre", "CajaBrutaUSD", "RetirosUSD", "CajaNetoUSD", "VentasInvUSD", "DiferenciaUSD"]);
-      state.history.forEach(function(h) {
-        var outU = num(h.cashOutUsd, 0), netU = h.cashNetUsd != null ? num(h.cashNetUsd, 0) : (num(h.cashUsd, 0) - outU);
-        rows.push([h.weekCode, h.closedAt || "", num(h.cashUsd, 0).toFixed(2), outU.toFixed(2), netU.toFixed(2), num(h.salesUsd, 0).toFixed(2), (num(h.cashUsd, 0) - num(h.salesUsd, 0)).toFixed(2)]);
-      });
+
+  window.exportCsv = function(kind) {
+    var m = computeAll(), lines = [];
+    if (kind === "inventory") {
+      lines.push("Articulo,Categoria,Proveedor,CostoCaja,PVP,Disponible,Final,Vendido");
+      state.products.forEach(function(p) { var i = m.pMap[p.id]; lines.push([p.name, p.cat, p.supplier, p.costBox, p.pvpUnit, i.availU, i.finalU == null ? "" : i.finalU, i.soldU].map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",")); });
+      downloadFile("inventario_" + state.weekCode + ".csv", "text/csv", lines.join("\n"));
+    } else if (kind === "cxp") {
+      lines.push("Factura,Proveedor,Total,Abonado,Saldo");
+      (state.payables || []).forEach(function(inv) { lines.push([inv.num, inv.supplier, inv.total, inv.paid, Math.max(0, inv.total - inv.paid)].join(",")); });
+      downloadFile("cxp_" + state.weekCode + ".csv", "text/csv", lines.join("\n"));
     } else {
-      fn = "Compras_CxP_" + state.weekCode + ".csv";
-      rows.push(["Factura", "Fecha", "Proveedor", "Condicion", "TotalUSD"]);
-      state.purchases.forEach(function(pu) { rows.push([pu.invoiceNum, pu.date, '"' + pu.supplier + '"', pu.condition, pu.totalCost.toFixed(2)]); });
+      lines.push("Semana,Fecha,Ventas,Fijos,Variables,Caja,UtilidadNeta");
+      (state.history || []).forEach(function(h) { lines.push([h.weekCode, h.closedAt, h.salesUsd, h.fixedExpUsd, h.varExpUsd, h.cashUsd, h.netProfitUsd].join(",")); });
+      downloadFile("historico_" + state.weekCode + ".csv", "text/csv", lines.join("\n"));
     }
-    downloadFile(fn, "text/csv", rows.map(function(r) { return r.join(","); }).join("\n"));
-    toast("📥 " + fn + " descargado");
+    toast("📥 CSV exportado");
   };
 
   /* ==================== 7. PARÁMETROS Y CIERRE ==================== */
   function renderTab7() {
     if (role !== "owner") { $("tab7Body").innerHTML = '<div class="alert a-red">🔒 Acceso exclusivo para Propietario.</div>'; return; }
     var p = state.params;
+    var m = computeAll();
+    var exList = state.expenses || [];
+    var editEx = editingExpenseId ? exList.find(function(x) { return x.id === editingExpenseId; }) : null;
+
+    var filteredExp = exList.filter(function(x) {
+      return expenseFilter === "all" || x.type === expenseFilter;
+    });
+
+    var filteredTotal = 0;
+    var unifiedRows = !filteredExp.length
+      ? '<tr><td colspan="5" class="ctr muted" style="padding:0.85rem;">Sin gastos registrados para este filtro.</td></tr>'
+      : filteredExp.map(function(ex) {
+          var calcUsd = ex.mode === "pct" ? (m.salesUsd * (num(ex.amount, 0) / 100)) : num(ex.amount, 0);
+          filteredTotal += calcUsd;
+          var typeLbl = ex.type === "variable"
+            ? '<span class="badge b-amber">📊 Variable</span>'
+            : '<span class="badge b-cyan">📌 Fijo</span>';
+          var modeLbl = ex.mode === "pct"
+            ? '<span class="badge b-gray">' + num(ex.amount, 0).toFixed(1) + '% s/Ventas</span>'
+            : '<span class="badge b-gray">Monto $ USD</span>';
+          return '<tr>' +
+            '<td><strong>' + esc(ex.name) + '</strong></td>' +
+            '<td>' + typeLbl + '</td>' +
+            '<td>' + modeLbl + '</td>' +
+            '<td class="num c-red"><strong>' + fmt$(calcUsd) + '</strong></td>' +
+            '<td class="ctr"><div class="btn-row" style="justify-content:center;gap:0.25rem;">' +
+              '<button type="button" class="xs-btn btn-primary" onclick="window.editExpenseItem(\'' + esc(ex.id) + '\')" title="Editar">✏️</button>' +
+              '<button type="button" class="xs-btn btn-danger" onclick="window.deleteExpenseItem(\'' + esc(ex.id) + '\')" title="Eliminar">🗑️</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join("") +
+        '<tr style="background:#1e293b;">' +
+          '<td colspan="3"><strong>Total listado (' + filteredExp.length + ' ' + (filteredExp.length === 1 ? 'gasto' : 'gastos') + ')</strong></td>' +
+          '<td class="num c-red"><strong>' + fmt$(filteredTotal) + '</strong></td>' +
+          '<td></td>' +
+        '</tr>';
+
     $("tab7Body").innerHTML =
+      '<div class="card" style="border:2px solid #f59e0b;">' +
+        '<div class="card-title">' +
+          '<span>💸 Gastos Operativos Semanales (Fijos y Variables)</span>' +
+          '<span class="badge b-red">Total: ' + fmt$(m.totalExp) + '</span>' +
+        '</div>' +
+        '<div style="background:#1e293b;border:1px solid var(--border);border-radius:10px;padding:0.75rem;margin-bottom:0.85rem;">' +
+          '<div style="font-size:0.82rem;font-weight:800;color:#fbbf24;margin-bottom:0.55rem;">' + (editEx ? '✏️ Editando Gasto: ' + esc(editEx.name) : '➕ Agregar Gasto (Fijo o Variable)') + '</div>' +
+          '<div class="form-grid cols-4" style="margin-bottom:0.6rem;">' +
+            '<div class="field"><label for="expName">Motivo / Concepto</label><input type="text" id="expName" placeholder="Ej. Alquiler, Bolsas, Comisión..." value="' + esc(editEx ? editEx.name : "") + '"></div>' +
+            '<div class="field"><label for="expType">¿Es Fijo o Variable?</label><select id="expType"><option value="fixed"' + (!editEx || editEx.type === "fixed" ? " selected" : "") + '>📌 Fijo</option><option value="variable"' + (editEx && editEx.type === "variable" ? " selected" : "") + '>📊 Variable</option></select></div>' +
+            '<div class="field"><label for="expMode">Forma de Cálculo</label><select id="expMode"><option value="usd"' + (!editEx || editEx.mode === "usd" ? " selected" : "") + '>💵 Monto Fijo ($ USD)</option><option value="pct"' + (editEx && editEx.mode === "pct" ? " selected" : "") + '>% sobre Ventas</option></select></div>' +
+            '<div class="field"><label for="expAmount">Cantidad / Valor</label><input type="number" id="expAmount" min="0" step="0.01" placeholder="0.00" value="' + (editEx ? num(editEx.amount, 0) : "") + '"></div>' +
+          '</div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-success" onclick="window.saveExpenseItem()">' + (editEx ? '✅ Actualizar Gasto' : '➕ Agregar Gasto') + '</button>' +
+            (editEx ? '<button type="button" class="btn btn-outline" onclick="window.cancelExpenseEdit()">Cancelar Edición</button>' : '') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="kpi-grid cols-3" style="margin-bottom:0.75rem;">' +
+          '<div class="kpi-card"><div class="kpi-label">Subtotal Fijos</div><div class="kpi-val c-cyan">' + fmt$(m.fixedExp) + '</div><div class="kpi-sub">Semanal</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Subtotal Variables</div><div class="kpi-val c-amber">' + fmt$(m.varExp) + '</div><div class="kpi-sub">Base ventas: ' + fmt$(m.salesUsd) + '</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Total Operativos</div><div class="kpi-val c-red">' + fmt$(m.totalExp) + '</div><div class="kpi-sub">Impacta Balance y Tablero</div></div>' +
+        '</div>' +
+
+        '<div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin-bottom:0.6rem;">' +
+          '<span style="font-size:0.78rem;font-weight:700;color:#cbd5e1;">Ver:</span>' +
+          '<button type="button" class="chip' + (expenseFilter === "all" ? " active" : "") + '" onclick="window.setExpenseFilter(\'all\')">Todos (' + exList.length + ')</button>' +
+          '<button type="button" class="chip' + (expenseFilter === "fixed" ? " active" : "") + '" onclick="window.setExpenseFilter(\'fixed\')">📌 Fijos</button>' +
+          '<button type="button" class="chip' + (expenseFilter === "variable" ? " active" : "") + '" onclick="window.setExpenseFilter(\'variable\')">📊 Variables</button>' +
+        '</div>' +
+
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>Motivo / Concepto</th><th>Tipo</th><th>Cálculo</th><th class="num">Calculado ($)</th><th class="ctr">Acciones</th></tr></thead>' +
+          '<tbody>' + unifiedRows + '</tbody>' +
+        '</table></div>' +
+      '</div>' +
+
       '<div class="card" style="border:2px solid #38bdf8;"><div class="card-title">🛡️ Respaldo y Restauración (.JSON)</div>' +
         '<div class="btn-row">' +
           '<button type="button" class="btn btn-success" onclick="window.exportJSON()">⬇️ Exportar Respaldo .JSON</button>' +
@@ -1670,16 +1757,14 @@
         '</div>' +
       '</div>' +
       '<div class="card"><div class="card-title">🔒 Cierre de Semana (' + esc(state.weekCode) + ')</div>' +
-        '<p class="muted" style="font-size:0.84rem;margin-top:0;">Valida conteos pendientes y cuadre de caja, guarda la semana en Histórico, traslada el Inventario Final como nuevo Inventario Inicial, reinicia la Caja semanal a $0.00 y avanza al siguiente número de semana.</p>' +
+        '<p class="muted" style="font-size:0.84rem;margin-top:0;">Valida conteos pendientes y cuadre de caja, guarda la semana en Histórico (incluyendo Gastos Fijos y Variables), traslada el Inventario Final como nuevo Inventario Inicial, reinicia la Caja semanal a $0.00 y avanza al siguiente número de semana.</p>' +
         '<button type="button" class="btn btn-success" onclick="window.closeWeekFlow()">🔒 Ejecutar Cierre Semanal (' + esc(state.weekCode) + ')</button>' +
       '</div>' +
       '<div class="card"><div class="card-title">⚙️ Configuración del Negocio (100% $ USD)</div>' +
-        '<div class="form-grid cols-3" style="margin-bottom:0.75rem;">' +
+        '<div class="form-grid cols-2" style="margin-bottom:0.75rem;">' +
           '<div class="field"><label for="cfgName">Nombre del Bodegón</label><input type="text" id="cfgName" value="' + esc(p.businessName) + '"></div>' +
           '<div class="field"><label for="cfgWeek">Semana Activa (YYYYWW)</label><input type="text" id="cfgWeek" maxlength="6" value="' + esc(state.weekCode) + '"></div>' +
           '<div class="field"><label for="cfgCap">Capital Invertido Inicial ($)</label><input type="number" id="cfgCap" step="0.01" value="' + num(p.initialCapital, 6850) + '"></div>' +
-          '<div class="field"><label for="cfgFix">Gastos Fijos Semanales ($)</label><input type="number" id="cfgFix" step="0.01" value="' + num(p.fixedExpensesWeekly, 165) + '"></div>' +
-          '<div class="field"><label for="cfgPct">% Gastos Variables</label><input type="number" id="cfgPct" step="0.1" value="' + num(p.pctExpensesSales, 3.5) + '"></div>' +
           '<div class="field"><label for="cfgWacc">WACC Anual (%)</label><input type="number" id="cfgWacc" step="0.1" value="' + num(p.waccAnnual, 18) + '"></div>' +
         '</div>' +
         '<div class="btn-row">' +
@@ -1688,119 +1773,152 @@
         '</div>' +
       '</div>';
   }
+  window.saveExpenseItem = function() {
+    var name = ($("expName").value || "").trim();
+    var type = $("expType").value === "variable" ? "variable" : "fixed";
+    var mode = $("expMode").value === "pct" ? "pct" : "usd";
+    var amount = Math.max(0, num($("expAmount").value, 0));
+    if (!name) { toast("⚠️ Escribe el motivo o concepto del gasto"); return; }
+    if (amount <= 0) { toast("⚠️ Ingresa una cantidad mayor a 0"); return; }
+
+    state.expenses = state.expenses || [];
+    if (editingExpenseId) {
+      var idx = state.expenses.findIndex(function(x) { return x.id === editingExpenseId; });
+      if (idx !== -1) {
+        state.expenses[idx] = { id: editingExpenseId, name: name, type: type, mode: mode, amount: amount };
+        logAudit("Gasto editado: " + name + " (" + (mode === "pct" ? amount + "%" : fmt$(amount)) + ")");
+      }
+      editingExpenseId = null;
+      toast("✅ Gasto actualizado");
+    } else {
+      state.expenses.push({ id: "ex_" + Date.now(), name: name, type: type, mode: mode, amount: amount });
+      logAudit("Gasto agregado: " + name + " (" + (mode === "pct" ? amount + "%" : fmt$(amount)) + ")");
+      toast("➕ Gasto agregado");
+    }
+    saveState(); renderAll();
+  };
+  window.editExpenseItem = function(id) {
+    editingExpenseId = id;
+    renderTab7();
+    var inp = $("expName");
+    if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  };
+  window.cancelExpenseEdit = function() {
+    editingExpenseId = null;
+    renderTab7();
+  };
+  window.setExpenseFilter = function(f) {
+    expenseFilter = f || "all";
+    renderTab7();
+  };
+  window.deleteExpenseItem = function(id) {
+    var ex = (state.expenses || []).find(function(x) { return x.id === id; });
+    if (!ex) return;
+    openConfirm("🗑️ Eliminar Gasto", "Se eliminará <strong>" + esc(ex.name) + "</strong> de tus gastos semanales.", [
+      { label: "Cancelar", cls: "btn-outline" },
+      { label: "✅ Sí, Eliminar", cls: "btn-danger", onClick: function() {
+        state.expenses = (state.expenses || []).filter(function(x) { return x.id !== id; });
+        if (editingExpenseId === id) editingExpenseId = null;
+        logAudit("Gasto eliminado: " + ex.name);
+        saveState(); renderAll(); toast("🗑️ Gasto eliminado");
+      } }
+    ]);
+  };
   window.saveParams = function() {
     state.params.businessName = ($("cfgName").value || "").trim() || state.params.businessName;
     var w = ($("cfgWeek").value || "").replace(/\D/g, ""); if (w.length === 6) state.weekCode = w;
     state.params.initialCapital = Math.max(1, num($("cfgCap").value, 6850));
-    state.params.fixedExpensesWeekly = Math.max(0, num($("cfgFix").value, 165));
-    state.params.pctExpensesSales = Math.max(0, num($("cfgPct").value, 3.5));
     state.params.waccAnnual = Math.max(0, num($("cfgWacc").value, 18));
     saveState(); renderAll(); toast("✅ Parámetros guardados");
   };
   window.closeWeekFlow = function() {
     var m = computeAll(), pend = state.products.length - m.counted;
     requireOwnerPin("🔒 Cierre de Semana " + esc(state.weekCode),
-      "Conteos pendientes: <strong>" + pend + "</strong> · Ventas: <strong>" + fmt$(m.salesUsd) + "</strong> · Caja: <strong>" + fmt$(m.cajaGrossUsd) + "</strong>.<br>Al confirmar, el Inv. Final pasará a ser el nuevo Inv. Inicial y la Caja semanal se reiniciará para la semana " + nextWeekCode(state.weekCode) + ".",
+      "Conteos pendientes: <strong>" + pend + "</strong> · Ventas: <strong>" + fmt$(m.salesUsd) + "</strong> · Gastos: <strong>" + fmt$(m.totalExp) + "</strong> · Caja: <strong>" + fmt$(m.cajaGrossUsd) + "</strong>.<br>Al confirmar, el Inv. Final pasará a ser el nuevo Inv. Inicial y la Caja semanal se reiniciará para la semana " + nextWeekCode(state.weekCode) + ".",
       function() {
         var snap = state.products.map(function(p) { return { id: p.id, soldU: m.pMap[p.id].soldU }; });
-        state.history.push({ weekCode: state.weekCode, closedAt: todayIso(0), salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, netProfitUsd: m.netProfit, cashUsd: m.cajaGrossUsd, cashOutUsd: m.cajaOutUsd, cashNetUsd: m.cajaNetUsd, itemsSnapshot: snap });
+        state.history.push({ weekCode: state.weekCode, closedAt: todayIso(0), salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, fixedExpUsd: m.fixedExp, varExpUsd: m.varExp, netProfitUsd: m.netProfit, cashUsd: m.cajaGrossUsd, cashOutUsd: m.cajaOutUsd, cashNetUsd: m.cajaNetUsd, itemsSnapshot: snap });
         state.products.forEach(function(p) {
-          var r = m.pMap[p.id], carry = r.finalU !== null ? r.finalU : r.availU;
-          p.initBoxes = r.upb > 1 ? Math.floor(carry / r.upb) : 0;
-          p.initUnits = r.upb > 1 ? (carry % r.upb) : carry;
-          p.batches = r.remBatches.length ? r.remBatches : (carry > 0 ? [{ date: todayIso(0), qtyUnits: carry, unitCost: p.costBox / r.upb }] : []);
-          p.finalBoxes = 0; p.finalUnits = 0; p.finalCounted = false;
+          var info = m.pMap[p.id];
+          p.initU = info.stockNowU;
+          p.finalU = null;
+          p.batches = info.remBatches.length ? info.remBatches : [{ qty: info.stockNowU, costUnit: num(p.costBox, 0) / info.upb }];
         });
-        state.purchases = [];
-        state.weeklyCash = { usdCash: 0, zelle: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" };
-        syncCajaInputs();
-        var prev = state.weekCode; state.weekCode = nextWeekCode(state.weekCode);
-        logAudit("Cierre semanal " + prev + " → Semana " + state.weekCode);
-        saveState(); renderAll(); toast("✅ Semana " + prev + " cerrada");
+        state.weeklyCash = { cashUsd: 0, zelleUsd: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" };
+        state.weekCode = nextWeekCode(state.weekCode);
+        logAudit("Cierre semanal ejecutado. Nueva semana: " + state.weekCode);
+        saveState(); renderAll(); toast("🔒 Semana cerrada");
       }
     );
   };
-  window.resetZeroPin = function() {
-    requireOwnerPin("🧹 Limpiar Datos de Prueba", "Se borrarán artículos, compras, CxP, caja semanal e historial, conservando tus parámetros base.", function() {
-      state.products = []; state.purchases = []; state.payables = []; state.history = [];
-      state.weeklyCash = { usdCash: 0, zelle: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" };
-      syncCajaInputs();
-      logAudit("Sistema reiniciado en cero por Propietario");
-      saveState(); renderAll(); toast("🧹 Listo para carga real en cero");
-    });
-  };
+
   window.exportJSON = function() {
-    downloadFile("bodegon_respaldo_" + state.weekCode + ".json", "application/json", JSON.stringify({ exportedAt: new Date().toISOString(), state: state }, null, 2));
+    downloadFile("respaldo_bodegon_" + state.weekCode + ".json", "application/json", JSON.stringify(state, null, 2));
     toast("⬇️ Respaldo .JSON descargado");
   };
-  window.triggerImportJSON = function() { $("importJsonInput").value = ""; $("importJsonInput").click(); };
 
-  /* ==================== VOZ, NAVEGACIÓN Y RENDER ==================== */
-  window.startVoice = function(id) {
+  window.triggerImportJSON = function() {
+    var inp = $("importJsonInput");
+    if (inp) { inp.value = ""; inp.click(); }
+  };
+
+  window.resetZeroPin = function() {
+    requireOwnerPin("🧹 Limpiar Datos de Prueba", "Se borrarán artículos, facturas, CxP y el histórico para arrancar en cero (se conservan tus gastos configurados).", function() {
+      state.products = [];
+      state.purchases = [];
+      state.payables = [];
+      state.history = [];
+      state.weeklyCash = { cashUsd: 0, zelleUsd: 0, posUsd: 0, pmUsd: 0, otherUsd: 0, outUsd: 0, note: "" };
+      logAudit("Sistema limpiado para arrancar en cero.");
+      saveState(); renderAll(); toast("🧹 Datos limpiados");
+    });
+  };
+
+  window.startVoice = function(inputId) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast("⚠️ Dictado por voz no soportado en este navegador"); return; }
-    try {
-      var rec = new SR(); rec.lang = "es-VE"; rec.interimResults = false; toast("🎙️ Escuchando...");
-      rec.onresult = function(ev) {
-        var txt = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript.trim() : "";
-        var inp = $(id); if (inp) { inp.value = txt; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+    if (!SR) { toast("⚠️ Voz no disponible en este navegador"); return; }
+    var rec = new SR(); rec.lang = "es-VE";
+    rec.onresult = function(ev) {
+      var el = $(inputId);
+      if (el) { el.value = ev.results[0][0].transcript; if (inputId === "invSearch") window.renderInventory(); else if (inputId === "purSearch") window.fillPurProdSelect(); else if (inputId === "sugSearch") window.renderSuggested(); }
+    };
+    rec.start();
+  };
+
+  window.clearSearch = function(inputId) {
+    var el = $(inputId);
+    if (el) { el.value = ""; if (inputId === "invSearch") window.renderInventory(); }
+  };
+
+  var impInp = $("importJsonInput");
+  if (impInp) {
+    impInp.addEventListener("change", function() {
+      var file = impInp.files && impInp.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var raw = String(ev.target.result || "");
+          var parsed = JSON.parse(raw);
+          state = normalizeState(parsed, raw);
+          logAudit("Respaldo .JSON importado (" + file.name + ")");
+          saveState(); renderAll(); toast("✅ Respaldo .JSON importado");
+        } catch (err) {
+          toast("⚠️ Archivo .JSON inválido");
+        }
       };
-      rec.onerror = function() { toast("⚠️ No se pudo capturar voz"); };
-      rec.start();
-    } catch (e) { toast("⚠️ Micrófono no disponible"); }
-  };
-  window.clearSearch = function(id) { var el = $(id); if (el) { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); el.focus(); } };
-
-  window.switchTab = function(n) {
-    if (role !== "owner" && (n === 2 || n === 6 || n === 7)) { toast("🔒 Acceso exclusivo Propietario"); return; }
-    activeTab = n;
-    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.toggle("active", parseInt(b.getAttribute("data-tab"), 10) === n); });
-    for (var i = 1; i <= 7; i++) { var p = $("tab" + i); if (p) p.classList.toggle("active", i === n); }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    renderAll();
-  };
-
-  function renderAll() {
-    try {
-      $("hdrBizName").textContent = state.params.businessName;
-      $("hdrWeekBadge").textContent = "Semana " + state.weekCode;
-      $("hdrRoleBadge").textContent = role === "owner" ? "👑 Propietario" : "👤 Encargado";
-      var m = computeAll();
-      if (activeTab === 1) renderTab1(m);
-      else if (activeTab === 2) renderTab2(m);
-      else if (activeTab === 3) renderTab3(m);
-      else if (activeTab === 4) window.renderInventory();
-      else if (activeTab === 5) renderTab5();
-      else if (activeTab === 6) renderTab6();
-      else if (activeTab === 7) renderTab7();
-    } catch (err) {
-      toast("⚠️ Error de vista: " + (err && err.message ? err.message : "revisa los datos"));
-    }
+      reader.readAsText(file);
+    });
   }
 
-  /* ==================== EVENTOS GLOBALES ==================== */
-  document.addEventListener("keydown", function(e) {
-    var ps = $("pinScreen");
-    if (!ps || ps.classList.contains("hidden")) return;
-    if (e.key >= "0" && e.key <= "9") window.pinPress(e.key);
-    else if (e.key === "Backspace") window.pinBackspace();
-    else if (e.key === "Enter") window.pinSubmit();
-  });
-  $("invSearch").addEventListener("input", window.renderInventory);
-  $("purSearch").addEventListener("input", refreshPurSelect);
-  $("sugSearch").addEventListener("input", window.renderSuggested);
-  $("sugReachCustom").addEventListener("input", function(e) {
-    var v = num(e.target.value, 1.5); if (v >= 0.5 && v <= 8) { sugReach = v; window.renderSuggested(); }
-  });
-  $("importJsonInput").addEventListener("change", function(e) {
-    var f = e.target.files && e.target.files[0]; if (!f) return;
-    var r = new FileReader();
-    r.onload = function(ev) {
-      try { state = migrateState(JSON.parse(ev.target.result)); saveState(); renderAll(); toast("✅ Respaldo .JSON importado con éxito"); }
-      catch (err) { toast("⛔ Archivo JSON inválido"); }
-    };
-    r.readAsText(f);
-  });
+  var invSearchEl = $("invSearch");
+  if (invSearchEl) invSearchEl.addEventListener("input", function() { window.renderInventory(); });
+  var purSearchEl = $("purSearch");
+  if (purSearchEl) purSearchEl.addEventListener("input", function() { window.fillPurProdSelect(); });
+  var sugSearchEl = $("sugSearch");
+  if (sugSearchEl) sugSearchEl.addEventListener("input", function() { window.renderSuggested(); });
+  var sugReachEl = $("sugReachCustom");
+  if (sugReachEl) sugReachEl.addEventListener("change", function() { window.setReach(sugReachEl.value); });
 
   loadState();
   renderPinDots();
