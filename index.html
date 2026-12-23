@@ -1232,6 +1232,682 @@
     }
   }
 
+  /* ==================== 3. CAJA ==================== */
+  function renderTab3(m) {
+    var c = state.cash || { cashUsd: 0, pagoMovilUsd: 0, posUsd: 0, withdrawals: [] };
+    var wList = Array.isArray(c.withdrawals) ? c.withdrawals : [];
+    var diffTone = Math.abs(m.cashDiffUsd) <= 5 ? "a-green" : (m.cashDiffUsd > 0 ? "a-amber" : "a-red");
+    var diffLabel = Math.abs(m.cashDiffUsd) <= 5
+      ? "✅ Caja Cuadrada con Inventario"
+      : (m.cashDiffUsd > 0 ? "⚠️ Sobrante en Caja: +" + fmt$(m.cashDiffUsd) : "🚨 Faltante en Caja: " + fmt$(m.cashDiffUsd));
+
+    var wRows = !wList.length
+      ? '<tr><td colspan="4" class="ctr muted">Sin retiros registrados esta semana.</td></tr>'
+      : wList.map(function(w) {
+          return '<tr>' +
+            '<td>' + esc(w.date || todayIso()) + '</td>' +
+            '<td>' + esc(w.reason || "Retiro") + '</td>' +
+            '<td class="num c-red"><strong>' + fmt$(w.amount) + '</strong></td>' +
+            '<td class="ctr"><button type="button" class="xs-btn btn-danger" data-del-wd="' + esc(w.id) + '">🗑️</button></td>' +
+          '</tr>';
+        }).join("");
+
+    $("tab3Body").innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi-card"><div class="kpi-label">Total en Caja / Bancos</div><div class="kpi-val c-cyan">' + fmt$(m.cashInBoxUsd) + '</div><div class="kpi-sub">Efectivo + PM + Punto</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Retiros de la Semana</div><div class="kpi-val c-amber">' + fmt$(m.withdrawalsUsd) + '</div><div class="kpi-sub">' + wList.length + ' movimiento(s)</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Total Reportado</div><div class="kpi-val c-green">' + fmt$(m.cashTotalReportedUsd) + '</div><div class="kpi-sub">Caja + Retiros</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Ventas según Inventario</div><div class="kpi-val">' + fmt$(m.salesUsd) + '</div><div class="kpi-sub">Diferencia: ' + fmt$(m.cashDiffUsd) + '</div></div>' +
+      '</div>' +
+      '<div class="alert ' + diffTone + '"><strong>' + diffLabel + '</strong></div>' +
+      '<div class="card">' +
+        '<div class="card-title"><span>💵 Arqueo de Caja Semanal (100% $ USD)</span></div>' +
+        '<div class="form-grid cols-3" style="margin-bottom:0.75rem;">' +
+          '<div class="field"><label for="cCashUsd">Efectivo en Caja ($ USD)</label><input type="number" id="cCashUsd" min="0" step="0.01" value="' + num(c.cashUsd, 0) + '"></div>' +
+          '<div class="field"><label for="cPmUsd">Pago Móvil / Transf. ($ USD)</label><input type="number" id="cPmUsd" min="0" step="0.01" value="' + num(c.pagoMovilUsd, 0) + '"></div>' +
+          '<div class="field"><label for="cPosUsd">Punto de Venta ($ USD)</label><input type="number" id="cPosUsd" min="0" step="0.01" value="' + num(c.posUsd, 0) + '"></div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-success" id="btnSaveCash">💾 Guardar Arqueo</button>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title"><span>➖ Retiros / Gastos Pagados de Caja</span></div>' +
+        '<div class="form-grid cols-3" style="margin-bottom:0.7rem;">' +
+          '<div class="field"><label for="wdReason">Motivo del Retiro</label><input type="text" id="wdReason" placeholder="Ej. Hielo, adelanto, pago..."></div>' +
+          '<div class="field"><label for="wdAmount">Monto ($ USD)</label><input type="number" id="wdAmount" min="0.01" step="0.01" placeholder="20.00"></div>' +
+          '<div class="field" style="justify-content:flex-end;"><button type="button" class="btn btn-amber" id="btnAddWd">➕ Registrar Retiro</button></div>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Motivo</th><th class="num">Monto</th><th class="ctr">Acción</th></tr></thead><tbody>' + wRows + '</tbody></table></div>' +
+      '</div>';
+
+    $("btnSaveCash").addEventListener("click", function() {
+      state.cash.cashUsd = Math.max(0, num($("cCashUsd").value, 0));
+      state.cash.pagoMovilUsd = Math.max(0, num($("cPmUsd").value, 0));
+      state.cash.posUsd = Math.max(0, num($("cPosUsd").value, 0));
+      logAudit("Arqueo de caja actualizado: Total " + fmt$(state.cash.cashUsd + state.cash.pagoMovilUsd + state.cash.posUsd));
+      saveState(); renderAll(); toast("💾 Arqueo de caja guardado");
+    });
+
+    $("btnAddWd").addEventListener("click", function() {
+      var reason = ($("wdReason").value || "").trim() || "Retiro de caja";
+      var amount = Math.max(0, num($("wdAmount").value, 0));
+      if (amount <= 0) { toast("⚠️ Ingresa un monto válido"); return; }
+      state.cash.withdrawals = Array.isArray(state.cash.withdrawals) ? state.cash.withdrawals : [];
+      state.cash.withdrawals.unshift({ id: "wd_" + Date.now(), date: todayIso(), reason: reason, amount: amount });
+      logAudit("Retiro de caja: " + reason + " · " + fmt$(amount));
+      saveState(); renderAll(); toast("➖ Retiro registrado");
+    });
+
+    $("tab3Body").querySelectorAll("[data-del-wd]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var wid = btn.getAttribute("data-del-wd");
+        state.cash.withdrawals = (state.cash.withdrawals || []).filter(function(x) { return x.id !== wid; });
+        saveState(); renderAll(); toast("🗑️ Retiro eliminado");
+      });
+    });
+  }
+
+  /* ==================== 4. INVENTARIO + PROMOCIONES + MERMAS ==================== */
+  function renderTab4(m) {
+    var prods = Array.isArray(state.products) ? state.products : [];
+    var cats = [];
+    prods.forEach(function(p) {
+      if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
+    });
+    cats.sort();
+
+    var pendingCount = prods.filter(function(p) { return !p.finalCounted; }).length;
+    var q = norm(invSearchQ);
+
+    var filtered = prods.filter(function(p) {
+      if (invCatFilter !== "all" && p.category !== invCatFilter) return false;
+      if (invStatusFilter === "pending" && p.finalCounted) return false;
+      if (q && norm(p.name).indexOf(q) === -1 && norm(p.category).indexOf(q) === -1) return false;
+      return true;
+    });
+
+    var rowsHtml = !filtered.length
+      ? '<tr><td colspan="7" class="ctr muted">No hay artículos que coincidan con el filtro.</td></tr>'
+      : filtered.map(function(p) {
+          var info = m.pMap[p.id];
+          var isPending = !p.finalCounted;
+          var rowCls = isPending ? "row-pending-red" : "row-counted";
+          var statusBadge = isPending
+            ? '<span class="badge-pending-red">⏳ PENDIENTE</span>'
+            : '<span class="badge b-green">✅ Contado: ' + Math.floor(num(p.finalBoxes, 0)) + 'c ' + Math.floor(num(p.finalUnits, 0)) + 'u</span>';
+          var availText = state.params.blindCountMode && role === "staff"
+            ? '<span class="muted">Oculto</span>'
+            : fmtBU(info ? info.availU : 0, info ? info.upb : p.unitsPerBox);
+          var soldText = p.finalCounted
+            ? (fmtBU(info ? info.soldU : 0, info ? info.upb : p.unitsPerBox) + ' · <strong class="c-green">' + fmt$(info ? info.salesUsd : 0) + '</strong>')
+            : '<span class="c-red">—</span>';
+
+          return '<tr class="' + rowCls + '">' +
+            '<td><strong>' + esc(p.name) + '</strong><div class="muted" style="font-size:0.74rem;">' + esc(p.category) + ' · ' + p.unitsPerBox + 'u/caja · Costo ' + fmt$(p.cost) + ' · PVP ' + fmt$(p.price) + '</div></td>' +
+            '<td class="ctr">' + Math.floor(num(p.initBoxes, 0)) + 'c ' + Math.floor(num(p.initUnits, 0)) + 'u</td>' +
+            '<td class="ctr">' + availText + '</td>' +
+            '<td>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;">' +
+                statusBadge +
+                '<input type="number" class="inline-num" min="0" step="1" data-fb="' + esc(p.id) + '" value="' + (p.finalCounted ? Math.floor(num(p.finalBoxes, 0)) : "") + '" placeholder="C">' +
+                '<input type="number" class="inline-num" min="0" step="1" data-fu="' + esc(p.id) + '" value="' + (p.finalCounted ? Math.floor(num(p.finalUnits, 0)) : "") + '" placeholder="U">' +
+                '<button type="button" class="xs-btn btn-primary" data-count="' + esc(p.id) + '">Contar</button>' +
+              '</div>' +
+            '</td>' +
+            '<td class="ctr">' + soldText + '</td>' +
+            '<td class="ctr">' +
+              (role === "owner"
+                ? '<button type="button" class="xs-btn btn-outline" data-edit-prod="' + esc(p.id) + '">✏️</button> <button type="button" class="xs-btn btn-danger" data-del-prod="' + esc(p.id) + '">🗑️</button>'
+                : '<span class="muted">—</span>') +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+    var prodOpts = prods.map(function(p) {
+      return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + p.unitsPerBox + 'u/c)</option>';
+    }).join("");
+
+    var promoRows = !(state.promotions || []).length
+      ? '<tr><td colspan="5" class="ctr muted">Sin entradas por promociones esta semana.</td></tr>'
+      : state.promotions.map(function(pr) {
+          var pObj = prods.find(function(x) { return x.id === pr.productId; });
+          return '<tr>' +
+            '<td>' + esc(pr.date || todayIso()) + '</td>' +
+            '<td>' + esc(pObj ? pObj.name : pr.productId) + '</td>' +
+            '<td class="ctr">' + Math.floor(num(pr.boxes, 0)) + 'c ' + Math.floor(num(pr.units, 0)) + 'u</td>' +
+            '<td>' + esc(pr.note || "") + '</td>' +
+            '<td class="ctr"><button type="button" class="xs-btn btn-danger" data-del-promo="' + esc(pr.id) + '">🗑️</button></td>' +
+          '</tr>';
+        }).join("");
+
+    var lossTotal = 0;
+    var lossRows = !(state.losses || []).length
+      ? '<tr><td colspan="6" class="ctr muted">Sin mermas ni pérdidas esta semana.</td></tr>'
+      : state.losses.map(function(ls) {
+          var pObj = prods.find(function(x) { return x.id === ls.productId; });
+          var costVal = num(ls.costUsd, 0);
+          lossTotal += costVal;
+          return '<tr>' +
+            '<td>' + esc(ls.date || todayIso()) + '</td>' +
+            '<td>' + esc(pObj ? pObj.name : ls.productId) + '</td>' +
+            '<td class="ctr">' + Math.floor(num(ls.boxes, 0)) + 'c ' + Math.floor(num(ls.units, 0)) + 'u</td>' +
+            '<td>' + esc(ls.reason || "") + '</td>' +
+            '<td class="num c-red"><strong>' + fmt$(costVal) + '</strong></td>' +
+            '<td class="ctr"><button type="button" class="xs-btn btn-danger" data-del-loss="' + esc(ls.id) + '">🗑️</button></td>' +
+          '</tr>';
+        }).join("");
+
+    var pendingBanner = pendingCount > 0
+      ? '<div class="alert a-red" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">' +
+          '<strong>⚠️ ' + pendingCount + ' artículo(s) PENDIENTES de inventario final</strong>' +
+          '<button type="button" class="xs-btn btn-danger" id="btnFilterOnlyPending">Ver Solo Pendientes (' + pendingCount + ')</button>' +
+        '</div>'
+      : '<div class="alert a-green">✅ Todos los artículos tienen conteo final registrado.</div>';
+
+    $("tab4Body").innerHTML =
+      pendingBanner +
+      '<div class="card">' +
+        '<div class="card-title">' +
+          '<span>📦 Inventario Físico Semanal (' + prods.length + ' artículos)</span>' +
+          (role === "owner" ? '<button type="button" class="xs-btn btn-success" id="btnNewProd">➕ Nuevo Artículo</button>' : '') +
+        '</div>' +
+        '<div class="form-grid cols-3" style="margin-bottom:0.65rem;">' +
+          '<input type="text" id="invSearch" placeholder="🔍 Buscar artículo o categoría..." value="' + esc(invSearchQ) + '">' +
+          '<select id="invCat"><option value="all">Todas las categorías</option>' + cats.map(function(c) { return '<option value="' + esc(c) + '"' + (invCatFilter === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + '</select>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="chip ' + (invStatusFilter === "all" ? "active" : "") + '" id="chipInvAll">Todos (' + prods.length + ')</button>' +
+            '<button type="button" class="chip ' + (invStatusFilter === "pending" ? "active" : "") + '" id="chipInvPend">Solo Pendientes (' + pendingCount + ')</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Artículo</th><th class="ctr">Inicial</th><th class="ctr">Disponible</th><th>Inventario Final</th><th class="ctr">Vendido</th><th class="ctr">Acción</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      '</div>' +
+      '<div class="form-grid cols-2">' +
+        '<div class="card">' +
+          '<div class="card-title"><span>🎁 Entradas por Promociones</span><span class="badge b-blue">Suma al disponible</span></div>' +
+          '<div class="form-grid cols-2" style="margin-bottom:0.55rem;">' +
+            '<div class="field"><label for="prProd">Artículo</label><select id="prProd">' + prodOpts + '</select></div>' +
+            '<div class="field"><label for="prNote">Proveedor / Nota</label><input type="text" id="prNote" placeholder="Ej. Bonificación Polar"></div>' +
+            '<div class="field"><label for="prBoxes">Cajas</label><input type="number" id="prBoxes" min="0" step="1" value="0"></div>' +
+            '<div class="field"><label for="prUnits">Unidades</label><input type="number" id="prUnits" min="0" step="1" value="0"></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-primary" id="btnAddPromo" style="margin-bottom:0.65rem;">➕ Registrar Promoción</button>' +
+          '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Artículo</th><th class="ctr">Cant.</th><th>Nota</th><th class="ctr">✕</th></tr></thead><tbody>' + promoRows + '</tbody></table></div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-title"><span>⚠️ Mermas y Pérdidas</span><span class="badge b-red">Total: ' + fmt$(lossTotal) + '</span></div>' +
+          '<div class="form-grid cols-2" style="margin-bottom:0.55rem;">' +
+            '<div class="field"><label for="lsProd">Artículo</label><select id="lsProd">' + prodOpts + '</select></div>' +
+            '<div class="field"><label for="lsReason">Motivo</label><input type="text" id="lsReason" placeholder="Ej. Botella rota, vencido"></div>' +
+            '<div class="field"><label for="lsBoxes">Cajas</label><input type="number" id="lsBoxes" min="0" step="1" value="0"></div>' +
+            '<div class="field"><label for="lsUnits">Unidades</label><input type="number" id="lsUnits" min="0" step="1" value="0"></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-danger" id="btnAddLoss" style="margin-bottom:0.65rem;">➕ Registrar Merma</button>' +
+          '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Artículo</th><th class="ctr">Cant.</th><th>Motivo</th><th class="num">Costo</th><th class="ctr">✕</th></tr></thead><tbody>' + lossRows + '</tbody></table></div>' +
+        '</div>' +
+      '</div>';
+
+    if ($("btnFilterOnlyPending")) {
+      $("btnFilterOnlyPending").addEventListener("click", function() { invStatusFilter = "pending"; renderAll(); });
+    }
+    $("chipInvAll").addEventListener("click", function() { invStatusFilter = "all"; renderAll(); });
+    $("chipInvPend").addEventListener("click", function() { invStatusFilter = "pending"; renderAll(); });
+    $("invSearch").addEventListener("input", function(ev) { invSearchQ = ev.target.value || ""; renderAll(); });
+    $("invCat").addEventListener("change", function(ev) { invCatFilter = ev.target.value || "all"; renderAll(); });
+
+    if ($("btnNewProd")) {
+      $("btnNewProd").addEventListener("click", function() {
+        $("pmTitle").textContent = "➕ Nuevo Artículo";
+        $("pmId").value = ""; $("pmName").value = ""; $("pmCat").value = "General";
+        $("pmUpb").value = "36"; $("pmCost").value = ""; $("pmPrice").value = "";
+        $("pmInitB").value = "0"; $("pmInitU").value = "0";
+        openModal("prodModal");
+      });
+    }
+
+    $("tab4Body").querySelectorAll("[data-count]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var pid = btn.getAttribute("data-count");
+        var p = state.products.find(function(x) { return x.id === pid; });
+        if (!p) return;
+        var fbEl = $("tab4Body").querySelector('[data-fb="' + pid + '"]');
+        var fuEl = $("tab4Body").querySelector('[data-fu="' + pid + '"]');
+        p.finalBoxes = Math.max(0, Math.floor(num(fbEl ? fbEl.value : 0, 0)));
+        p.finalUnits = Math.max(0, Math.floor(num(fuEl ? fuEl.value : 0, 0)));
+        p.finalCounted = true;
+        saveState(); renderAll(); toast("✅ Contado: " + p.name + " (" + p.finalBoxes + "c " + p.finalUnits + "u)");
+      });
+    });
+
+    $("tab4Body").querySelectorAll("[data-edit-prod]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var p = state.products.find(function(x) { return x.id === btn.getAttribute("data-edit-prod"); });
+        if (!p) return;
+        $("pmTitle").textContent = "✏️ Editar Artículo";
+        $("pmId").value = p.id; $("pmName").value = p.name; $("pmCat").value = p.category;
+        $("pmUpb").value = p.unitsPerBox; $("pmCost").value = p.cost; $("pmPrice").value = p.price;
+        $("pmInitB").value = p.initBoxes; $("pmInitU").value = p.initUnits;
+        openModal("prodModal");
+      });
+    });
+
+    $("tab4Body").querySelectorAll("[data-del-prod]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var pid = btn.getAttribute("data-del-prod");
+        var p = state.products.find(function(x) { return x.id === pid; });
+        if (!p) return;
+        openConfirm("Eliminar Artículo", "¿Seguro que deseas eliminar <strong>" + esc(p.name) + "</strong>?", function() {
+          state.products = state.products.filter(function(x) { return x.id !== pid; });
+          logAudit("Artículo eliminado: " + p.name);
+          saveState(); renderAll(); toast("🗑️ Artículo eliminado");
+        }, "Eliminar", "btn-danger");
+      });
+    });
+
+    $("btnAddPromo").addEventListener("click", function() {
+      var pid = $("prProd").value;
+      var boxes = Math.max(0, Math.floor(num($("prBoxes").value, 0)));
+      var units = Math.max(0, Math.floor(num($("prUnits").value, 0)));
+      if (!pid || (boxes === 0 && units === 0)) { toast("⚠️ Indica cajas o unidades"); return; }
+      var pinIn = window.prompt("🔐 Autorización Propietario: ingresa el PIN (2026) para registrar la promoción:");
+      if (pinIn !== "2026") { toast("⛔ PIN incorrecto. Operación cancelada."); return; }
+      var pObj = state.products.find(function(x) { return x.id === pid; });
+      var upb = pObj ? Math.max(1, Math.floor(num(pObj.unitsPerBox, 1))) : 1;
+      state.promotions = Array.isArray(state.promotions) ? state.promotions : [];
+      state.promotions.unshift({
+        id: "pr_" + Date.now(), date: todayIso(), productId: pid,
+        boxes: boxes, units: units, totalUnits: boxes * upb + units,
+        note: ($("prNote").value || "").trim() || "Promoción"
+      });
+      logAudit("Entrada por promoción (PIN): " + (pObj ? pObj.name : pid) + " (+" + boxes + "c " + units + "u)");
+      saveState(); renderAll(); toast("🎁 Promoción registrada");
+    });
+
+    $("tab4Body").querySelectorAll("[data-del-promo]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-del-promo");
+        state.promotions = (state.promotions || []).filter(function(x) { return x.id !== id; });
+        saveState(); renderAll(); toast("🗑️ Promoción eliminada");
+      });
+    });
+
+    $("btnAddLoss").addEventListener("click", function() {
+      var pid = $("lsProd").value;
+      var boxes = Math.max(0, Math.floor(num($("lsBoxes").value, 0)));
+      var units = Math.max(0, Math.floor(num($("lsUnits").value, 0)));
+      if (!pid || (boxes === 0 && units === 0)) { toast("⚠️ Indica cajas o unidades"); return; }
+      var pObj = state.products.find(function(x) { return x.id === pid; });
+      var upb = pObj ? Math.max(1, Math.floor(num(pObj.unitsPerBox, 1))) : 1;
+      var totalUnits = boxes * upb + units;
+      var costUsd = pObj ? (totalUnits * (num(pObj.cost, 0) / upb)) : 0;
+      state.losses = Array.isArray(state.losses) ? state.losses : [];
+      state.losses.unshift({
+        id: "ls_" + Date.now(), date: todayIso(), productId: pid,
+        boxes: boxes, units: units, totalUnits: totalUnits, costUsd: costUsd,
+        reason: ($("lsReason").value || "").trim() || "Merma"
+      });
+      logAudit("Merma registrada: " + (pObj ? pObj.name : pid) + " (-" + boxes + "c " + units + "u) · " + fmt$(costUsd));
+      saveState(); renderAll(); toast("⚠️ Merma registrada (" + fmt$(costUsd) + ")");
+    });
+
+    $("tab4Body").querySelectorAll("[data-del-loss]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-del-loss");
+        state.losses = (state.losses || []).filter(function(x) { return x.id !== id; });
+        saveState(); renderAll(); toast("🗑️ Merma eliminada");
+      });
+    });
+  }
+
+  /* ==================== 5. COMPRAS Y CxP ==================== */
+  function renderTab5(m) {
+    var purs = Array.isArray(state.purchases) ? state.purchases : [];
+    var totalPur = 0, pendingCxp = 0;
+    purs.forEach(function(x) {
+      totalPur += num(x.totalCost, 0);
+      if (!x.paid) pendingCxp += Math.max(0, num(x.totalCost, 0) - num(x.paidAmount, 0));
+    });
+
+    var prodOpts = (state.products || []).map(function(p) {
+      return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + fmt$(p.cost) + '/c)</option>';
+    }).join("");
+
+    var rows = !purs.length
+      ? '<tr><td colspan="7" class="ctr muted">Sin compras registradas esta semana.</td></tr>'
+      : purs.map(function(pur) {
+          var pObj = (state.products || []).find(function(x) { return x.id === pur.productId; });
+          var status = pur.paid
+            ? '<span class="badge b-green">Pagada</span>'
+            : '<span class="badge b-amber">CxP Pendiente</span>';
+          return '<tr>' +
+            '<td>' + esc(pur.date || todayIso()) + '<div class="muted" style="font-size:0.72rem;">Fact. ' + esc(pur.invoiceNum) + '</div></td>' +
+            '<td><strong>' + esc(pur.supplier) + '</strong></td>' +
+            '<td>' + esc(pObj ? pObj.name : pur.productId) + '</td>' +
+            '<td class="ctr">' + Math.floor(num(pur.boxes, 0)) + 'c ' + Math.floor(num(pur.units, 0)) + 'u</td>' +
+            '<td class="num"><strong>' + fmt$(pur.totalCost) + '</strong></td>' +
+            '<td class="ctr">' + status + '</td>' +
+            '<td class="ctr">' +
+              (!pur.paid ? '<button type="button" class="xs-btn btn-success" data-pay-pur="' + esc(pur.id) + '">Pagar</button> ' : '') +
+              '<button type="button" class="xs-btn btn-danger" data-del-pur="' + esc(pur.id) + '">🗑️</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+    $("tab5Body").innerHTML =
+      '<div class="kpi-grid cols-3">' +
+        '<div class="kpi-card"><div class="kpi-label">Compras de la Semana</div><div class="kpi-val c-cyan">' + fmt$(totalPur) + '</div><div class="kpi-sub">' + purs.length + ' renglón(es)</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">CxP Pendientes (Crédito)</div><div class="kpi-val ' + (pendingCxp > 0 ? 'c-amber' : 'c-green') + '">' + fmt$(pendingCxp) + '</div><div class="kpi-sub">Saldo por pagar</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Valor Inventario Actual</div><div class="kpi-val">' + fmt$(m.invValueUsd) + '</div><div class="kpi-sub">A costo de reposición</div></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title"><span>🛒 Registrar Compra / Factura</span></div>' +
+        '<div class="form-grid cols-3" style="margin-bottom:0.65rem;">' +
+          '<div class="field"><label for="purNum">N° Factura</label><input type="text" id="purNum" placeholder="Ej. 9224"></div>' +
+          '<div class="field"><label for="purSup">Proveedor</label><input type="text" id="purSup" placeholder="Ej. Distribuidora Polar"></div>' +
+          '<div class="field"><label for="purCond">Condición</label><select id="purCond"><option value="Contado">Contado (Pagada)</option><option value="Crédito">Crédito (CxP)</option></select></div>' +
+          '<div class="field"><label for="purProd">Artículo</label><select id="purProd">' + prodOpts + '</select></div>' +
+          '<div class="field"><label for="purBoxes">Cajas</label><input type="number" id="purBoxes" min="0" step="1" value="1"></div>' +
+          '<div class="field"><label for="purCost">Costo por Caja ($ USD)</label><input type="number" id="purCost" min="0" step="0.01" placeholder="Auto según artículo"></div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-success" id="btnAddPur">➕ Agregar Compra</button>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title"><span>📋 Detalle de Compras y Cuentas por Pagar</span></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Fecha / Fact.</th><th>Proveedor</th><th>Artículo</th><th class="ctr">Cant.</th><th class="num">Total</th><th class="ctr">Estado</th><th class="ctr">Acción</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div>';
+
+    $("btnAddPur").addEventListener("click", function() {
+      var pid = $("purProd").value;
+      var pObj = (state.products || []).find(function(x) { return x.id === pid; });
+      if (!pObj) { toast("⚠️ Selecciona un artículo"); return; }
+      var boxes = Math.max(0, Math.floor(num($("purBoxes").value, 0)));
+      if (boxes <= 0) { toast("⚠️ Indica al menos 1 caja"); return; }
+      var costBox = num($("purCost").value, pObj.cost);
+      if (costBox <= 0) costBox = num(pObj.cost, 0);
+      var totalCost = boxes * costBox;
+      var cond = $("purCond").value;
+      var paid = cond === "Contado";
+      state.purchases.unshift({
+        id: "pur_" + Date.now(), invoiceId: "INV-" + Date.now(),
+        invoiceNum: ($("purNum").value || "S/N").trim(), date: todayIso(),
+        supplier: ($("purSup").value || "Proveedor").trim(), note: cond,
+        productId: pid, boxes: boxes, units: 0, costBox: costBox, totalCost: totalCost,
+        paid: paid, paidAmount: paid ? totalCost : 0
+      });
+      pObj.cost = costBox;
+      logAudit("Compra registrada: " + pObj.name + " (" + boxes + "c) · " + fmt$(totalCost));
+      saveState(); renderAll(); toast("🛒 Compra registrada");
+    });
+
+    $("tab5Body").querySelectorAll("[data-pay-pur]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var pur = state.purchases.find(function(x) { return x.id === btn.getAttribute("data-pay-pur"); });
+        if (!pur) return;
+        pur.paid = true; pur.paidAmount = pur.totalCost; pur.note = "Pagada";
+        saveState(); renderAll(); toast("✅ Factura marcada como pagada");
+      });
+    });
+
+    $("tab5Body").querySelectorAll("[data-del-pur]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-del-pur");
+        state.purchases = state.purchases.filter(function(x) { return x.id !== id; });
+        saveState(); renderAll(); toast("🗑️ Compra eliminada");
+      });
+    });
+  }
+
+  /* ==================== 6. HISTÓRICO ==================== */
+  function renderTab6() {
+    var hist = Array.isArray(state.history) ? state.history : [];
+    var rows = !hist.length
+      ? '<tr><td colspan="6" class="ctr muted">Aún no hay semanas cerradas en el histórico.</td></tr>'
+      : hist.map(function(h, idx) {
+          var tone = num(h.netProfitUsd, 0) >= 0 ? "c-green" : "c-red";
+          return '<tr>' +
+            '<td><strong>' + esc(h.weekCode) + '</strong></td>' +
+            '<td>' + esc(h.closedAt || "—") + '</td>' +
+            '<td class="num">' + fmt$(h.salesUsd) + '</td>' +
+            '<td class="num c-red">' + fmt$(h.expensesUsd) + '</td>' +
+            '<td class="num ' + tone + '"><strong>' + fmt$(h.netProfitUsd) + '</strong></td>' +
+            '<td class="ctr"><button type="button" class="xs-btn btn-primary" data-view-hist="' + idx + '">Ver</button></td>' +
+          '</tr>';
+        }).join("");
+
+    var auditHtml = (state.auditLog || []).slice(0, 25).map(function(ev) {
+      return '<div style="font-size:0.8rem;padding:0.35rem 0;border-bottom:1px solid var(--border-soft);"><span class="muted">' + esc(ev.at) + '</span> · ' + esc(ev.msg) + '</div>';
+    }).join("");
+
+    $("tab6Body").innerHTML =
+      '<div class="card">' +
+        '<div class="card-title"><span>📜 Histórico de Cierres Semanales (' + hist.length + ')</span></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Semana</th><th>Fecha Cierre</th><th class="num">Ventas</th><th class="num">Gastos</th><th class="num">Utilidad Neta</th><th class="ctr">Detalle</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<details class="audit-box" open><summary>🧾 Bitácora de Auditoría Reciente</summary>' + (auditHtml || '<div class="muted">Sin registros.</div>') + '</details>' +
+      '</div>';
+
+    $("tab6Body").querySelectorAll("[data-view-hist]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var h = state.history[Number(btn.getAttribute("data-view-hist"))];
+        if (!h) return;
+        $("hdTitle").textContent = "📜 Semana " + h.weekCode + " (" + (h.closedAt || "") + ")";
+        var snap = Array.isArray(h.itemsSnapshot) ? h.itemsSnapshot : [];
+        var snapRows = !snap.length
+          ? '<div class="muted">Esta semana no guardó snapshot detallado de artículos.</div>'
+          : '<div class="table-wrap" style="margin-top:0.65rem;"><table><thead><tr><th>Artículo</th><th class="ctr">Vendido</th><th class="num">Venta</th><th class="ctr">Final</th></tr></thead><tbody>' +
+            snap.map(function(it) {
+              return '<tr><td>' + esc(it.name) + '</td><td class="ctr">' + num(it.soldU, 0) + 'u</td><td class="num">' + fmt$(it.salesUsd) + '</td><td class="ctr">' + num(it.carriedFinal, 0) + 'u</td></tr>';
+            }).join("") +
+            '</tbody></table></div>';
+        $("hdBody").innerHTML =
+          '<div class="kpi-grid cols-3">' +
+            '<div class="kpi-card"><div class="kpi-label">Ventas</div><div class="kpi-val c-green">' + fmt$(h.salesUsd) + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Gastos</div><div class="kpi-val c-red">' + fmt$(h.expensesUsd) + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Utilidad Neta</div><div class="kpi-val c-amber">' + fmt$(h.netProfitUsd) + '</div></div>' +
+          '</div>' + snapRows;
+        openModal("histDetailModal");
+      });
+    });
+  }
+
+  /* ==================== 7. PARÁMETROS, GASTOS UNIFICADOS Y RESPALDO ==================== */
+  function renderTab7(m) {
+    var exps = Array.isArray(state.expenses) ? state.expenses : [];
+    var filtered = exps.filter(function(ex) {
+      if (expFilter === "fixed") return ex.type !== "variable";
+      if (expFilter === "variable") return ex.type === "variable";
+      return true;
+    });
+
+    var rows = !filtered.length
+      ? '<tr><td colspan="5" class="ctr muted">No hay gastos registrados en este filtro.</td></tr>'
+      : filtered.map(function(ex) {
+          var isVar = ex.type === "variable";
+          var calcUsd = ex.calcMode === "pct_sales" ? (m.salesUsd * (num(ex.value, 0) / 100)) : num(ex.value, 0);
+          var badge = isVar ? '<span class="badge b-amber">📊 Variable</span>' : '<span class="badge b-blue">📌 Fijo</span>';
+          var formula = ex.calcMode === "pct_sales" ? (num(ex.value, 0).toFixed(2) + "% ventas") : (fmt$(ex.value) + " fijo");
+          return '<tr>' +
+            '<td><strong>' + esc(ex.name) + '</strong></td>' +
+            '<td class="ctr">' + badge + '</td>' +
+            '<td class="ctr muted">' + formula + '</td>' +
+            '<td class="num"><strong>' + fmt$(calcUsd) + '</strong></td>' +
+            '<td class="ctr">' +
+              '<button type="button" class="xs-btn btn-outline" data-edit-exp="' + esc(ex.id) + '">✏️</button> ' +
+              '<button type="button" class="xs-btn btn-danger" data-del-exp="' + esc(ex.id) + '">🗑️</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+    $("tab7Body").innerHTML =
+      '<div class="card">' +
+        '<div class="card-title"><span>⚙️ Parámetros Generales del Negocio</span></div>' +
+        '<div class="form-grid cols-3" style="margin-bottom:0.75rem;">' +
+          '<div class="field"><label for="parBiz">Nombre del Negocio</label><input type="text" id="parBiz" value="' + esc(state.params.businessName) + '"></div>' +
+          '<div class="field"><label for="parCap">Capital Inicial ($ USD)</label><input type="number" id="parCap" min="0" step="1" value="' + num(state.params.initialCapital, 0) + '"></div>' +
+          '<div class="field"><label for="parWacc">WACC Anual (%)</label><input type="number" id="parWacc" min="0" step="0.1" value="' + num(state.params.waccAnnual, 18) + '"></div>' +
+          '<div class="field"><label for="parMinM">Margen Mínimo Alerta (%)</label><input type="number" id="parMinM" min="0" step="0.5" value="' + num(state.params.minMarginPct, 20) + '"></div>' +
+          '<div class="field"><label for="parTgtM">Margen Objetivo (%)</label><input type="number" id="parTgtM" min="0" step="0.5" value="' + num(state.params.targetMarginPct, 25) + '"></div>' +
+          '<div class="field" style="justify-content:flex-end;"><label class="check-row"><input type="checkbox" id="parBlind"' + (state.params.blindCountMode ? ' checked' : '') + '> Conteo ciego para encargado</label></div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-success" id="btnSaveParams">💾 Guardar Parámetros</button>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-title"><span>🧾 Gastos Semanales Unificados (Fijos y Variables)</span><span class="badge b-blue">Total: ' + fmt$(m.totalExpUsd) + '</span></div>' +
+        '<div class="form-grid cols-4" style="margin-bottom:0.65rem;">' +
+          '<div class="field"><label for="expType">¿Es Fijo o Variable?</label><select id="expType"><option value="fixed">📌 Fijo</option><option value="variable">📊 Variable</option></select></div>' +
+          '<div class="field"><label for="expName">Motivo / Concepto</label><input type="text" id="expName" placeholder="Ej. Alquiler, Comisión..."></div>' +
+          '<div class="field"><label for="expMode">Forma de Cálculo</label><select id="expMode"><option value="fixed">$ USD Fijo</option><option value="pct_sales">% sobre Ventas</option></select></div>' +
+          '<div class="field"><label for="expVal">Valor</label><input type="number" id="expVal" min="0" step="0.01" placeholder="0.00"></div>' +
+        '</div>' +
+        '<div class="btn-row" style="margin-bottom:0.75rem;">' +
+          '<button type="button" class="btn btn-primary" id="btnSaveExp">' + (editingExpId ? '💾 Actualizar Gasto' : '➕ Agregar Gasto') + '</button>' +
+          (editingExpId ? '<button type="button" class="btn btn-outline" id="btnCancelEditExp">Cancelar Edición</button>' : '') +
+          '<button type="button" class="chip ' + (expFilter === "all" ? "active" : "") + '" data-expf="all">Todos (' + exps.length + ')</button>' +
+          '<button type="button" class="chip ' + (expFilter === "fixed" ? "active" : "") + '" data-expf="fixed">📌 Fijos</button>' +
+          '<button type="button" class="chip ' + (expFilter === "variable" ? "active" : "") + '" data-expf="variable">📊 Variables</button>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Concepto</th><th class="ctr">Tipo</th><th class="ctr">Base</th><th class="num">Semanal ($ USD)</th><th class="ctr">Acción</th></tr></thead><tbody>' + rows + '</tbody>' +
+        '<tfoot><tr style="background:#1e293b;"><td colspan="3"><strong>Total Gastos Semanales (Fijos ' + fmt$(m.fixedExpUsd) + ' · Var ' + fmt$(m.varExpUsd) + ')</strong></td><td class="num c-amber"><strong>' + fmt$(m.totalExpUsd) + '</strong></td><td></td></tr></tfoot></table></div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-title"><span>💾 Respaldo .JSON y Cierre Semanal</span></div>' +
+        '<div class="btn-row" style="margin-bottom:0.85rem;">' +
+          '<button type="button" class="btn btn-primary" id="btnExportJson">⬇️ Exportar Respaldo .JSON</button>' +
+          '<button type="button" class="btn btn-outline" id="btnTriggerImport">📂 Importar .JSON</button>' +
+          '<button type="button" class="btn btn-danger" id="btnCloseWeek">🔒 Cerrar Semana ' + esc(state.weekCode) + '</button>' +
+        '</div>' +
+        '<div class="field" style="margin-bottom:0.5rem;">' +
+          '<label for="pasteJsonArea">📋 Pegar / Restaurar JSON Manual (si el selector del móvil falla)</label>' +
+          '<textarea id="pasteJsonArea" rows="4" placeholder="Pega aquí el contenido completo de tu respaldo .json..."></textarea>' +
+        '</div>' +
+        '<button type="button" class="btn btn-success" id="btnApplyPastedJson">✅ Aplicar JSON Pegado</button>' +
+      '</div>';
+
+    $("btnSaveParams").addEventListener("click", function() {
+      state.params.businessName = ($("parBiz").value || "").trim() || "Bodegón El Rincón del Ocho C.A.";
+      state.params.initialCapital = Math.max(0, num($("parCap").value, 0));
+      state.params.waccAnnual = Math.max(0, num($("parWacc").value, 18));
+      state.params.minMarginPct = Math.max(0, num($("parMinM").value, 20));
+      state.params.targetMarginPct = Math.max(0, num($("parTgtM").value, 25));
+      state.params.blindCountMode = Boolean($("parBlind").checked);
+      logAudit("Parámetros guardados (" + state.params.businessName + ")");
+      saveState(); renderAll(); toast("💾 Parámetros actualizados");
+    });
+
+    if (editingExpId) {
+      var ed = state.expenses.find(function(x) { return x.id === editingExpId; });
+      if (ed) {
+        $("expType").value = ed.type || "fixed";
+        $("expName").value = ed.name || "";
+        $("expMode").value = ed.calcMode || "fixed";
+        $("expVal").value = num(ed.value, 0);
+      }
+      if ($("btnCancelEditExp")) {
+        $("btnCancelEditExp").addEventListener("click", function() { editingExpId = null; renderAll(); });
+      }
+    }
+
+    $("btnSaveExp").addEventListener("click", function() {
+      var name = ($("expName").value || "").trim();
+      var type = $("expType").value;
+      var mode = $("expMode").value;
+      var val = Math.max(0, num($("expVal").value, 0));
+      if (!name || val <= 0) { toast("⚠️ Completa el concepto y un valor mayor a 0"); return; }
+      if (editingExpId) {
+        var target = state.expenses.find(function(x) { return x.id === editingExpId; });
+        if (target) { target.name = name; target.type = type; target.calcMode = mode; target.value = val; }
+        editingExpId = null;
+        toast("💾 Gasto actualizado");
+      } else {
+        state.expenses.push({ id: "exp_" + Date.now(), name: name, type: type, frequency: "weekly", calcMode: mode, value: val, active: true });
+        toast("➕ Gasto agregado");
+      }
+      saveState(); renderAll();
+    });
+
+    $("tab7Body").querySelectorAll("[data-expf]").forEach(function(btn) {
+      btn.addEventListener("click", function() { expFilter = btn.getAttribute("data-expf"); renderAll(); });
+    });
+    $("tab7Body").querySelectorAll("[data-edit-exp]").forEach(function(btn) {
+      btn.addEventListener("click", function() { editingExpId = btn.getAttribute("data-edit-exp"); renderAll(); });
+    });
+    $("tab7Body").querySelectorAll("[data-del-exp]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-del-exp");
+        state.expenses = state.expenses.filter(function(x) { return x.id !== id; });
+        if (editingExpId === id) editingExpId = null;
+        saveState(); renderAll(); toast("🗑️ Gasto eliminado");
+      });
+    });
+
+    $("btnExportJson").addEventListener("click", function() {
+      state.lastBackupAt = new Date().toISOString();
+      var payload = JSON.stringify({ exportedAt: state.lastBackupAt, state: state }, null, 2);
+      var fname = "bodegon_respaldo_" + state.weekCode + "_" + todayIso() + ".json";
+      try {
+        var blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+        toast("⬇️ Respaldo exportado: " + fname);
+      } catch (e) {
+        $("exportCopyArea").value = payload;
+        openModal("exportCopyModal");
+      }
+    });
+
+    $("btnTriggerImport").addEventListener("click", function() {
+      var inp = $("importJsonInput");
+      if (inp) { inp.value = ""; inp.click(); }
+    });
+
+    $("btnApplyPastedJson").addEventListener("click", function() {
+      var txt = $("pasteJsonArea").value;
+      if (!txt || !txt.trim()) { toast("⚠️ Pega el contenido JSON primero"); return; }
+      importBackupText(txt);
+    });
+
+    $("btnCloseWeek").addEventListener("click", function() {
+      var pending = m.totalProducts - m.counted;
+      var warn = pending > 0 ? '<br><br><strong>⚠️ Atención:</strong> aún hay ' + pending + ' artículo(s) sin conteo final.' : '';
+      openConfirm("Cerrar Semana " + state.weekCode,
+        "Se guardará el cierre en el Histórico y la semana avanzará a <strong>" + nextWeekCode(state.weekCode) + "</strong>." + warn,
+        function() {
+          var snap = state.products.map(function(p) {
+            var info = m.pMap[p.id];
+            return {
+              id: p.id, name: p.name, unitsPerBox: p.unitsPerBox,
+              promoU: info ? info.promoU : 0, soldU: info ? info.soldU : 0,
+              salesUsd: info ? info.salesUsd : 0, carriedFinal: info ? info.finalU : 0,
+              cost: p.cost, price: p.price
+            };
+          });
+          state.history.push({
+            weekCode: state.weekCode, closedAt: todayIso(),
+            salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.totalExpUsd,
+            lossesUsd: m.lossesUsd, netProfitUsd: m.netProfitUsd, itemsSnapshot: snap
+          });
+          state.products.forEach(function(p) {
+            var info = m.pMap[p.id];
+            var carry = info ? info.finalU : 0;
+            p.initBoxes = Math.floor(carry / p.unitsPerBox);
+            p.initUnits = carry % p.unitsPerBox;
+            p.lastClosedFinal = carry;
+            p.finalBoxes = 0; p.finalUnits = 0; p.finalCounted = false;
+          });
+          var oldW = state.weekCode;
+          state.weekCode = nextWeekCode(oldW);
+          state.purchases = []; state.promotions = []; state.losses = [];
+          state.cash = { cashUsd: 0, pagoMovilUsd: 0, posUsd: 0, withdrawals: [] };
+          logAudit("Cierre semanal " + oldW + " completado → Nueva semana " + state.weekCode);
+          saveState(); renderAll(); toast("🔒 Semana cerrada. Nueva semana: " + state.weekCode);
+        }, "Cerrar Semana", "btn-danger");
+    });
+  }
+
   function importBackupText(rawText) {
     try {
       var clean = String(rawText || "").replace(/^\uFEFF/, "").trim();
