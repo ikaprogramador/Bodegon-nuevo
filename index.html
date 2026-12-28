@@ -1023,7 +1023,7 @@
               <thead>
                 <tr>
                   <th>Categoría</th>
-                  <th>Unidades</th>
+                  <th>Vendido (Cajas)</th>
                   <th>Ventas ($ USD)</th>
                   <th>% del Total</th>
                 </tr>
@@ -1043,7 +1043,7 @@
               <thead>
                 <tr>
                   <th>Artículo / Categoría</th>
-                  <th>Vendido</th>
+                  <th>Vendido (Cajas)</th>
                   <th>Ventas ($ USD)</th>
                   <th>% del Total</th>
                 </tr>
@@ -1133,7 +1133,7 @@
               <input type="number" id="newProdCost" min="0" step="0.01" value="0">
             </div>
             <div>
-              <label class="field-lbl">PVP / Unidad ($ USD)</label>
+              <label class="field-lbl">PVP / Caja ($ USD)</label>
               <input type="number" id="newProdPrice" min="0" step="0.01" value="0">
             </div>
             <div>
@@ -1622,7 +1622,7 @@
         <input type="number" id="editProdCost" min="0" step="0.01">
       </div>
       <div>
-        <label class="field-lbl">PVP / Unidad ($ USD)</label>
+        <label class="field-lbl">PVP / Caja ($ USD)</label>
         <input type="number" id="editProdPrice" min="0" step="0.01">
       </div>
       <div>
@@ -1729,7 +1729,7 @@
           <input type="number" id="retNewProdCost" min="0" step="0.01" value="0">
         </div>
         <div>
-          <label class="field-lbl">PVP / Unidad ($ USD)</label>
+          <label class="field-lbl">PVP / Caja ($ USD)</label>
           <input type="number" id="retNewProdPrice" min="0" step="0.01" value="0">
         </div>
         <div>
@@ -1810,6 +1810,17 @@
   function num(v, fallback) {
     var n = Number(v);
     return Number.isFinite(n) ? n : (fallback || 0);
+  }
+
+  function compareTextEs(a, b) {
+    return String(a || "").localeCompare(String(b || ""), "es", { sensitivity: "base", numeric: true });
+  }
+
+  function normalizeSearchText(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
   }
 
   function todayStr() {
@@ -1940,13 +1951,13 @@
       lastBackupAt: null,
       lastClosedAt: null,
       products: [
-        { id: "p_polar", name: "Polar Pilsen Tercio 36u", category: "Cervezas", supplier: "Cervecería Polar", unitsPerBox: 36, cost: 27.00, price: 1.15, initBoxes: 18, initUnits: 0, promoCarryU: 12, finalCounted: true, finalBoxes: 7, finalUnits: 12 },
-        { id: "p_solera", name: "Solera Verde 36u", category: "Cervezas", supplier: "Cervecería Polar", unitsPerBox: 36, cost: 31.50, price: 1.35, initBoxes: 10, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 4, finalUnits: 6 },
-        { id: "p_cacique", name: "Ron Cacique 500 0.75L", category: "Rones", supplier: "Licores D'Or", unitsPerBox: 12, cost: 114.00, price: 13.50, initBoxes: 4, initUnits: 0, promoCarryU: 2, finalCounted: false, finalBoxes: 0, finalUnits: 0 },
-        { id: "p_santa_teresa", name: "Ron Santa Teresa Gran Reserva", category: "Rones", supplier: "Distribuidora Santa Teresa", unitsPerBox: 12, cost: 102.00, price: 12.00, initBoxes: 5, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 2, finalUnits: 8 },
-        { id: "p_oldparr", name: "Whisky Old Parr 12 Años", category: "Whisky", supplier: "Licores D'Or", unitsPerBox: 12, cost: 336.00, price: 36.00, initBoxes: 2, initUnits: 0, promoCarryU: 0, finalCounted: false, finalBoxes: 0, finalUnits: 0 },
-        { id: "p_glaciar", name: "Vodka Glaciar 0.70L", category: "Destilados", supplier: "Distribuidora Santa Teresa", unitsPerBox: 12, cost: 66.00, price: 8.00, initBoxes: 3, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 1, finalUnits: 4 },
-        { id: "p_pepsi", name: "Pepsi Cola 1.5L (6u)", category: "Refrescos y Mezcladores", supplier: "Pepsi-Cola Venezuela", unitsPerBox: 6, cost: 7.50, price: 1.85, initBoxes: 12, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 5, finalUnits: 2 },
+        { id: "p_polar", name: "Polar Pilsen Tercio 36u", category: "Cervezas", supplier: "Cervecería Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 18, initUnits: 0, promoCarryU: 12, finalCounted: true, finalBoxes: 7, finalUnits: 12 },
+        { id: "p_solera", name: "Solera Verde 36u", category: "Cervezas", supplier: "Cervecería Polar", unitsPerBox: 36, cost: 31.50, price: 39.60, initBoxes: 10, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 4, finalUnits: 6 },
+        { id: "p_cacique", name: "Ron Cacique 500 0.75L", category: "Rones", supplier: "Licores D'Or", unitsPerBox: 12, cost: 114.00, price: 162.00, initBoxes: 4, initUnits: 0, promoCarryU: 2, finalCounted: false, finalBoxes: 0, finalUnits: 0 },
+        { id: "p_santa_teresa", name: "Ron Santa Teresa Gran Reserva", category: "Rones", supplier: "Distribuidora Santa Teresa", unitsPerBox: 12, cost: 102.00, price: 144.00, initBoxes: 5, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 2, finalUnits: 8 },
+        { id: "p_oldparr", name: "Whisky Old Parr 12 Años", category: "Whisky", supplier: "Licores D'Or", unitsPerBox: 12, cost: 336.00, price: 432.00, initBoxes: 2, initUnits: 0, promoCarryU: 0, finalCounted: false, finalBoxes: 0, finalUnits: 0 },
+        { id: "p_glaciar", name: "Vodka Glaciar 0.70L", category: "Destilados", supplier: "Distribuidora Santa Teresa", unitsPerBox: 12, cost: 66.00, price: 96.00, initBoxes: 3, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 1, finalUnits: 4 },
+        { id: "p_pepsi", name: "Pepsi Cola 1.5L (6u)", category: "Refrescos y Mezcladores", supplier: "Pepsi-Cola Venezuela", unitsPerBox: 6, cost: 7.50, price: 11.10, initBoxes: 12, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 5, finalUnits: 2 },
         { id: "p_hielo", name: "Bolsa de Hielo 5Kg", category: "Hielo y Varios", supplier: "Hielo del Centro", unitsPerBox: 1, cost: 1.10, price: 2.00, initBoxes: 45, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 12, finalUnits: 0 }
       ],
       promotions: [
@@ -2555,7 +2566,7 @@
     state.invoices.forEach(function (inv) { if (inv.supplier) set[inv.supplier] = true; });
     var dl = document.getElementById("suppliersDatalist");
     if (dl) {
-      dl.innerHTML = Object.keys(set).sort().map(function (s) {
+      dl.innerHTML = Object.keys(set).sort(compareTextEs).map(function (s) {
         return '<option value="' + escHtml(s) + '"></option>';
       }).join("");
     }
@@ -2575,7 +2586,7 @@
     state.products.forEach(function (p) { if (p.category) set[p.category] = true; });
     var dl = document.getElementById("categoriesDatalist");
     if (dl) {
-      dl.innerHTML = Object.keys(set).sort().map(function (c) {
+      dl.innerHTML = Object.keys(set).sort(compareTextEs).map(function (c) {
         return '<option value="' + escHtml(c) + '"></option>';
       }).join("");
     }
@@ -2651,9 +2662,12 @@
       var availPromoU = getAvailablePromoUnits(p.id);
       var soldPromoU = Math.min(soldU, availPromoU);
       var soldPaidU = Math.max(0, soldU - soldPromoU);
-      var unitCost = p.unitsPerBox > 0 ? (p.cost / p.unitsPerBox) : 0;
+      var upb = Math.max(1, p.unitsPerBox);
+      var soldBoxes = soldU / upb;
+      var unitCost = p.cost / upb;
+      var unitPrice = p.price / upb;
 
-      var rowSales = soldU * p.price;
+      var rowSales = soldBoxes * p.price;
       var rowCogs = soldPaidU * unitCost;
       var curStockU = p.finalCounted ? finalU : availU;
       var curPromoRemU = Math.max(0, availPromoU - soldPromoU);
@@ -2673,9 +2687,11 @@
         isExcess: isExcess,
         excessU: excessU,
         soldU: soldU,
+        soldBoxes: soldBoxes,
         salesUsd: rowSales,
         cogsUsd: rowCogs,
-        unitCost: unitCost
+        unitCost: unitCost,
+        unitPrice: unitPrice
       });
     }
 
@@ -2885,9 +2901,10 @@
       var p = r.product;
       var cat = p.category || inferProductCategory(p.name);
       if (!catMap[cat]) {
-        catMap[cat] = { category: cat, units: 0, salesUsd: 0, pct: 0 };
+        catMap[cat] = { category: cat, units: 0, boxesEq: 0, salesUsd: 0, pct: 0 };
       }
       catMap[cat].units += r.soldU;
+      catMap[cat].boxesEq += r.soldBoxes;
       catMap[cat].salesUsd += r.salesUsd;
 
       if (r.soldU > 0 || r.salesUsd > 0) {
@@ -2897,6 +2914,7 @@
           category: cat,
           unitsPerBox: p.unitsPerBox,
           soldU: r.soldU,
+          soldBoxes: r.soldBoxes,
           salesUsd: r.salesUsd,
           pct: totalSales > 0 ? (r.salesUsd / totalSales) * 100 : 0
         });
@@ -2969,11 +2987,12 @@
       catBody.innerHTML = '<tr><td colspan="4" class="muted">Aún no hay ventas calculadas esta semana. Registra conteos en 📦 Inventario para ver el % por categoría.</td></tr>';
     } else {
       var totCatUnits = bd.catList.reduce(function (s, c) { return s + c.units; }, 0);
+      var totCatBoxes = bd.catList.reduce(function (s, c) { return s + c.boxesEq; }, 0);
       catBody.innerHTML = bd.catList.map(function (c) {
         var barW = Math.min(100, Math.max(0, c.pct));
         return '<tr>' +
           '<td><span class="cat-tag">' + escHtml(c.category) + '</span></td>' +
-          '<td>' + c.units + ' u</td>' +
+          '<td><strong>' + c.boxesEq.toFixed(2) + ' cj</strong><div class="kpi-sub">' + c.units + ' u</div></td>' +
           '<td><strong>$' + c.salesUsd.toFixed(2) + '</strong></td>' +
           '<td class="pct-cell">' +
             '<div class="pct-row-top"><span>' + c.pct.toFixed(1) + '%</span></div>' +
@@ -2983,7 +3002,7 @@
       }).join("") +
       '<tr style="background:rgba(30,41,59,0.85);font-weight:800;">' +
         '<td>TOTAL GENERAL</td>' +
-        '<td>' + totCatUnits + ' u</td>' +
+        '<td>' + totCatBoxes.toFixed(2) + ' cj<div class="kpi-sub">' + totCatUnits + ' u</div></td>' +
         '<td class="text-ok">$' + bd.totalSales.toFixed(2) + '</td>' +
         '<td class="text-ok">' + (bd.totalSales > 0 ? '100.0%' : '0.0%') + '</td>' +
       '</tr>';
@@ -2995,14 +3014,15 @@
       artBody.innerHTML = '<tr><td colspan="4" class="muted">Aún no hay artículos con ventas registradas en el conteo actual.</td></tr>';
     } else {
       var totArtUnits = bd.artList.reduce(function (s, a) { return s + a.soldU; }, 0);
+      var totArtBoxes = bd.artList.reduce(function (s, a) { return s + a.soldBoxes; }, 0);
       artBody.innerHTML = bd.artList.map(function (a) {
         var boxes = Math.floor(a.soldU / a.unitsPerBox);
         var remU = a.soldU % a.unitsPerBox;
-        var qtyTxt = a.unitsPerBox > 1 ? (boxes + "c " + remU + "u (" + a.soldU + "u)") : (a.soldU + "u");
+        var qtySub = a.unitsPerBox > 1 ? (boxes + "c " + remU + "u") : (a.soldU + " u");
         var barW = Math.min(100, Math.max(0, a.pct));
         return '<tr>' +
           '<td><strong>' + escHtml(a.name) + '</strong><div class="kpi-sub"><span class="cat-tag">' + escHtml(a.category) + '</span></div></td>' +
-          '<td>' + qtyTxt + '</td>' +
+          '<td><strong>' + a.soldBoxes.toFixed(2) + ' cj</strong><div class="kpi-sub">' + qtySub + '</div></td>' +
           '<td><strong>$' + a.salesUsd.toFixed(2) + '</strong></td>' +
           '<td class="pct-cell">' +
             '<div class="pct-row-top"><span>' + a.pct.toFixed(1) + '%</span></div>' +
@@ -3012,7 +3032,7 @@
       }).join("") +
       '<tr style="background:rgba(30,41,59,0.85);font-weight:800;">' +
         '<td>TOTAL VENTAS</td>' +
-        '<td>' + totArtUnits + ' u</td>' +
+        '<td>' + totArtBoxes.toFixed(2) + ' cj<div class="kpi-sub">' + totArtUnits + ' u</div></td>' +
         '<td class="text-ok">$' + bd.totalSales.toFixed(2) + '</td>' +
         '<td class="text-ok">' + (bd.totalSales > 0 ? '100.0%' : '0.0%') + '</td>' +
       '</tr>';
@@ -3370,7 +3390,7 @@
   function renderInventoryTab(draftInputs) {
     var m = computeMetrics();
     var owner = isOwner();
-    var search = String((document.getElementById("invSearch") && document.getElementById("invSearch").value) || "").trim().toLowerCase();
+    var search = normalizeSearchText((document.getElementById("invSearch") && document.getElementById("invSearch").value) || "").trim();
 
     var banner = document.getElementById("invPendingBanner");
     if (banner) {
@@ -3401,10 +3421,12 @@
       if (invFilter === "pending" && p.finalCounted) return false;
       if (invFilter === "excess" && !r.isExcess) return false;
       if (search) {
-        var hay = (p.name + " " + p.category + " " + p.supplier).toLowerCase();
+        var hay = normalizeSearchText(p.name + " " + p.category + " " + p.supplier);
         if (hay.indexOf(search) === -1) return false;
       }
       return true;
+    }).sort(function (a, b) {
+      return compareTextEs(a.product.name, b.product.name);
     });
 
     var tbody = document.getElementById("invTableBody");
@@ -3423,7 +3445,9 @@
             ? '<span class="badge-pending-lg">⏳ PENDIENTE</span>'
             : (r.isExcess ? '<span class="badge-warn">⚠️ +' + r.excessU + 'u exc.</span>' : '<span class="badge-ok">✅ Contado</span>');
           var countHtml = '<div class="cnt-input-wrap">' +
+            '<span class="muted" style="font-size:0.72rem;font-weight:800;">C</span>' +
             '<input type="number" min="0" step="1" class="cnt-input" data-pid="' + p.id + '" data-fld="b" id="cntB_' + p.id + '" value="' + escHtml(savedB) + '"' + (p.finalCounted ? ' disabled' : '') + ' title="Cajas">' +
+            '<span class="muted" style="font-size:0.72rem;font-weight:800;">U</span>' +
             '<input type="number" min="0" step="1" class="cnt-input" data-pid="' + p.id + '" data-fld="u" id="cntU_' + p.id + '" value="' + escHtml(savedU) + '"' + (p.finalCounted ? ' disabled' : '') + ' title="Unidades">' +
           '</div>';
           var actBtn = p.finalCounted
@@ -3431,12 +3455,14 @@
             : '<button type="button" class="btn btn-sm btn-ok" onclick="saveProdCount(\'' + p.id + '\')">Contar</button>';
 
           if (owner) {
+            var soldBInt = Math.floor(r.soldU / p.unitsPerBox);
+            var soldURem = r.soldU % p.unitsPerBox;
             return '<tr class="' + rowCls + '">' +
-              '<td><strong>' + escHtml(p.name) + '</strong><div class="kpi-sub">' + escHtml(p.category) + ' • ' + escHtml(p.supplier) + '</div></td>' +
+              '<td><strong>' + escHtml(p.name) + '</strong><div class="kpi-sub">' + escHtml(p.category) + ' • ' + escHtml(p.supplier) + ' • PVP: $' + num(p.price, 0).toFixed(2) + '/cj ($' + r.unitPrice.toFixed(2) + '/u)</div></td>' +
               '<td>' + avB + 'c ' + avU + 'u</td>' +
               '<td>' + countHtml + '</td>' +
               '<td>' + statusHtml + '</td>' +
-              '<td>' + (p.finalCounted ? ('<strong>$' + r.salesUsd.toFixed(2) + '</strong><div class="kpi-sub">' + r.soldU + 'u</div>') : '—') + '</td>' +
+              '<td>' + (p.finalCounted ? ('<strong>$' + r.salesUsd.toFixed(2) + '</strong><div class="kpi-sub">' + r.soldBoxes.toFixed(2) + ' cj (' + soldBInt + 'c ' + soldURem + 'u)</div>') : '—') + '</td>' +
               '<td><div class="btn-row">' + actBtn + '<button type="button" class="btn btn-sm" onclick="openEditProdModal(\'' + p.id + '\')">✏️</button></div></td>' +
             '</tr>';
           }
@@ -3451,13 +3477,24 @@
     }
 
     if (owner) {
-      var prodOpts = state.products.map(function (p) {
+      var sortedInvProds = state.products.slice().sort(function (a, b) {
+        return compareTextEs(a.name, b.name);
+      });
+      var prodOpts = sortedInvProds.map(function (p) {
         return '<option value="' + p.id + '">' + escHtml(p.name) + '</option>';
       }).join("");
       var promoSel = document.getElementById("promoProd");
       var lossSel = document.getElementById("lossProd");
-      if (promoSel) promoSel.innerHTML = prodOpts;
-      if (lossSel) lossSel.innerHTML = prodOpts;
+      if (promoSel) {
+        var prevPromo = promoSel.value;
+        promoSel.innerHTML = prodOpts;
+        if (prevPromo && sortedInvProds.some(function (p) { return p.id === prevPromo; })) promoSel.value = prevPromo;
+      }
+      if (lossSel) {
+        var prevLoss = lossSel.value;
+        lossSel.innerHTML = prodOpts;
+        if (prevLoss && sortedInvProds.some(function (p) { return p.id === prevLoss; })) lossSel.value = prevLoss;
+      }
       updateLossPromoHint();
 
       var promoBox = document.getElementById("promoListBox");
@@ -3733,7 +3770,10 @@
         supMap[sup].estTotal += boxes * p.cost;
       }
     });
-    return Object.keys(supMap).sort().map(function (k) { return supMap[k]; });
+    return Object.keys(supMap).sort(compareTextEs).map(function (k) {
+      supMap[k].items.sort(function (a, b) { return compareTextEs(a.name, b.name); });
+      return supMap[k];
+    });
   }
 
   function renderPurchasesTab() {
@@ -3771,7 +3811,10 @@
 
     var sel = document.getElementById("draftProdSel");
     if (sel) {
-      sel.innerHTML = state.products.map(function (p) {
+      var sortedDraftProds = state.products.slice().sort(function (a, b) {
+        return compareTextEs(a.name, b.name);
+      });
+      sel.innerHTML = sortedDraftProds.map(function (p) {
         return '<option value="' + p.id + '">' + escHtml(p.name) + ' (' + escHtml(p.supplier) + ')</option>';
       }).join("");
       onDraftProdChange();
@@ -4169,7 +4212,11 @@
       return;
     }
 
-    tbody.innerHTML = state.returnables.map(function (r) {
+    var sortedRets = state.returnables.slice().sort(function (a, b) {
+      return compareTextEs(a.name, b.name);
+    });
+
+    tbody.innerHTML = sortedRets.map(function (r) {
       var theo = r.initQty + r.inQty - r.outQty;
       var diff = r.finalCounted ? (r.finalQty - theo) : 0;
       var rowCls = !r.finalCounted ? "row-pending" : (diff !== 0 ? "row-excess" : "");
@@ -4311,7 +4358,10 @@
     document.getElementById("retProdModalInfo").textContent = "Gavera: " + r.name + " (" + r.supplier + ")";
     document.getElementById("retNewProdSup").value = r.supplier;
     var list = document.getElementById("retProdChecklist");
-    list.innerHTML = state.products.map(function (p) {
+    var sortedRetProds = state.products.slice().sort(function (a, b) {
+      return compareTextEs(a.name, b.name);
+    });
+    list.innerHTML = sortedRetProds.map(function (p) {
       var checked = (r.productIds || []).indexOf(p.id) !== -1;
       return '<label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;cursor:pointer;">' +
         '<input type="checkbox" data-ret-pid="' + p.id + '" style="width:auto;"' + (checked ? ' checked' : '') + '>' +
