@@ -1175,6 +1175,9 @@
         <div class="grid-2 owner-only">
           <div class="card">
             <h3 class="card-title">🎁 Promociones / Stock Bonificado ($0)</h3>
+            <p class="kpi-sub" style="margin-top:0;margin-bottom:10px;">
+              Orden FIFO activo: salen primero el stock inicial y las compras pagadas; las promociones nuevas se consumen al final y su saldo restante ($0) se arrastra a la semana siguiente.
+            </p>
             <div class="grid-2">
               <div>
                 <label class="field-lbl">Artículo</label>
@@ -1851,6 +1854,21 @@
         <button type="button" class="btn" onclick="closeModal('beerAdjModal')">Cancelar</button>
         <button type="button" class="btn btn-ok" id="beerAdjApplyBtn" onclick="saveWeeklyBeerAdj()">✅ Aplicar solo esta semana</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL REVISIÓN DE PVP POR SUBIDA DE COSTO ==================== -->
+<div id="pvpReviewModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:600px;border-color:rgba(245,158,11,0.55);">
+    <h3 class="modal-title">📈 Revisión de PVP por Subida de Costo</h3>
+    <p class="kpi-sub" style="margin-top:0;margin-bottom:10px;color:#cbd5e1;">
+      El PVP sugerido se calcula sobre el <strong>costo nuevo de factura</strong> para conservar tu margen actual (mientras el costo interno sigue en promedio ponderado). Puedes editar cualquier precio o mantener los PVP actuales.
+    </p>
+    <div id="pvpReviewList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div class="btn-row mt-12" style="justify-content:flex-end;">
+      <button type="button" class="btn" onclick="keepCurrentPvps()">Mantener PVP actuales</button>
+      <button type="button" class="btn btn-ok" onclick="applySelectedPvps()">✅ Aplicar PVP seleccionados</button>
     </div>
   </div>
 </div>
@@ -2770,6 +2788,47 @@
     return Math.max(0, carryU + inWeekU - alreadyLostPromoU);
   }
 
+  function computeProductFifoPromoSplit(p, initU, boughtU, promoU, soldU) {
+    var carryPromoU = Math.min(initU, Math.max(0, num(p.promoCarryU, 0)));
+    var initPaidU = Math.max(0, initU - carryPromoU);
+
+    var lossPromoU = state.losses
+      .filter(function (l) { return l.productId === p.id && l.isPromo === true; })
+      .reduce(function (s, l) { return s + Math.max(0, num(l.totalUnits, 0)); }, 0);
+    var lossPaidU = state.losses
+      .filter(function (l) { return l.productId === p.id && !l.isPromo; })
+      .reduce(function (s, l) { return s + Math.max(0, num(l.totalUnits, 0)); }, 0);
+
+    var lp1 = Math.min(lossPromoU, carryPromoU);
+    var remCarryPromo = carryPromoU - lp1;
+    var lp2 = Math.min(lossPromoU - lp1, promoU);
+    var remNewPromo = promoU - lp2;
+
+    var ld1 = Math.min(lossPaidU, initPaidU);
+    var remInitPaid = initPaidU - ld1;
+    var ld2 = Math.min(lossPaidU - ld1, boughtU);
+    var remBought = boughtU - ld2;
+    var ldRem = lossPaidU - ld1 - ld2;
+    if (ldRem > 0) {
+      var ld3 = Math.min(ldRem, remCarryPromo);
+      remCarryPromo -= ld3;
+      ldRem -= ld3;
+      var ld4 = Math.min(ldRem, remNewPromo);
+      remNewPromo -= ld4;
+    }
+
+    var s1 = Math.min(soldU, remInitPaid);
+    var s2 = Math.min(soldU - s1, remCarryPromo);
+    var s3 = Math.min(soldU - s1 - s2, remBought);
+    var s4 = Math.min(soldU - s1 - s2 - s3, remNewPromo);
+
+    return {
+      soldPaidU: s1 + s3,
+      soldPromoU: s2 + s4,
+      curPromoRemU: (remCarryPromo - s2) + (remNewPromo - s4)
+    };
+  }
+
   function calcExpenseUsd(item, salesUsd) {
     if (!item) return 0;
     var mode = item.mode === "pct" ? "pct" : "usd";
@@ -2831,18 +2890,36 @@
       var excessU = isExcess ? (finalU - availU) : 0;
       var soldU = p.finalCounted ? Math.max(0, availU - finalU) : 0;
 
-      var availPromoU = getAvailablePromoUnits(p.id);
-      var soldPromoU = Math.min(soldU, availPromoU);
-      var soldPaidU = Math.max(0, soldU - soldPromoU);
+      // --- FIFO estricto para Promociones (1° promo arrastrada -> 2° stock pagado -> 3° promo nueva) ---
+      var promoLostU = state.losses
+        .filter(function (l) { return l.productId === p.id && l.isPromo === true; })
+        .reduce(function (s, l) { return s + Math.max(0, num(l.totalUnits, 0)); }, 0);
+      var paidLostU = Math.max(0, lossU - promoLostU);
+
+      var rawCarryPromoU = Math.max(0, num(p.promoCarryU, 0));
+      var carryPromoAvailU = Math.max(0, rawCarryPromoU - promoLostU);
+      var promoLostFromNewU = Math.max(0, promoLostU - rawCarryPromoU);
+      var newPromoAvailU = Math.max(0, promoU - promoLostFromNewU);
+      var paidAvailU = Math.max(0, (initU - rawCarryPromoU) + boughtU - paidLostU);
+
+      var remSoldU = soldU;
+      var soldCarryPromoU = Math.min(remSoldU, carryPromoAvailU);
+      remSoldU -= soldCarryPromoU;
+      var soldPaidU = Math.min(remSoldU, paidAvailU);
+      remSoldU -= soldPaidU;
+      var soldNewPromoU = Math.min(remSoldU, newPromoAvailU);
+
+      var soldPromoU = soldCarryPromoU + soldNewPromoU;
+      var curPromoRemU = Math.max(0, carryPromoAvailU - soldCarryPromoU) + Math.max(0, newPromoAvailU - soldNewPromoU);
+
       var upb = Math.max(1, p.unitsPerBox);
       var soldBoxes = soldU / upb;
       var unitCost = p.cost / upb;
       var unitPrice = p.price / upb;
 
-      var rowSales = soldBoxes * p.price;
+      var rowSales = p.unitsPerBox > 0 ? ((soldU / p.unitsPerBox) * p.price) : 0;
       var rowCogs = soldPaidU * unitCost;
       var curStockU = p.finalCounted ? finalU : availU;
-      var curPromoRemU = Math.max(0, availPromoU - soldPromoU);
       invValueUsd += Math.max(0, curStockU - curPromoRemU) * unitCost;
 
       if (activeBeerMap[p.id] && p.finalCounted) {
@@ -2864,6 +2941,10 @@
         isExcess: isExcess,
         excessU: excessU,
         soldU: soldU,
+        soldPaidU: soldPaidU,
+        soldPromoU: soldPromoU,
+        curPromoRemU: curPromoRemU,
+        promoRemU: curPromoRemU,
         soldBoxes: soldBoxes,
         salesUsd: rowSales,
         cogsUsd: rowCogs,
@@ -3729,7 +3810,7 @@
         blindBlock +
         '<div class="grid-2 mt-12">' +
           '<div class="fin-item-card"><strong>1. Ventas Totales: <span class="text-ok">$' + m.salesUsd.toFixed(2) + '</span></strong><div class="fin-simple-meaning">Todo lo que salió del estante según el conteo físico.</div></div>' +
-          '<div class="fin-item-card"><strong>2. Costo Mercancía (COGS): $' + m.cogsUsd.toFixed(2) + '</strong><div class="fin-simple-meaning">Lo que te costó reponer lo vendido (excluye stock promocional $0).</div></div>' +
+          '<div class="fin-item-card"><strong>2. Costo Mercancía (COGS): $' + m.cogsUsd.toFixed(2) + '</strong><div class="fin-simple-meaning">Lo que te costó reponer lo vendido (orden FIFO: primero stock inicial y compras pagadas; al final promociones $0).</div></div>' +
           '<div class="fin-item-card"><strong>3. Ganancia Bruta: $' + m.grossProfitUsd.toFixed(2) + '</strong><div class="fin-simple-meaning">Ventas menos costo de mercancía, antes de gastos.</div></div>' +
           '<div class="fin-item-card"><strong>4. Gastos + Mermas: $' + s2Amt.toFixed(2) + '</strong><div class="fin-simple-meaning">Gastos semanales ($' + m.weeklyExp.toFixed(2) + ') + fijos ($' + m.recExp.toFixed(2) + ') + mermas pagadas ($' + m.paidLossesUsd.toFixed(2) + ').</div></div>' +
           '<div class="fin-item-card"><strong>5. Ganancia Neta: <span class="' + (m.netProfitUsd >= 0 ? 'text-ok' : 'text-danger') + '">$' + m.netProfitUsd.toFixed(2) + '</span></strong><div class="fin-simple-meaning">Lo que realmente quedó libre esta semana.</div></div>' +
@@ -4232,8 +4313,11 @@
           if (owner) {
             var soldBInt = Math.floor(r.soldU / p.unitsPerBox);
             var soldURem = r.soldU % p.unitsPerBox;
+            var promoTagHtml = r.curPromoRemU > 0
+              ? ' <span class="badge-ok" style="padding:1px 6px;font-size:0.7rem;">🎁 ' + r.curPromoRemU + 'u promo</span>'
+              : '';
             return '<tr class="' + rowCls + '">' +
-              '<td><strong>' + escHtml(p.name) + '</strong><div class="kpi-sub">' + escHtml(p.category) + ' • ' + escHtml(p.supplier) + ' • PVP: $' + num(p.price, 0).toFixed(2) + '/cj ($' + r.unitPrice.toFixed(2) + '/u)</div></td>' +
+              '<td><strong>' + escHtml(p.name) + '</strong><div class="kpi-sub">' + escHtml(p.category) + ' • ' + escHtml(p.supplier) + ' • PVP: $' + num(p.price, 0).toFixed(2) + '/cj ($' + r.unitPrice.toFixed(2) + '/u)' + promoTagHtml + '</div></td>' +
               '<td>' + avB + 'c ' + avU + 'u</td>' +
               '<td>' + countHtml + '</td>' +
               '<td>' + statusHtml + '</td>' +
@@ -4742,14 +4826,52 @@
     if (!d.items.length) { toast("⚠️ Agrega al menos un artículo al borrador."); return; }
     var total = d.items.reduce(function (s, it) { return s + (it.boxes * it.boxCost); }, 0);
     var paidAmt = d.payStatus === "paid" ? total : Math.min(total, Math.max(0, num(d.paidAmt, 0)));
+    var priceIncreaseItems = [];
 
     d.items.forEach(function (it) {
       var p = state.products.find(function (x) { return x.id === it.productId; });
       if (p) {
+        var oldCost = Math.max(0, num(p.cost, 0));
+        var newInvCost = Math.max(0, num(it.boxCost, 0));
+        var incEntry = null;
+
+        if (oldCost > 0 && newInvCost > oldCost + 0.005) {
+          var diffUsd = newInvCost - oldCost;
+          var diffPct = (diffUsd / oldCost) * 100;
+          var oldPrice = Math.max(0, num(p.price, 0));
+          var hasPriorMargin = oldPrice > oldCost;
+          var oldMargin = hasPriorMargin ? ((oldPrice - oldCost) / oldPrice) : 0.25;
+          var suggestedPrice = hasPriorMargin
+            ? Number((newInvCost / (1 - oldMargin)).toFixed(2))
+            : Number((newInvCost / 0.75).toFixed(2));
+          var marginIfUnchangedPct = oldPrice > 0 ? ((oldPrice - newInvCost) / oldPrice) * 100 : 0;
+
+          incEntry = {
+            productId: p.id,
+            name: p.name,
+            unitsPerBox: Math.max(1, num(p.unitsPerBox, 1)),
+            oldCost: oldCost,
+            newInvCost: newInvCost,
+            diffUsd: diffUsd,
+            diffPct: diffPct,
+            oldPrice: oldPrice,
+            hasPriorMargin: hasPriorMargin,
+            oldMarginPct: oldMargin * 100,
+            suggestedPrice: suggestedPrice,
+            marginIfUnchangedPct: marginIfUnchangedPct,
+            newAvgCost: oldCost
+          };
+        }
+
         var curBoxes = p.initBoxes + (getPurchasedUnitsInWeek(p.id) / p.unitsPerBox);
         var newTotBoxes = curBoxes + it.boxes;
         if (newTotBoxes > 0) {
           p.cost = Number((((curBoxes * p.cost) + (it.boxes * it.boxCost)) / newTotBoxes).toFixed(2));
+        }
+
+        if (incEntry) {
+          incEntry.newAvgCost = p.cost;
+          priceIncreaseItems.push(incEntry);
         }
       }
     });
@@ -4771,6 +4893,117 @@
     saveState();
     renderPurchasesTab();
     toast("✅ Factura procesada correctamente.");
+
+    if (priceIncreaseItems.length > 0) {
+      priceIncreaseItems.sort(function (a, b) {
+        return compareTextEs(a.name, b.name);
+      });
+      openPvpReviewModal(priceIncreaseItems);
+    }
+  };
+
+  var _pvpReviewItems = [];
+
+  window.openPvpReviewModal = function (items) {
+    if (!isOwner() || !Array.isArray(items) || !items.length) return;
+    _pvpReviewItems = items.slice();
+    var listEl = document.getElementById("pvpReviewList");
+    if (!listEl) return;
+
+    listEl.innerHTML = _pvpReviewItems.map(function (it, idx) {
+      var belowCostAlert = it.oldPrice < it.newInvCost
+        ? '<div class="text-danger" style="font-size:0.78rem;font-weight:800;margin-top:4px;">🚨 PVP actual por debajo del costo nuevo</div>'
+        : '';
+      var priorMarginTxt = it.hasPriorMargin
+        ? ('Margen anterior: <strong>' + it.oldMarginPct.toFixed(1) + '%</strong>')
+        : ('Sin margen previo positivo (sugerido base <strong>25.0%</strong>)');
+
+      return '<div class="plain-box" style="margin-top:0;border-color:rgba(245,158,11,0.35);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<label style="display:inline-flex;align-items:center;gap:8px;font-size:0.9rem;font-weight:800;cursor:pointer;">' +
+            '<input type="checkbox" id="pvpRevChk_' + idx + '" style="width:auto;" checked>' +
+            '<span>' + escHtml(it.name) + '</span>' +
+          '</label>' +
+          '<span class="cat-tag">' + it.unitsPerBox + ' u/cj</span>' +
+        '</div>' +
+        '<div class="kpi-sub mt-8" style="color:#fde68a;">' +
+          'Costo: <strong>$' + it.oldCost.toFixed(2) + ' → $' + it.newInvCost.toFixed(2) + '</strong> ' +
+          '<span class="text-danger" style="font-weight:800;">(+$' + it.diffUsd.toFixed(2) + ' / +' + it.diffPct.toFixed(1) + '%)</span>' +
+          ' &nbsp;•&nbsp; <span class="muted">Nuevo costo prom.: $' + it.newAvgCost.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div class="kpi-sub mt-8" style="color:#cbd5e1;">' +
+          priorMarginTxt + ' &nbsp;|&nbsp; Si mantienes PVP ($' + it.oldPrice.toFixed(2) + '): baja a <strong class="' + (it.marginIfUnchangedPct <= 0 ? 'text-danger' : 'text-warn') + '">' + it.marginIfUnchangedPct.toFixed(1) + '%</strong>' +
+          belowCostAlert +
+        '</div>' +
+        '<div class="mt-8">' +
+          '<label class="field-lbl" for="pvpRevInp_' + idx + '">Nuevo PVP / Caja ($ USD)</label>' +
+          '<input type="number" id="pvpRevInp_' + idx + '" min="0" step="0.01" value="' + it.suggestedPrice.toFixed(2) + '" oninput="updatePvpReviewRow(' + idx + ')">' +
+          '<div id="pvpRevLive_' + idx + '" class="kpi-sub mt-8"></div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    _pvpReviewItems.forEach(function (_, idx) {
+      updatePvpReviewRow(idx);
+    });
+    openModal("pvpReviewModal");
+  };
+
+  window.updatePvpReviewRow = function (idx) {
+    var it = _pvpReviewItems[idx];
+    var inp = document.getElementById("pvpRevInp_" + idx);
+    var live = document.getElementById("pvpRevLive_" + idx);
+    if (!it || !inp || !live) return;
+
+    var newPvp = Math.max(0, num(inp.value, 0));
+    var unitPvp = it.unitsPerBox > 0 ? (newPvp / it.unitsPerBox) : newPvp;
+    var resMarginPct = newPvp > 0 ? (((newPvp - it.newInvCost) / newPvp) * 100) : 0;
+
+    if (newPvp <= it.newInvCost) {
+      live.innerHTML = '<span class="text-danger" style="font-weight:800;">🚨 Margen resultante: ' + resMarginPct.toFixed(1) + '% • $' + unitPvp.toFixed(2) + ' / u (menor o igual al costo nuevo)</span>';
+    } else {
+      live.innerHTML = '<span class="text-ok" style="font-weight:700;">Margen resultante: ' + resMarginPct.toFixed(1) + '% • $' + unitPvp.toFixed(2) + ' / u</span>';
+    }
+  };
+
+  window.keepCurrentPvps = function () {
+    _pvpReviewItems = [];
+    closeModal("pvpReviewModal");
+    toast("ℹ️ Se mantuvieron los PVP actuales sin cambios.");
+  };
+
+  window.applySelectedPvps = function () {
+    if (!isOwner()) return;
+    var changes = [];
+
+    _pvpReviewItems.forEach(function (it, idx) {
+      var chk = document.getElementById("pvpRevChk_" + idx);
+      var inp = document.getElementById("pvpRevInp_" + idx);
+      if (!chk || !chk.checked || !inp) return;
+      var newPvp = Number(num(inp.value, 0).toFixed(2));
+      if (newPvp <= 0) return;
+
+      var p = state.products.find(function (x) { return x.id === it.productId; });
+      if (p) {
+        var prevPvp = Math.max(0, num(p.price, 0));
+        p.price = newPvp;
+        changes.push(p.name + ": $" + prevPvp.toFixed(2) + " → $" + newPvp.toFixed(2));
+      }
+    });
+
+    _pvpReviewItems = [];
+    closeModal("pvpReviewModal");
+
+    if (!changes.length) {
+      toast("ℹ️ No se modificó ningún PVP.");
+      return;
+    }
+
+    _finCacheKey = "";
+    logAudit("PVP actualizado por subida de costo: " + changes.join(" | "));
+    saveState();
+    renderActiveTab();
+    toast("✅ PVP actualizado en " + changes.length + " artículo(s).");
   };
 
   window.openPayInvModal = function (invId) {
@@ -5248,9 +5481,7 @@
 
     m.rows.forEach(function (r) {
       var p = r.product;
-      var availPromoU = getAvailablePromoUnits(p.id);
-      var soldPromoU = Math.min(r.soldU, availPromoU);
-      p.promoCarryU = Math.max(0, availPromoU - soldPromoU);
+      p.promoCarryU = Math.max(0, num(r.promoRemU, 0));
       p.initBoxes = Math.floor(r.finalU / p.unitsPerBox);
       p.initUnits = r.finalU % p.unitsPerBox;
       p.finalCounted = false;
