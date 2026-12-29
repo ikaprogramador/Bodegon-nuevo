@@ -1033,6 +1033,7 @@
 
           <div id="dashAlertsBox"></div>
           <div id="dashKpisGrid" class="grid-4"></div>
+          <div id="dashSummaryBox" class="mt-12"></div>
         </div>
 
         <div class="card">
@@ -3094,6 +3095,7 @@
 
   /* ==================== TAB 0: TABLERO EJECUTIVO ==================== */
   function computeSalesBreakdown(m) {
+    var rawTotalSales = m.rawSalesUsd > 0 ? m.rawSalesUsd : 0;
     var totalSales = m.salesUsd > 0 ? m.salesUsd : 0;
     var catMap = {};
     var artList = [];
@@ -3117,14 +3119,14 @@
           soldU: r.soldU,
           soldBoxes: r.soldBoxes,
           salesUsd: r.salesUsd,
-          pct: totalSales > 0 ? (r.salesUsd / totalSales) * 100 : 0
+          pct: rawTotalSales > 0 ? (r.salesUsd / rawTotalSales) * 100 : 0
         });
       }
     });
 
     var catList = Object.keys(catMap).map(function (k) {
       var item = catMap[k];
-      item.pct = totalSales > 0 ? (item.salesUsd / totalSales) * 100 : 0;
+      item.pct = rawTotalSales > 0 ? (item.salesUsd / rawTotalSales) * 100 : 0;
       return item;
     }).filter(function (c) {
       return c.salesUsd > 0 || c.units > 0;
@@ -3136,7 +3138,189 @@
       return b.salesUsd - a.salesUsd;
     });
 
-    return { totalSales: totalSales, catList: catList, artList: artList };
+    return { rawTotalSales: rawTotalSales, totalSales: totalSales, catList: catList, artList: artList };
+  }
+
+  function buildWeeklyAnalysisSnapshot(m) {
+    var lastHist = state.history.length ? state.history[state.history.length - 1] : null;
+    var cashTol = Math.max(2, m.salesUsd * 0.015);
+    var profitScore = m.netProfitUsd > 0 ? 2 : (m.salesUsd === 0 ? 1 : 0);
+    var cashScore = Math.abs(m.cashDiffUsd) <= cashTol ? 2 : (m.cashDiffUsd > 0 ? 1 : 0);
+    var debtBase = Math.max(m.salesUsd, m.invValueUsd, 100);
+    var cxpScore = m.cxpPendingUsd <= debtBase * 0.35 ? 2 : (m.cxpPendingUsd <= debtBase * 0.7 ? 1 : 0);
+
+    var healthClass = "green";
+    var healthTitle = "🟢 SALUDABLE — El negocio va firme esta semana";
+    var healthTip = "Repone primero los artículos de mayor rotación y aparta tu sobre de ganancia libre.";
+    if (profitScore === 0 || cashScore === 0 || cxpScore === 0) {
+      if (profitScore === 0 && (cashScore === 0 || cxpScore === 0)) {
+        healthClass = "red";
+        healthTitle = "🔴 ALERTA — Atención inmediata antes de cerrar";
+        healthTip = "Verifica faltantes de caja, completa los conteos pendientes y frena compras a crédito.";
+      } else {
+        healthClass = "yellow";
+        healthTitle = "🟡 ATENCIÓN — Hay un frente por revisar";
+        healthTip = cashScore === 0
+          ? "La caja reportada está por debajo del estante; revisa fiados, gastos sin anotar o conteo físico."
+          : (profitScore === 0 ? "La ganancia neta está en negativo o cero; revisa artículos pendientes por contar." : "Las CxP están elevadas frente a las ventas; prioriza abonos a proveedores.");
+      }
+    } else if (profitScore === 1 || cashScore === 1 || cxpScore === 1) {
+      healthClass = "yellow";
+      healthTitle = "🟡 ATENCIÓN — Semana en curso o con detalle por cuidar";
+      healthTip = "Completa el conteo físico de todos los artículos para ver el cierre exacto.";
+    }
+
+    var recCls = "ok", recLabel = "✅ Cuadre exacto";
+    if (m.cashDiffUsd < -cashTol) {
+      recCls = "warn";
+      recLabel = "⚠️ Faltante en caja ($" + Math.abs(m.cashDiffUsd).toFixed(2) + ")";
+    } else if (m.cashDiffUsd > cashTol) {
+      recCls = "info";
+      recLabel = "ℹ️ Sobrante en caja (+$" + m.cashDiffUsd.toFixed(2) + ")";
+    }
+
+    var opDays = state.operatingDays || 7;
+    var dailyTarget = m.breakEvenSalesUsd / opDays;
+    var bePct = m.breakEvenSalesUsd > 0 ? Math.min(100, (m.salesUsd / m.breakEvenSalesUsd) * 100) : (m.salesUsd > 0 ? 100 : 0);
+    var cushion = m.salesUsd - m.breakEvenSalesUsd;
+
+    return {
+      lastHist: lastHist,
+      cashTol: cashTol,
+      profitScore: profitScore,
+      cashScore: cashScore,
+      cxpScore: cxpScore,
+      healthClass: healthClass,
+      healthTitle: healthTitle,
+      healthTip: healthTip,
+      recCls: recCls,
+      recLabel: recLabel,
+      opDays: opDays,
+      dailyTarget: dailyTarget,
+      bePct: bePct,
+      cushion: cushion
+    };
+  }
+
+  function buildPlainNarrativeSummary(m, an) {
+    var bd = computeSalesBreakdown(m);
+    var topCat = bd.catList.length ? bd.catList[0] : null;
+    var topArt = bd.artList.length ? bd.artList[0] : null;
+    var expensesAndLoss = m.totalExp + m.paidLossesUsd;
+
+    var p1 = "";
+    var p1Wa = "";
+    if (m.salesUsd <= 0) {
+      p1 = "Todavía no hay ventas calculadas esta semana porque faltan los conteos físicos. A medida que registres los conteos en <strong>📦 Inventario</strong>, aquí verás con claridad cómo está rindiendo tu negocio.";
+      p1Wa = "Todavía no hay ventas calculadas esta semana porque faltan los conteos físicos.";
+    } else {
+      var topTxt = topCat
+        ? (", impulsado principalmente por <strong>" + escHtml(topCat.category) + "</strong> (" + topCat.pct.toFixed(0) + "%)" + (topArt ? (" y por <strong>" + escHtml(topArt.name) + "</strong>") : ""))
+        : "";
+      var topTxtWa = topCat
+        ? (", impulsado por " + topCat.category + " (" + topCat.pct.toFixed(0) + "%)")
+        : "";
+      var profitTxt = "";
+      var profitTxtWa = "";
+      if (m.netProfitUsd > 0) {
+        profitTxt = " Después de apartar <strong>$" + m.cogsUsd.toFixed(2) + "</strong> para reponer la mercancía vendida y cubrir gastos y mermas (<strong>$" + expensesAndLoss.toFixed(2) + "</strong>), <strong>te están quedando $" + m.netProfitUsd.toFixed(2) + " libres</strong>.";
+        profitTxtWa = " Después de reponer mercancía ($" + m.cogsUsd.toFixed(2) + ") y gastos/mermas ($" + expensesAndLoss.toFixed(2) + "), te quedan $" + m.netProfitUsd.toFixed(2) + " libres.";
+      } else if (Math.abs(m.netProfitUsd) <= 0.01) {
+        profitTxt = " Con lo vendido hasta ahora estás empatado: cubres reposición y gastos, pero todavía no queda ganancia libre.";
+        profitTxtWa = " Estás empatado: cubres reposición y gastos, aún sin ganancia libre.";
+      } else {
+        profitTxt = " Por ahora los costos y gastos superan lo vendido en <strong>$" + Math.abs(m.netProfitUsd).toFixed(2) + "</strong>, así que el negocio todavía no entra en ganancia esta semana.";
+        profitTxtWa = " Los costos y gastos superan lo vendido en $" + Math.abs(m.netProfitUsd).toFixed(2) + ".";
+      }
+      var partialTxt = m.pendingCount > 0
+        ? (" <span class=\"text-warn\">(Lectura parcial: aún faltan " + m.pendingCount + " artículo(s) por contar).</span>")
+        : "";
+      p1 = "Esta semana tu bodegón movió <strong>$" + m.salesUsd.toFixed(2) + "</strong> en ventas" + topTxt + "." + profitTxt + partialTxt;
+      p1Wa = "Ventas de $" + m.salesUsd.toFixed(2) + topTxtWa + "." + profitTxtWa;
+    }
+
+    var p2 = "";
+    var p2Wa = "";
+    if (m.salesUsd > 0 && m.cashReportedUsd <= 0) {
+      p2 = "Todavía no has cargado el dinero recibido en <strong>💵 Caja y Gastos</strong>; regístralo para confirmar si toda la venta entró completa.";
+      p2Wa = "Falta cargar el efectivo y pagos en Caja y Gastos.";
+    } else if (Math.abs(m.cashDiffUsd) <= an.cashTol) {
+      var adjNote = Math.abs(m.beerAdjUsd) > 0.009
+        ? (" (ya incluyendo tu ajuste semanal de cerveza de " + (m.beerAdjUsd >= 0 ? "+" : "") + "$" + m.beerAdjUsd.toFixed(2) + ")")
+        : "";
+      p2 = "El dinero en caja (<strong>$" + m.cashReportedUsd.toFixed(2) + "</strong>) <strong>cuadra bien</strong> con lo que salió del estante" + adjNote + ".";
+      p2Wa = "La caja ($" + m.cashReportedUsd.toFixed(2) + ") cuadra bien con el estante.";
+    } else if (m.cashDiffUsd < -an.cashTol) {
+      p2 = "En caja hay <strong>$" + Math.abs(m.cashDiffUsd).toFixed(2) + " menos</strong> de lo que marca el estante. Antes de cerrar, revisa si faltó anotar un gasto, algún fiado o si vendiste más cajas de cerveza para llevar (puedes validarlo en <strong>🍺 Ajuste Cerveza</strong>).";
+      p2Wa = "Hay $" + Math.abs(m.cashDiffUsd).toFixed(2) + " menos en caja frente al estante; revisar gastos, fiados o mezcla de cerveza.";
+    } else {
+      p2 = "En caja tienes <strong>$" + m.cashDiffUsd.toFixed(2) + " de más</strong> frente a lo calculado en inventario; revisa si entraron cobros de cuentas viejas o si faltó registrar alguna salida.";
+      p2Wa = "Hay $" + m.cashDiffUsd.toFixed(2) + " de más en caja frente al estante.";
+    }
+
+    var bePart = an.cushion >= 0
+      ? ("Ya pasaste el punto de empate semanal con un respiro de <strong>+$" + an.cushion.toFixed(2) + "</strong>.")
+      : ("Te faltan <strong>$" + Math.abs(an.cushion).toFixed(2) + "</strong> en ventas para cubrir todos los gastos de la semana.");
+    var cxpPart = m.cxpPendingUsd <= 0.01
+      ? " No tienes deudas pendientes con proveedores."
+      : (an.cxpScore === 2
+          ? (" Debes <strong>$" + m.cxpPendingUsd.toFixed(2) + "</strong> a proveedores, un monto manejable para tu nivel de ventas.")
+          : (" Ojo: tienes <strong>$" + m.cxpPendingUsd.toFixed(2) + "</strong> por pagar a proveedores; conviene abonar antes de pedir más mercancía a crédito."));
+    var compPart = "";
+    if (an.lastHist) {
+      var dS = m.salesUsd - an.lastHist.salesUsd;
+      if (dS > 1) compPart = " Frente a la semana pasada (" + escHtml(an.lastHist.weekCode) + "), vas vendiendo <strong>$" + dS.toFixed(2) + " más</strong>.";
+      else if (dS < -1) compPart = " Frente a la semana pasada (" + escHtml(an.lastHist.weekCode) + "), vas <strong>$" + Math.abs(dS).toFixed(2) + " por debajo</strong> en ventas.";
+      else compPart = " Tu ritmo de ventas está prácticamente igual al de la semana pasada (" + escHtml(an.lastHist.weekCode) + ").";
+    }
+    var p3 = bePart + cxpPart + compPart;
+
+    var actionLine = "";
+    var actionWa = "";
+    if (m.pendingCount > 0 || m.retPendingCount > 0) {
+      actionLine = "Completa los conteos pendientes (" + m.pendingCount + " art." + (m.retPendingCount > 0 ? (", " + m.retPendingCount + " gav.") : "") + ") para tener la foto real de la semana antes de cerrar.";
+      actionWa = "Prioridad: completar conteos pendientes antes de cerrar.";
+    } else if (m.salesUsd > 0 && m.cashReportedUsd <= 0) {
+      actionLine = "Registra el dinero en Caja y Gastos para confirmar que todo lo vendido esté en tus manos.";
+      actionWa = "Prioridad: registrar el dinero en Caja y Gastos.";
+    } else if (an.cashScore === 0) {
+      actionLine = "Aclara primero la diferencia de caja de $" + Math.abs(m.cashDiffUsd).toFixed(2) + " revisando gastos sin anotar, fiados o la banda de cervezas.";
+      actionWa = "Prioridad: aclarar diferencia de caja de $" + Math.abs(m.cashDiffUsd).toFixed(2) + ".";
+    } else if (an.cxpScore === 0) {
+      actionLine = "Usa parte del flujo de caja para reducir tus cuentas por pagar ($" + m.cxpPendingUsd.toFixed(2) + ") antes de tomar nuevo crédito.";
+      actionWa = "Prioridad: abonar a CxP ($" + m.cxpPendingUsd.toFixed(2) + ").";
+    } else if (m.netProfitUsd <= 0) {
+      actionLine = "Enfócate en mover los artículos de mayor margen y controlar gastos esta semana para volver a dejar ganancia libre.";
+      actionWa = "Prioridad: impulsar ventas de mejor margen y cuidar gastos.";
+    } else {
+      actionLine = "El negocio camina sano: aparta primero tus $" + m.cogsUsd.toFixed(2) + " de reposición para no descapitalizarte y protege tus $" + m.netProfitUsd.toFixed(2) + " de ganancia libre.";
+      actionWa = "Negocio sano: apartar $" + m.cogsUsd.toFixed(2) + " de reposición y proteger $" + m.netProfitUsd.toFixed(2) + " libres.";
+    }
+
+    var html =
+      '<div class="plain-box" style="border-color:rgba(56,189,248,0.4);background:linear-gradient(180deg, rgba(15,23,42,0.96) 0%, rgba(30,41,59,0.78) 100%);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<strong style="font-size:0.95rem;color:#7dd3fc;">🗣️ En Palabras Sencillas: ¿Cómo va tu negocio esta semana?</strong>' +
+          '<span class="badge-ok">Lectura directa</span>' +
+        '</div>' +
+        '<div style="font-size:0.86rem;color:#e2e8f0;display:flex;flex-direction:column;gap:7px;line-height:1.5;">' +
+          '<div>• <strong>Ventas y resultado:</strong> ' + p1 + '</div>' +
+          '<div>• <strong>Plata en mano (Caja):</strong> ' + p2 + '</div>' +
+          '<div>• <strong>Respiro y deudas:</strong> ' + p3 + '</div>' +
+          '<div style="margin-top:4px;padding:8px 10px;border-radius:9px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);color:#f8fafc;">' +
+            '🎯 <strong>Qué hacer ahora:</strong> ' + actionLine +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var textWa = [
+      "*🗣️ PERCEPCIÓN EN PALABRAS SENCILLAS:*",
+      "• " + p1Wa,
+      "• " + p2Wa,
+      "• " + actionWa
+    ].join("\n");
+
+    return { html: html, textWa: textWa };
   }
 
   window.jumpInvFilter = function (flt) {
@@ -3148,6 +3332,8 @@
     if (!isOwner() || activeTab !== "dashboard") return;
     var m = computeMetrics();
     var bd = computeSalesBreakdown(m);
+    var an = buildWeeklyAnalysisSnapshot(m);
+    var narrative = buildPlainNarrativeSummary(m, an);
     var totalWd = state.withdrawals.reduce(function (s, w) { return s + num(w.amount, 0); }, 0);
 
     var alertsHtml = [];
@@ -3172,8 +3358,12 @@
     }
     document.getElementById("dashAlertsBox").innerHTML = alertsHtml.join("");
 
+    var adjSubTxt = Math.abs(m.beerAdjUsd) > 0.009
+      ? ('Base $' + m.rawSalesUsd.toFixed(2) + ' | Aj. cerveza ' + (m.beerAdjUsd >= 0 ? '+' : '') + '$' + m.beerAdjUsd.toFixed(2))
+      : '100.0% base semanal';
+
     document.getElementById("dashKpisGrid").innerHTML =
-      '<div class="kpi-box"><div class="kpi-label">🛒 Ventas Estante</div><div class="kpi-val text-ok">$' + m.salesUsd.toFixed(2) + '</div><div class="kpi-sub">100.0% base semanal</div></div>' +
+      '<div class="kpi-box"><div class="kpi-label">🛒 Ventas Estante</div><div class="kpi-val text-ok">$' + m.salesUsd.toFixed(2) + '</div><div class="kpi-sub">' + adjSubTxt + '</div></div>' +
       '<div class="kpi-box"><div class="kpi-label">💵 Caja Reportada</div><div class="kpi-val">$' + m.cashReportedUsd.toFixed(2) + '</div><div class="kpi-sub">Dif: ' + (m.cashDiffUsd >= 0 ? '+' : '') + '$' + m.cashDiffUsd.toFixed(2) + '</div></div>' +
       '<div class="kpi-box"><div class="kpi-label">💰 Ganancia Neta</div><div class="kpi-val ' + (m.netProfitUsd >= 0 ? 'text-ok' : 'text-danger') + '">$' + m.netProfitUsd.toFixed(2) + '</div><div class="kpi-sub">Margen neto: ' + (m.salesUsd > 0 ? ((m.netProfitUsd / m.salesUsd) * 100).toFixed(1) : '0.0') + '%</div></div>' +
       '<div class="kpi-box"><div class="kpi-label">📦 Valor Inventario</div><div class="kpi-val">$' + m.invValueUsd.toFixed(2) + '</div><div class="kpi-sub">Stock pagado a costo</div></div>' +
@@ -3182,7 +3372,39 @@
       '<div class="kpi-box"><div class="kpi-label">💸 Retiros Propietario</div><div class="kpi-val">$' + totalWd.toFixed(2) + '</div><div class="kpi-sub">Semana activa</div></div>' +
       '<div class="kpi-box"><div class="kpi-label">⏳ Pendientes Conteo</div><div class="kpi-val ' + (m.pendingCount > 0 ? 'text-danger' : 'text-ok') + '">' + m.pendingCount + ' art.</div><div class="kpi-sub">Gaveras pend.: ' + m.retPendingCount + '</div></div>';
 
-    document.getElementById("dashCatTotalBadge").textContent = "Total: $" + bd.totalSales.toFixed(2) + " (" + (bd.totalSales > 0 ? "100.0%" : "0.0%") + ")";
+    var summaryBox = document.getElementById("dashSummaryBox");
+    if (summaryBox) {
+      var compLine = '<span class="muted">Sin cierres previos para comparar.</span>';
+      if (an.lastHist) {
+        var dS = m.salesUsd - an.lastHist.salesUsd;
+        var dN = m.netProfitUsd - an.lastHist.netProfitUsd;
+        compLine = 'Vs. <strong>' + escHtml(an.lastHist.weekCode) + '</strong>: Ventas <strong class="' + (dS >= 0 ? 'text-ok' : 'text-danger') + '">' + (dS >= 0 ? '+' : '') + '$' + dS.toFixed(2) + '</strong> &nbsp;|&nbsp; Ganancia Neta <strong class="' + (dN >= 0 ? 'text-ok' : 'text-danger') + '">' + (dN >= 0 ? '+' : '') + '$' + dN.toFixed(2) + '</strong>';
+      }
+      var beStatus = an.cushion >= 0
+        ? '<span class="text-ok">✅ Cubierto (+$' + an.cushion.toFixed(2) + ')</span>'
+        : '<span class="text-warn">🎯 Faltan $' + Math.abs(an.cushion).toFixed(2) + '</span>';
+      var grossMarginPct = m.salesUsd > 0 ? ((m.grossProfitUsd / m.salesUsd) * 100) : 0;
+
+      summaryBox.innerHTML =
+        narrative.html +
+        '<div class="health-banner ' + an.healthClass + ' mt-12" style="margin-bottom:0;">' +
+          '<div class="health-top-row">' +
+            '<div class="health-verdict">' + an.healthTitle + '</div>' +
+            '<div class="btn-row">' +
+              '<span class="reconcile-badge ' + an.recCls + '">' + an.recLabel + '</span>' +
+              '<button type="button" class="btn btn-sm btn-warn" onclick="openBeerAdjModal()">🍺 Ajuste Cerveza</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kpi-sub mt-8" style="color:#e2e8f0;">💡 ' + an.healthTip + '</div>' +
+          '<div class="grid-3 mt-12">' +
+            '<div class="fin-item-card"><strong>📊 Resumen Venta Semanal</strong><div class="fin-simple-meaning">Estante: <strong>$' + m.salesUsd.toFixed(2) + '</strong> | Costo (COGS): <strong>$' + m.cogsUsd.toFixed(2) + '</strong><br>Ganancia Bruta: <strong class="text-ok">$' + m.grossProfitUsd.toFixed(2) + '</strong> (' + grossMarginPct.toFixed(1) + '%)</div></div>' +
+            '<div class="fin-item-card"><strong>🎯 Punto de Equilibrio (' + an.opDays + 'd)</strong><div class="fin-simple-meaning">Meta sem.: <strong>$' + m.breakEvenSalesUsd.toFixed(2) + '</strong> ($' + an.dailyTarget.toFixed(2) + '/día)<br>' + an.bePct.toFixed(0) + '% — ' + beStatus + '</div></div>' +
+            '<div class="fin-item-card"><strong>📈 Tendencia Semanal</strong><div class="fin-simple-meaning">' + compLine + '</div></div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    document.getElementById("dashCatTotalBadge").textContent = "Total: $" + bd.rawTotalSales.toFixed(2) + " (" + (bd.rawTotalSales > 0 ? "100.0%" : "0.0%") + ")";
     var catBody = document.getElementById("dashCatSalesBody");
     if (!bd.catList.length) {
       catBody.innerHTML = '<tr><td colspan="4" class="muted">Aún no hay ventas calculadas esta semana. Registra conteos en 📦 Inventario para ver el % por categoría.</td></tr>';
@@ -3204,8 +3426,8 @@
       '<tr style="background:rgba(30,41,59,0.85);font-weight:800;">' +
         '<td>TOTAL GENERAL</td>' +
         '<td>' + totCatBoxes.toFixed(2) + ' cj<div class="kpi-sub">' + totCatUnits + ' u</div></td>' +
-        '<td class="text-ok">$' + bd.totalSales.toFixed(2) + '</td>' +
-        '<td class="text-ok">' + (bd.totalSales > 0 ? '100.0%' : '0.0%') + '</td>' +
+        '<td class="text-ok">$' + bd.rawTotalSales.toFixed(2) + '</td>' +
+        '<td class="text-ok">' + (bd.rawTotalSales > 0 ? '100.0%' : '0.0%') + '</td>' +
       '</tr>';
     }
 
@@ -3234,8 +3456,8 @@
       '<tr style="background:rgba(30,41,59,0.85);font-weight:800;">' +
         '<td>TOTAL VENTAS</td>' +
         '<td>' + totArtBoxes.toFixed(2) + ' cj<div class="kpi-sub">' + totArtUnits + ' u</div></td>' +
-        '<td class="text-ok">$' + bd.totalSales.toFixed(2) + '</td>' +
-        '<td class="text-ok">' + (bd.totalSales > 0 ? '100.0%' : '0.0%') + '</td>' +
+        '<td class="text-ok">$' + bd.rawTotalSales.toFixed(2) + '</td>' +
+        '<td class="text-ok">' + (bd.rawTotalSales > 0 ? '100.0%' : '0.0%') + '</td>' +
       '</tr>';
     }
   }
@@ -3273,6 +3495,8 @@
     var lines = [
       "*" + state.bizName + " — Resumen Semanal (" + state.weekCode + ")*",
       ctx.healthTitle,
+      "",
+      ctx.narrativeWa || null,
       "",
       "*4 SOBRES DE LA SEMANA:*",
       "• Reponer Mercancía: $" + m.cogsUsd.toFixed(2) + " (" + ctx.s1Pct.toFixed(1) + "%)",
@@ -3316,6 +3540,9 @@
       m.paidLossesUsd.toFixed(2),
       m.cashReportedUsd.toFixed(2),
       m.cxpPendingUsd.toFixed(2),
+      m.pendingCount,
+      m.retPendingCount,
+      m.invValueUsd.toFixed(2),
       m.capital.toFixed(2),
       m.waccPct.toFixed(2),
       state.operatingDays,
@@ -3389,6 +3616,9 @@
       ? '<span class="text-ok">✅ Meta cubierta — Colchón de <strong>+$' + cushion.toFixed(2) + '</strong></span>'
       : '<span class="text-warn">🎯 Faltan <strong>$' + Math.abs(cushion).toFixed(2) + '</strong> para empatar</span>';
 
+    var anSnap = buildWeeklyAnalysisSnapshot(m);
+    var narrative = buildPlainNarrativeSummary(m, anSnap);
+
     var step3Html =
       '<div class="health-banner ' + healthClass + '">' +
         '<div class="health-top-row">' +
@@ -3401,6 +3631,7 @@
         '</div>' +
         '<div class="kpi-sub mt-8" style="color:#e2e8f0;">💡 ' + healthTip + '</div>' +
       '</div>' +
+      narrative.html +
       '<div class="grid-2">' +
         compHtml +
         '<div class="plain-box">' +
@@ -3417,6 +3648,21 @@
           '<div style="font-size:0.8rem;">' + bePct.toFixed(0) + '% — ' + beMsg + '</div>' +
         '</div>' +
       '</div>';
+
+    var baseSales = m.salesUsd > 0 ? m.salesUsd : 1;
+    var s1Pct = (m.cogsUsd / baseSales) * 100;
+    var s2Amt = m.totalExp + m.paidLossesUsd;
+    var s2Pct = (s2Amt / baseSales) * 100;
+    var recCls = "ok", recLabel = "✅ Cuadre exacto", recTip = "El dinero en caja coincide con las ventas del estante.";
+    if (m.cashDiffUsd < -cashTol) {
+      recCls = "warn";
+      recLabel = "⚠️ Faltante en caja ($" + Math.abs(m.cashDiffUsd).toFixed(2) + ")";
+      recTip = "Hay menos dinero reportado en caja que lo vendido según inventario. Revisa fiados, gastos sin anotar o el conteo.";
+    } else if (m.cashDiffUsd > cashTol) {
+      recCls = "info";
+      recLabel = "ℹ️ Sobrante en caja (+$" + m.cashDiffUsd.toFixed(2) + ")";
+      recTip = "Hay más dinero en caja que lo calculado por estante. Verifica cobros de cuentas viejas o conteos de más.";
+    }
 
     var beerAdjBarHtml = Math.abs(m.beerAdjUsd) > 0.009
       ? '<div class="blind-alert" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
@@ -3497,6 +3743,7 @@
 
     var waText = buildPlainFinancialWaSummary(m, {
       healthTitle: healthTitle,
+      narrativeWa: narrative.textWa,
       s1Pct: s1Pct,
       s2Amt: s2Amt,
       s2Pct: s2Pct,
