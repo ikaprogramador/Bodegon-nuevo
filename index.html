@@ -317,6 +317,23 @@
     box-shadow: 0 8px 20px rgba(14, 165, 233, 0.42);
   }
 
+  .tab-btn.tab-close-week {
+    grid-column: 1 / -1;
+    min-height: 58px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #ffffff;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    border: 1.5px solid rgba(248, 113, 113, 0.75);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.38);
+  }
+
+  .tab-btn.tab-close-week:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    border-color: rgba(252, 165, 165, 0.92);
+    color: #ffffff;
+  }
+
   .tab-btn.hidden {
     display: none !important;
   }
@@ -959,7 +976,7 @@
           <span>🏠 Tablero</span>
         </button>
         <button type="button" class="tab-btn owner-only-tab" data-tab="balance" onclick="switchTab('balance')">
-          <span>📊 Balance</span>
+          <span>📊 Balance y Cierre</span>
         </button>
         <button type="button" class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">
           <span>📦 Inventario</span>
@@ -981,6 +998,10 @@
         </button>
         <button type="button" class="tab-btn owner-only-tab" data-tab="params" onclick="switchTab('params')">
           <span>⚙️ Parámetros</span>
+        </button>
+        <button type="button" class="tab-btn tab-close-week owner-only-tab" id="navCloseWeekBtn" onclick="closeWeek()">
+          <span>🔒 Cierre Semanal</span>
+          <span class="tab-pill" id="navCloseWeekBadge" style="background:rgba(255,255,255,0.22);color:#ffffff;"></span>
         </button>
       </nav>
     </aside>
@@ -1006,6 +1027,7 @@
             <div class="btn-row">
               <button type="button" class="btn btn-sm btn-wa" onclick="copyDashboardSalesWa()">💬 Copiar Ventas % WhatsApp</button>
               <button type="button" class="btn btn-sm btn-primary" onclick="switchTab('balance')">📊 Ver Balance</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="closeWeek()">🔒 Cerrar Semana</button>
             </div>
           </div>
 
@@ -1058,10 +1080,11 @@
       <section id="tab-balance" class="tab-panel">
         <div class="card">
           <div class="card-title">
-            <span>📊 Análisis Financiero Inteligente (Claro y Directo)</span>
+            <span>📊 Balance y Cierre Semanal (Claro y Directo)</span>
             <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-warn" onclick="openBeerAdjModal()">🍺 Ajuste Cerveza</button>
               <button type="button" class="btn btn-sm btn-wa" onclick="copyPlainFinancialWa()">💬 Resumen WhatsApp</button>
-              <button type="button" class="btn btn-sm btn-danger" onclick="closeWeek()">🔒 Cerrar Semana</button>
+              <button type="button" class="btn btn-danger" onclick="closeWeek()">🔒 Cerrar Semana</button>
             </div>
           </div>
 
@@ -1748,6 +1771,89 @@
   </div>
 </div>
 
+<!-- ==================== MODAL AJUSTE SEMANAL DE CERVEZA (CAJAS + BANDA) ==================== -->
+<div id="beerAdjModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:560px;border-color:rgba(245,158,11,0.55);">
+    <h3 class="modal-title">🍺 Ajuste Semanal de Cerveza (Cajas + Banda)</h3>
+    <p class="kpi-sub" style="margin-top:0;margin-bottom:10px;">
+      Ajusta únicamente la <strong>semana activa</strong> sin modificar el PVP de tu catálogo. Se reinicia automáticamente a $0 al cerrar la semana.
+    </p>
+
+    <div class="grid-3" id="beerAdjKpis"></div>
+
+    <div class="plain-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:0.86rem;">🍺 Cervezas incluidas en esta banda (ej. 222 ml — 36 u/cj)</strong>
+        <span class="badge-ok" id="beerBandSelCountBadge">0 seleccionada(s)</span>
+      </div>
+      <div class="btn-row mt-8" style="justify-content:space-between;">
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-primary" onclick="selectBeerBandPreset('36u')">⚡ Solo 36u</button>
+          <button type="button" class="btn btn-sm" onclick="selectBeerBandPreset('allBeers')">Todas las cervezas</button>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;">
+          <input type="checkbox" id="beerBandShowAllCats" style="width:auto;" onchange="renderBeerBandChecklist()">
+          <span>Mostrar otras categorías</span>
+        </label>
+      </div>
+      <div id="beerBandChecklist" style="max-height:170px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px;background:#0f172a;padding:8px 10px;border-radius:10px;border:1px solid var(--border);"></div>
+    </div>
+
+    <div class="plain-box">
+      <strong style="font-size:0.86rem;">📦 1. Cajas Cerradas Vendidas para Llevar</strong>
+      <div class="grid-2 mt-8">
+        <div>
+          <label class="field-lbl">Cajas vendidas para llevar</label>
+          <input type="number" id="beerCarryBoxes" min="0" step="1" value="0" oninput="recalcBeerAdjModal()">
+        </div>
+        <div>
+          <label class="field-lbl">Descuento / Caja para llevar ($ USD)</label>
+          <input type="number" id="beerCarryDisc" min="0" step="0.05" value="1.70" oninput="recalcBeerAdjModal()">
+        </div>
+      </div>
+      <div id="beerCarryReadout" class="kpi-sub mt-8" style="color:#e2e8f0;"></div>
+    </div>
+
+    <div class="plain-box">
+      <strong style="font-size:0.86rem;">🎯 2. Validación de Banda de Precio por Caja ($ Mín – $ Máx)</strong>
+      <div class="grid-2 mt-8">
+        <div>
+          <label class="field-lbl">Precio Piso / Caja ($ Mín)</label>
+          <input type="number" id="beerBandMin" min="0" step="0.10" value="30.00" oninput="recalcBeerAdjModal()">
+        </div>
+        <div>
+          <label class="field-lbl">Precio Techo / Caja ($ Máx)</label>
+          <input type="number" id="beerBandMax" min="0" step="0.10" value="37.00" oninput="recalcBeerAdjModal()">
+        </div>
+      </div>
+
+      <div id="beerBandVerdictBox" class="mt-8"></div>
+
+      <div class="grid-2 mt-12">
+        <div>
+          <label class="field-lbl">Ajuste adicional por mezcla ($ USD)</label>
+          <input type="number" id="beerMixAdj" step="0.01" value="0" oninput="recalcBeerAdjModal()">
+        </div>
+        <div>
+          <label class="field-lbl">Nota / Motivo del ajuste</label>
+          <input type="text" id="beerAdjNote" placeholder="Ej: Pico de cajas para llevar">
+        </div>
+      </div>
+      <div id="beerMixLockHint" class="kpi-sub mt-8"></div>
+    </div>
+
+    <div id="beerAdjFinalPreview" class="reconcile-box"></div>
+
+    <div class="btn-row mt-12" style="justify-content:space-between;">
+      <button type="button" class="btn btn-sm btn-danger" onclick="clearWeeklyBeerAdj(true)">🧹 Quitar ajuste</button>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="closeModal('beerAdjModal')">Cancelar</button>
+        <button type="button" class="btn btn-ok" id="beerAdjApplyBtn" onclick="saveWeeklyBeerAdj()">✅ Aplicar solo esta semana</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== TOAST ==================== -->
 <div id="toastBox"></div>
 
@@ -1950,6 +2056,9 @@
       pinCustomized: false,
       lastBackupAt: null,
       lastClosedAt: null,
+      beerBand: { minBoxPrice: 30.00, maxBoxPrice: 37.00, defaultCarryDisc: 1.70 },
+      beerBandProductIds: null,
+      weeklyBeerAdj: { carryOutBoxes: 0, carryOutDiscPerBox: 1.70, carryOutAdjUsd: 0, mixAdjUsd: 0, totalAdjUsd: 0, note: "" },
       products: [
         { id: "p_polar", name: "Polar Pilsen Tercio 36u", category: "Cervezas", supplier: "Cervecería Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 18, initUnits: 0, promoCarryU: 12, finalCounted: true, finalBoxes: 7, finalUnits: 12 },
         { id: "p_solera", name: "Solera Verde 36u", category: "Cervezas", supplier: "Cervecería Polar", unitsPerBox: 36, cost: 31.50, price: 39.60, initBoxes: 10, initUnits: 0, promoCarryU: 0, finalCounted: true, finalBoxes: 4, finalUnits: 6 },
@@ -2079,6 +2188,36 @@
       ? state.staffPinHash
       : safePinHash("0000");
 
+    var normalizedProducts = rawProducts ? rawProducts.map(function (p) {
+      var pName = String(p.name || "Artículo");
+      return {
+        id: sanitizeId(p.id, "p"),
+        name: pName,
+        category: String(p.category || "").trim() || inferProductCategory(pName),
+        supplier: String(p.supplier || "General"),
+        unitsPerBox: Math.max(1, Math.round(num(p.unitsPerBox, 12))),
+        cost: Math.max(0, num(p.cost, 0)),
+        price: Math.max(0, num(p.price, 0)),
+        initBoxes: Math.max(0, Math.round(num(p.initBoxes, 0))),
+        initUnits: Math.max(0, Math.round(num(p.initUnits, 0))),
+        promoCarryU: Math.max(0, Math.round(num(p.promoCarryU, 0))),
+        finalCounted: Boolean(p.finalCounted),
+        finalBoxes: Math.max(0, Math.round(num(p.finalBoxes, 0))),
+        finalUnits: Math.max(0, Math.round(num(p.finalUnits, 0)))
+      };
+    }) : seed.products;
+
+    var validProdIdsMap = {};
+    normalizedProducts.forEach(function (p) { validProdIdsMap[p.id] = true; });
+
+    var normalizedBeerBandProductIds = Array.isArray(raw.beerBandProductIds)
+      ? raw.beerBandProductIds
+          .map(function (pid) { return sanitizeId(pid, "p"); })
+          .filter(function (pid, idx, arr) {
+            return pid && validProdIdsMap[pid] && arr.indexOf(pid) === idx;
+          })
+      : null;
+
     return {
       bizName: String(raw.bizName || seed.bizName),
       weekCode: rawWeek || getIsoWeekCode(),
@@ -2089,26 +2228,23 @@
       pinCustomized: Boolean(raw.pinCustomized),
       lastBackupAt: (typeof raw.lastBackupAt === "string" && raw.lastBackupAt) ? raw.lastBackupAt : null,
       lastClosedAt: (typeof raw.lastClosedAt === "string" && raw.lastClosedAt) ? raw.lastClosedAt : null,
+      beerBand: (raw.beerBand && typeof raw.beerBand === "object") ? {
+        minBoxPrice: Math.max(0, num(raw.beerBand.minBoxPrice, 30.00)),
+        maxBoxPrice: Math.max(0, num(raw.beerBand.maxBoxPrice, 37.00)),
+        defaultCarryDisc: Math.max(0, num(raw.beerBand.defaultCarryDisc, 1.70))
+      } : { minBoxPrice: 30.00, maxBoxPrice: 37.00, defaultCarryDisc: 1.70 },
+      beerBandProductIds: normalizedBeerBandProductIds,
+      weeklyBeerAdj: (raw.weeklyBeerAdj && typeof raw.weeklyBeerAdj === "object") ? {
+        carryOutBoxes: Math.max(0, Math.round(num(raw.weeklyBeerAdj.carryOutBoxes, 0))),
+        carryOutDiscPerBox: Math.max(0, num(raw.weeklyBeerAdj.carryOutDiscPerBox, (raw.beerBand && raw.beerBand.defaultCarryDisc != null) ? raw.beerBand.defaultCarryDisc : 1.70)),
+        carryOutAdjUsd: num(raw.weeklyBeerAdj.carryOutAdjUsd, 0),
+        mixAdjUsd: num(raw.weeklyBeerAdj.mixAdjUsd, 0),
+        totalAdjUsd: num(raw.weeklyBeerAdj.totalAdjUsd, 0),
+        note: String(raw.weeklyBeerAdj.note || "")
+      } : { carryOutBoxes: 0, carryOutDiscPerBox: 1.70, carryOutAdjUsd: 0, mixAdjUsd: 0, totalAdjUsd: 0, note: "" },
       ownerPinHash: (typeof raw.ownerPinHash === "string" && raw.ownerPinHash.indexOf("h1_") === 0) ? raw.ownerPinHash : fallbackOwnerHash,
       staffPinHash: (typeof raw.staffPinHash === "string" && raw.staffPinHash.indexOf("h1_") === 0) ? raw.staffPinHash : fallbackStaffHash,
-      products: rawProducts ? rawProducts.map(function (p) {
-        var pName = String(p.name || "Artículo");
-        return {
-          id: sanitizeId(p.id, "p"),
-          name: pName,
-          category: String(p.category || "").trim() || inferProductCategory(pName),
-          supplier: String(p.supplier || "General"),
-          unitsPerBox: Math.max(1, Math.round(num(p.unitsPerBox, 12))),
-          cost: Math.max(0, num(p.cost, 0)),
-          price: Math.max(0, num(p.price, 0)),
-          initBoxes: Math.max(0, Math.round(num(p.initBoxes, 0))),
-          initUnits: Math.max(0, Math.round(num(p.initUnits, 0))),
-          promoCarryU: Math.max(0, Math.round(num(p.promoCarryU, 0))),
-          finalCounted: Boolean(p.finalCounted),
-          finalBoxes: Math.max(0, Math.round(num(p.finalBoxes, 0))),
-          finalUnits: Math.max(0, Math.round(num(p.finalUnits, 0)))
-        };
-      }) : seed.products,
+      products: normalizedProducts,
       promotions: Array.isArray(raw.promotions) ? raw.promotions.map(function (pr) {
         return {
           id: sanitizeId(pr.id, "pr"),
@@ -2253,6 +2389,11 @@
             };
           }) : [],
           purchasesSummary: (h.purchasesSummary && typeof h.purchasesSummary === "object") ? h.purchasesSummary : null,
+          beerAdjUsd: num(h.beerAdjUsd, 0),
+          beerCarryOutBoxes: Math.max(0, Math.round(num(h.beerCarryOutBoxes, 0))),
+          beerCarryOutAdjUsd: num(h.beerCarryOutAdjUsd, 0),
+          beerMixAdjUsd: num(h.beerMixAdjUsd, 0),
+          beerAdjNote: String(h.beerAdjNote || ""),
           itemsSold: Array.isArray(h.itemsSold) ? h.itemsSold : []
         };
       }) : [],
@@ -2638,6 +2779,31 @@
     return Number(val.toFixed(2));
   }
 
+  function isBeerProduct(p) {
+    if (!p) return false;
+    var catNorm = normalizeSearchText(p.category || "");
+    return catNorm === "cervezas" || catNorm === "cerveza" || inferProductCategory(p.name) === "Cervezas";
+  }
+
+  function getDefaultBeerBandProductIds() {
+    if (!state || !Array.isArray(state.products)) return [];
+    return state.products
+      .filter(function (p) { return isBeerProduct(p) && p.unitsPerBox === 36; })
+      .map(function (p) { return p.id; });
+  }
+
+  function getActiveBeerBandProductIds() {
+    if (!state || !Array.isArray(state.products)) return [];
+    if (state.beerBandProductIds === null || !Array.isArray(state.beerBandProductIds)) {
+      return getDefaultBeerBandProductIds();
+    }
+    var validMap = {};
+    state.products.forEach(function (p) { validMap[p.id] = true; });
+    return state.beerBandProductIds.filter(function (pid, idx, arr) {
+      return pid && validMap[pid] && arr.indexOf(pid) === idx;
+    });
+  }
+
   function computeMetrics() {
     var rows = [];
     var salesUsd = 0;
@@ -2645,6 +2811,11 @@
     var invValueUsd = 0;
     var pendingCount = 0;
     var overCountList = [];
+    var beerSoldBoxes = 0;
+    var beerRawSalesUsd = 0;
+    var activeBeerIds = getActiveBeerBandProductIds();
+    var activeBeerMap = {};
+    activeBeerIds.forEach(function (pid) { activeBeerMap[pid] = true; });
 
     for (var i = 0; i < state.products.length; i++) {
       var p = state.products[i];
@@ -2673,6 +2844,11 @@
       var curPromoRemU = Math.max(0, availPromoU - soldPromoU);
       invValueUsd += Math.max(0, curStockU - curPromoRemU) * unitCost;
 
+      if (activeBeerMap[p.id] && p.finalCounted) {
+        beerSoldBoxes += soldBoxes;
+        beerRawSalesUsd += rowSales;
+      }
+
       if (!p.finalCounted) pendingCount++;
       if (isExcess) {
         overCountList.push({ productId: p.id, name: p.name, availU: availU, finalU: finalU, excessU: excessU });
@@ -2695,6 +2871,18 @@
       });
     }
 
+    var band = state.beerBand || { minBoxPrice: 30.00, maxBoxPrice: 37.00, defaultCarryDisc: 1.70 };
+    var wAdj = state.weeklyBeerAdj || { carryOutBoxes: 0, carryOutDiscPerBox: band.defaultCarryDisc, mixAdjUsd: 0, note: "" };
+    var beerCarryOutBoxes = Math.max(0, Math.round(num(wAdj.carryOutBoxes, 0)));
+    var beerCarryOutDisc = Math.max(0, num(wAdj.carryOutDiscPerBox, band.defaultCarryDisc));
+    var beerCarryOutAdjUsd = -Number((beerCarryOutBoxes * beerCarryOutDisc).toFixed(2));
+    var beerMixAdjUsd = Number(num(wAdj.mixAdjUsd, 0).toFixed(2));
+    var beerAdjUsd = Number((beerCarryOutAdjUsd + beerMixAdjUsd).toFixed(2));
+    var beerAvgBoxPvp = beerSoldBoxes > 0 ? (beerRawSalesUsd / beerSoldBoxes) : 0;
+
+    var rawSalesUsd = Number(salesUsd.toFixed(2));
+    salesUsd = Math.max(0, Number((rawSalesUsd + beerAdjUsd).toFixed(2)));
+
     var weeklyExp = state.expenses.reduce(function (s, e) { return s + calcExpenseUsd(e, salesUsd); }, 0);
     var recExp = (state.recurringExpenses || []).reduce(function (s, e) { return s + calcExpenseUsd(e, salesUsd); }, 0);
     var totalExp = weeklyExp + recExp;
@@ -2703,6 +2891,7 @@
     var retPendingCount = state.returnables.filter(function (r) { return !r.finalCounted; }).length;
 
     var cashReportedUsd = getCashReportedUsd();
+    var rawCashDiffUsd = cashReportedUsd - rawSalesUsd;
     var grossProfitUsd = salesUsd - cogsUsd;
     var netProfitUsd = grossProfitUsd - totalExp - paidLossesUsd;
     var cashDiffUsd = cashReportedUsd - salesUsd;
@@ -2726,8 +2915,18 @@
 
     return {
       rows: rows,
+      rawSalesUsd: rawSalesUsd,
+      rawCashDiffUsd: rawCashDiffUsd,
       salesUsd: salesUsd,
       cogsUsd: cogsUsd,
+      beerSoldBoxes: beerSoldBoxes,
+      beerRawSalesUsd: beerRawSalesUsd,
+      beerAvgBoxPvp: beerAvgBoxPvp,
+      beerCarryOutBoxes: beerCarryOutBoxes,
+      beerCarryOutDisc: beerCarryOutDisc,
+      beerCarryOutAdjUsd: beerCarryOutAdjUsd,
+      beerMixAdjUsd: beerMixAdjUsd,
+      beerAdjUsd: beerAdjUsd,
       grossProfitUsd: grossProfitUsd,
       weeklyExp: weeklyExp,
       recExp: recExp,
@@ -2760,6 +2959,8 @@
     if (pinBizEl) pinBizEl.textContent = state.bizName;
     var wkEl = document.getElementById("hdrWeekMeta");
     if (wkEl) wkEl.textContent = "Semana: " + state.weekCode;
+    var closeWkBadge = document.getElementById("navCloseWeekBadge");
+    if (closeWkBadge) closeWkBadge.textContent = state.weekCode;
 
     var pendInv = state.products.filter(function (p) { return !p.finalCounted; }).length;
     var bInv = document.getElementById("navBadgeInv");
@@ -3081,13 +3282,16 @@
       "",
       "*ESTANTE VS. CAJA:*",
       "• Estante: $" + m.salesUsd.toFixed(2) + " | Caja: $" + m.cashReportedUsd.toFixed(2),
+      (Math.abs(m.beerAdjUsd) > 0.009
+        ? ("• Ajuste Cerveza: " + (m.beerAdjUsd >= 0 ? "+" : "") + "$" + m.beerAdjUsd.toFixed(2) + " (Estante base $" + m.rawSalesUsd.toFixed(2) + (m.beerCarryOutBoxes > 0 ? (" | " + m.beerCarryOutBoxes + " cj llevar") : "") + ")")
+        : null),
       "• Veredicto: " + ctx.recLabel,
       "",
       "*META DIARIA (" + ctx.opDays + "d):* $" + ctx.dailyTarget.toFixed(2) + "/día (" + ctx.bePct.toFixed(0) + "% cubierto)",
       ctx.compWa,
       "",
       purchSummary.textWa
-    ];
+    ].filter(function (ln) { return ln !== null; });
     if (ctx.blindWa.length) {
       lines.push("", "*PUNTOS CIEGOS:*");
       ctx.blindWa.forEach(function (b) { lines.push("• " + b); });
@@ -3105,6 +3309,8 @@
     var key = [
       state.weekCode,
       m.salesUsd.toFixed(2),
+      m.beerAdjUsd.toFixed(2),
+      m.beerCarryOutBoxes,
       m.cogsUsd.toFixed(2),
       m.totalExp.toFixed(2),
       m.paidLossesUsd.toFixed(2),
@@ -3212,20 +3418,16 @@
         '</div>' +
       '</div>';
 
-    var baseSales = m.salesUsd > 0 ? m.salesUsd : 1;
-    var s1Pct = (m.cogsUsd / baseSales) * 100;
-    var s2Amt = m.totalExp + m.paidLossesUsd;
-    var s2Pct = (s2Amt / baseSales) * 100;
-    var recCls = "ok", recLabel = "✅ Cuadre exacto", recTip = "El dinero en caja coincide con las ventas del estante.";
-    if (m.cashDiffUsd < -cashTol) {
-      recCls = "warn";
-      recLabel = "⚠️ Faltante en caja ($" + Math.abs(m.cashDiffUsd).toFixed(2) + ")";
-      recTip = "Hay menos dinero reportado en caja que lo vendido según inventario. Revisa fiados, gastos sin anotar o el conteo.";
-    } else if (m.cashDiffUsd > cashTol) {
-      recCls = "info";
-      recLabel = "ℹ️ Sobrante en caja (+$" + m.cashDiffUsd.toFixed(2) + ")";
-      recTip = "Hay más dinero en caja que lo calculado por estante. Verifica cobros de cuentas viejas o conteos de más.";
-    }
+    var beerAdjBarHtml = Math.abs(m.beerAdjUsd) > 0.009
+      ? '<div class="blind-alert" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<span>🍺 <strong>Ajuste Cerveza activo:</strong> Estante base <strong>$' + m.rawSalesUsd.toFixed(2) + '</strong> | Ajuste <strong>' + (m.beerAdjUsd >= 0 ? '+' : '') + '$' + m.beerAdjUsd.toFixed(2) + '</strong>' +
+            ' (' + (m.beerCarryOutBoxes > 0 ? (m.beerCarryOutBoxes + ' cj llevar: $' + m.beerCarryOutAdjUsd.toFixed(2)) : '0 cj llevar') +
+            (Math.abs(m.beerMixAdjUsd) > 0.009 ? (' | Mezcla: ' + (m.beerMixAdjUsd >= 0 ? '+' : '') + '$' + m.beerMixAdjUsd.toFixed(2)) : '') + ')' +
+            ' → Estante ajustado: <strong>$' + m.salesUsd.toFixed(2) + '</strong> vs. Caja: <strong>$' + m.cashReportedUsd.toFixed(2) + '</strong>' +
+          '</span>' +
+          '<button type="button" class="btn btn-sm btn-danger" onclick="clearWeeklyBeerAdj()">✕ Quitar</button>' +
+        '</div>'
+      : '';
 
     var step2Html =
       '<div class="plain-box">' +
@@ -3242,8 +3444,12 @@
         '<div class="reconcile-box">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span><strong>🔎 Cruce Rápido: Estante vs. Caja</strong> — Estante: <strong>$' + m.salesUsd.toFixed(2) + '</strong> vs. Caja: <strong>$' + m.cashReportedUsd.toFixed(2) + '</strong></span>' +
-            '<span class="reconcile-badge ' + recCls + '">' + recLabel + '</span>' +
+            '<div class="btn-row">' +
+              '<span class="reconcile-badge ' + recCls + '">' + recLabel + '</span>' +
+              '<button type="button" class="btn btn-sm btn-warn" onclick="openBeerAdjModal()">🍺 Ajuste Cerveza (Cajas / Banda)</button>' +
+            '</div>' +
           '</div>' +
+          beerAdjBarHtml +
           '<div class="kpi-sub mt-8" style="color:#cbd5e1;">' + recTip + '</div>' +
         '</div>' +
       '</div>';
@@ -3345,6 +3551,328 @@
     window.lastWaSummary = txt;
     copyTextFallback(txt);
     toast("📋 Resumen de 4 Sobres copiado para WhatsApp.");
+  };
+
+  /* ==================== MODAL AJUSTE SEMANAL DE CERVEZA (OPCIÓN 1 + OPCIÓN 2) ==================== */
+  window.renderBeerBandChecklist = function () {
+    var box = document.getElementById("beerBandChecklist");
+    var badge = document.getElementById("beerBandSelCountBadge");
+    if (!box) return;
+
+    var showAllEl = document.getElementById("beerBandShowAllCats");
+    var showAll = Boolean(showAllEl && showAllEl.checked);
+    var selectedIds = getActiveBeerBandProductIds();
+    var selMap = {};
+    selectedIds.forEach(function (pid) { selMap[pid] = true; });
+
+    var list = state.products.filter(function (p) {
+      return showAll || isBeerProduct(p) || selMap[p.id];
+    }).sort(function (a, b) {
+      return compareTextEs(a.name, b.name);
+    });
+
+    if (badge) {
+      badge.textContent = selectedIds.length + " seleccionada(s)";
+      badge.className = selectedIds.length > 0 ? "badge-ok" : "badge-warn";
+    }
+
+    if (!list.length) {
+      box.innerHTML = '<div class="muted" style="font-size:0.8rem;">No hay cervezas registradas. Activa "Mostrar otras categorías" para elegir otro artículo.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (p) {
+      var checked = Boolean(selMap[p.id]);
+      var upbBadge = p.unitsPerBox === 36
+        ? '<span class="badge-ok" style="padding:1px 6px;font-size:0.7rem;">36 u/cj</span>'
+        : '<span class="cat-tag" style="padding:1px 6px;font-size:0.7rem;">' + p.unitsPerBox + ' u/cj</span>';
+      return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.82rem;cursor:pointer;padding:4px 2px;border-bottom:1px solid rgba(148,163,184,0.12);">' +
+        '<span style="display:flex;align-items:center;gap:8px;min-width:0;">' +
+          '<input type="checkbox" data-beer-pid="' + p.id + '" style="width:auto;"' + (checked ? ' checked' : '') + ' onchange="onBeerBandChecklistChange()">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;"><strong>' + escHtml(p.name) + '</strong></span>' +
+        '</span>' +
+        '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">' +
+          upbBadge +
+          '<span class="muted" style="font-size:0.76rem;">$' + num(p.price, 0).toFixed(2) + '/cj</span>' +
+        '</span>' +
+      '</label>';
+    }).join("");
+  };
+
+  window.onBeerBandChecklistChange = function () {
+    if (!isOwner()) return;
+    var chks = document.querySelectorAll("#beerBandChecklist input[data-beer-pid]");
+    var currentSet = {};
+    getActiveBeerBandProductIds().forEach(function (pid) { currentSet[pid] = true; });
+
+    for (var i = 0; i < chks.length; i++) {
+      var pid = sanitizeId(chks[i].getAttribute("data-beer-pid"), "p");
+      if (chks[i].checked) currentSet[pid] = true;
+      else delete currentSet[pid];
+    }
+
+    state.beerBandProductIds = Object.keys(currentSet);
+    _finCacheKey = "";
+    saveState();
+
+    var badge = document.getElementById("beerBandSelCountBadge");
+    if (badge) {
+      badge.textContent = state.beerBandProductIds.length + " seleccionada(s)";
+      badge.className = state.beerBandProductIds.length > 0 ? "badge-ok" : "badge-warn";
+    }
+    recalcBeerAdjModal();
+  };
+
+  window.selectBeerBandPreset = function (mode) {
+    if (!isOwner()) return;
+    if (mode === "36u") {
+      state.beerBandProductIds = getDefaultBeerBandProductIds();
+    } else if (mode === "allBeers") {
+      state.beerBandProductIds = state.products
+        .filter(function (p) { return isBeerProduct(p); })
+        .map(function (p) { return p.id; });
+    }
+    _finCacheKey = "";
+    saveState();
+    renderBeerBandChecklist();
+    recalcBeerAdjModal();
+  };
+
+  function computeBeerAdjStateFromInputs() {
+    var m = computeMetrics();
+    var selectedIds = getActiveBeerBandProductIds();
+    var carryBoxes = Math.max(0, Math.round(num(document.getElementById("beerCarryBoxes").value, 0)));
+    var carryDisc = Math.max(0, num(document.getElementById("beerCarryDisc").value, 1.70));
+    var minBoxPrice = Math.max(0, num(document.getElementById("beerBandMin").value, 30.00));
+    var maxBoxPrice = Math.max(minBoxPrice, num(document.getElementById("beerBandMax").value, 37.00));
+    var mixAdj = num(document.getElementById("beerMixAdj").value, 0);
+
+    var carryAdjUsd = -Number((carryBoxes * carryDisc).toFixed(2));
+    var beerAfterCarryUsd = m.beerRawSalesUsd + carryAdjUsd;
+    var remDiff = m.cashReportedUsd - (m.rawSalesUsd + carryAdjUsd);
+    var impliedPvp = m.beerSoldBoxes > 0 ? ((beerAfterCarryUsd + remDiff) / m.beerSoldBoxes) : 0;
+
+    var minAllowedBeerUsd = m.beerSoldBoxes * minBoxPrice;
+    var maxAllowedBeerUsd = m.beerSoldBoxes * maxBoxPrice;
+    var maxMixDown = Math.max(0, Number((beerAfterCarryUsd - minAllowedBeerUsd).toFixed(2)));
+    var maxMixUp = Math.max(0, Number((maxAllowedBeerUsd - beerAfterCarryUsd).toFixed(2)));
+
+    return {
+      m: m,
+      selectedIds: selectedIds,
+      carryBoxes: carryBoxes,
+      carryDisc: carryDisc,
+      minBoxPrice: minBoxPrice,
+      maxBoxPrice: maxBoxPrice,
+      mixAdj: mixAdj,
+      carryAdjUsd: carryAdjUsd,
+      beerAfterCarryUsd: beerAfterCarryUsd,
+      remDiff: remDiff,
+      impliedPvp: impliedPvp,
+      maxMixDown: maxMixDown,
+      maxMixUp: maxMixUp
+    };
+  }
+
+  window.openBeerAdjModal = function () {
+    if (!isOwner()) return;
+    if (state.beerBandProductIds === null) {
+      state.beerBandProductIds = getDefaultBeerBandProductIds();
+      saveState();
+    }
+    var band = state.beerBand || { minBoxPrice: 30.00, maxBoxPrice: 37.00, defaultCarryDisc: 1.70 };
+    var wAdj = state.weeklyBeerAdj || { carryOutBoxes: 0, carryOutDiscPerBox: band.defaultCarryDisc, mixAdjUsd: 0, note: "" };
+
+    document.getElementById("beerCarryBoxes").value = Math.max(0, Math.round(num(wAdj.carryOutBoxes, 0)));
+    document.getElementById("beerCarryDisc").value = num(wAdj.carryOutDiscPerBox, band.defaultCarryDisc).toFixed(2);
+    document.getElementById("beerBandMin").value = num(band.minBoxPrice, 30.00).toFixed(2);
+    document.getElementById("beerBandMax").value = num(band.maxBoxPrice, 37.00).toFixed(2);
+    document.getElementById("beerMixAdj").value = num(wAdj.mixAdjUsd, 0).toFixed(2);
+    document.getElementById("beerAdjNote").value = String(wAdj.note || "");
+
+    var showAllEl = document.getElementById("beerBandShowAllCats");
+    if (showAllEl) showAllEl.checked = false;
+
+    renderBeerBandChecklist();
+    recalcBeerAdjModal();
+    openModal("beerAdjModal");
+  };
+
+  window.applySuggestedBeerMix = function (val) {
+    var inp = document.getElementById("beerMixAdj");
+    if (!inp) return;
+    inp.value = Number(num(val, 0)).toFixed(2);
+    recalcBeerAdjModal();
+  };
+
+  window.recalcBeerAdjModal = function () {
+    var d = computeBeerAdjStateFromInputs();
+    var m = d.m;
+    var hasSelected = d.selectedIds.length > 0;
+
+    var applyBtn = document.getElementById("beerAdjApplyBtn");
+    var mixInp = document.getElementById("beerMixAdj");
+    if (applyBtn) applyBtn.disabled = !hasSelected;
+    if (mixInp) mixInp.disabled = !hasSelected;
+
+    document.getElementById("beerAdjKpis").innerHTML =
+      '<div class="kpi-box"><div class="kpi-label">🍺 Cajas en Banda (' + d.selectedIds.length + ' art.)</div><div class="kpi-val">' + m.beerSoldBoxes.toFixed(2) + ' cj</div><div class="kpi-sub">Venta base: $' + m.beerRawSalesUsd.toFixed(2) + '</div></div>' +
+      '<div class="kpi-box"><div class="kpi-label">🏷️ PVP Prom. Base / Caja</div><div class="kpi-val">$' + m.beerAvgBoxPvp.toFixed(2) + '</div><div class="kpi-sub">Catálogo sin alterar</div></div>' +
+      '<div class="kpi-box"><div class="kpi-label">🔎 Dif. Cruda (Estante vs Caja)</div><div class="kpi-val ' + (m.rawCashDiffUsd < -0.01 ? 'text-danger' : (m.rawCashDiffUsd > 0.01 ? 'text-ok' : '')) + '">' + (m.rawCashDiffUsd >= 0 ? '+' : '') + '$' + m.rawCashDiffUsd.toFixed(2) + '</div><div class="kpi-sub">Antes de ajustes</div></div>';
+
+    var overCarryWarn = (m.beerSoldBoxes > 0 && d.carryBoxes > Math.ceil(m.beerSoldBoxes))
+      ? ' <span class="text-warn">⚠️ Supera las cajas de cerveza vendidas (' + m.beerSoldBoxes.toFixed(2) + ' cj).</span>'
+      : '';
+    document.getElementById("beerCarryReadout").innerHTML =
+      'Descuento por cajas para llevar: <strong class="text-warn">$' + d.carryAdjUsd.toFixed(2) + '</strong> &nbsp;|&nbsp; ' +
+      'Diferencia restante en Estante vs. Caja: <strong class="' + (d.remDiff < -0.01 ? 'text-danger' : 'text-ok') + '">' + (d.remDiff >= 0 ? '+' : '') + '$' + d.remDiff.toFixed(2) + '</strong>' +
+      overCarryWarn;
+
+    var vBox = document.getElementById("beerBandVerdictBox");
+    if (!hasSelected) {
+      vBox.innerHTML = '<div class="blind-alert">⚠️ <strong>Selecciona al menos una cerveza</strong> para evaluar la banda de precios y aplicar el ajuste semanal.</div>';
+    } else if (m.beerSoldBoxes <= 0) {
+      vBox.innerHTML = '<div class="blind-alert">ℹ️ Aún no hay cajas vendidas en las cervezas seleccionadas esta semana. Registra primero el conteo en 📦 Inventario.</div>';
+    } else if (Math.abs(d.remDiff) <= 0.01) {
+      vBox.innerHTML = '<div class="health-banner green" style="margin-bottom:0;"><div class="health-verdict text-ok">✅ Cuadre exacto</div><div class="kpi-sub" style="color:#e2e8f0;">No hace falta ajuste adicional por mezcla.</div></div>';
+    } else if (d.remDiff < -0.01) {
+      if (d.impliedPvp >= d.minBoxPrice) {
+        var sugDown = Number(d.remDiff.toFixed(2));
+        vBox.innerHTML =
+          '<div class="health-banner green" style="margin-bottom:0;">' +
+            '<div class="health-verdict text-ok">✅ EXPLICABLE POR MEZCLA</div>' +
+            '<div class="kpi-sub" style="color:#e2e8f0;">PVP implícito: <strong>$' + d.impliedPvp.toFixed(2) + '/cj</strong> (dentro de la banda $' + d.minBoxPrice.toFixed(2) + ' – $' + d.maxBoxPrice.toFixed(2) + ').</div>' +
+            '<div class="btn-row mt-8"><button type="button" class="btn btn-sm btn-ok" onclick="applySuggestedBeerMix(' + sugDown + ')">🎯 Aplicar mezcla ($' + sugDown.toFixed(2) + ')</button></div>' +
+          '</div>';
+      } else {
+        var unexplainedDown = Math.max(0, Math.abs(d.remDiff) - d.maxMixDown);
+        var capDown = -d.maxMixDown;
+        vBox.innerHTML =
+          '<div class="health-banner red" style="margin-bottom:0;">' +
+            '<div class="health-verdict text-danger">🚨 FUERA DE BANDA (Piso $' + d.minBoxPrice.toFixed(2) + '/cj)</div>' +
+            '<div class="kpi-sub" style="color:#fecaca;">PVP implícito caería a <strong>$' + d.impliedPvp.toFixed(2) + '/cj</strong>. Ni vendiendo el 100% al precio mínimo cuadra.<br>' +
+            'Máximo explicable por banda: <strong>-$' + d.maxMixDown.toFixed(2) + '</strong> &nbsp;|&nbsp; Faltante real mínimo NO explicable: <strong>-$' + unexplainedDown.toFixed(2) + '</strong>.</div>' +
+            '<div class="btn-row mt-8"><button type="button" class="btn btn-sm btn-warn" onclick="applySuggestedBeerMix(' + capDown.toFixed(2) + ')">🔒 Ajustar solo hasta el piso (-$' + d.maxMixDown.toFixed(2) + ')</button></div>' +
+          '</div>';
+      }
+    } else {
+      if (d.impliedPvp <= d.maxBoxPrice) {
+        var sugUp = Number(d.remDiff.toFixed(2));
+        vBox.innerHTML =
+          '<div class="health-banner green" style="margin-bottom:0;">' +
+            '<div class="health-verdict text-ok">✅ SOBRANTE EXPLICABLE POR MEZCLA</div>' +
+            '<div class="kpi-sub" style="color:#e2e8f0;">PVP implícito: <strong>$' + d.impliedPvp.toFixed(2) + '/cj</strong> (dentro de la banda $' + d.minBoxPrice.toFixed(2) + ' – $' + d.maxBoxPrice.toFixed(2) + ').</div>' +
+            '<div class="btn-row mt-8"><button type="button" class="btn btn-sm btn-ok" onclick="applySuggestedBeerMix(' + sugUp + ')">🎯 Aplicar mezcla (+$' + sugUp.toFixed(2) + ')</button></div>' +
+          '</div>';
+      } else {
+        var unexplainedUp = Math.max(0, d.remDiff - d.maxMixUp);
+        vBox.innerHTML =
+          '<div class="health-banner yellow" style="margin-bottom:0;">' +
+            '<div class="health-verdict text-warn">⚠️ SOBRANTE FUERA DE BANDA (Techo $' + d.maxBoxPrice.toFixed(2) + '/cj)</div>' +
+            '<div class="kpi-sub" style="color:#fde68a;">PVP implícito subiría a <strong>$' + d.impliedPvp.toFixed(2) + '/cj</strong>. Máximo explicable por banda: <strong>+$' + d.maxMixUp.toFixed(2) + '</strong> &nbsp;|&nbsp; Sobrante fuera de banda: <strong>+$' + unexplainedUp.toFixed(2) + '</strong>.</div>' +
+            '<div class="btn-row mt-8"><button type="button" class="btn btn-sm btn-warn" onclick="applySuggestedBeerMix(' + d.maxMixUp.toFixed(2) + ')">🔒 Ajustar solo hasta el techo (+$' + d.maxMixUp.toFixed(2) + ')</button></div>' +
+          '</div>';
+      }
+    }
+
+    var lockHint = document.getElementById("beerMixLockHint");
+    if (m.beerSoldBoxes > 0 && d.mixAdj < -d.maxMixDown - 0.005) {
+      lockHint.innerHTML = '<span class="text-danger">🔒 Candado activo: el ajuste manual (-$' + Math.abs(d.mixAdj).toFixed(2) + ') supera el piso de $' + d.minBoxPrice.toFixed(2) + '/cj (máximo permitido: -$' + d.maxMixDown.toFixed(2) + ').</span>';
+    } else if (m.beerSoldBoxes > 0 && d.mixAdj > d.maxMixUp + 0.005) {
+      lockHint.innerHTML = '<span class="text-warn">🔒 Candado activo: el ajuste manual (+$' + d.mixAdj.toFixed(2) + ') supera el techo de $' + d.maxBoxPrice.toFixed(2) + '/cj (máximo permitido: +$' + d.maxMixUp.toFixed(2) + ').</span>';
+    } else {
+      lockHint.innerHTML = '<span class="muted">Rango permitido por banda: -$' + d.maxMixDown.toFixed(2) + ' hasta +$' + d.maxMixUp.toFixed(2) + '.</span>';
+    }
+
+    var clampedMix = d.mixAdj;
+    if (m.beerSoldBoxes > 0) {
+      if (clampedMix < -d.maxMixDown) clampedMix = -d.maxMixDown;
+      if (clampedMix > d.maxMixUp) clampedMix = d.maxMixUp;
+    } else {
+      clampedMix = 0;
+    }
+    var totalAdj = Number((d.carryAdjUsd + clampedMix).toFixed(2));
+    var effPvp = m.beerSoldBoxes > 0 ? ((m.beerRawSalesUsd + totalAdj) / m.beerSoldBoxes) : 0;
+    var finalDiff = m.cashReportedUsd - Math.max(0, m.rawSalesUsd + totalAdj);
+
+    document.getElementById("beerAdjFinalPreview").innerHTML =
+      '<div><strong>Vista previa final (solo esta semana):</strong></div>' +
+      '<div class="kpi-sub mt-8" style="color:#f8fafc;">' +
+        'Ajuste total semanal: <strong>' + (totalAdj >= 0 ? '+' : '') + '$' + totalAdj.toFixed(2) + '</strong> &nbsp;|&nbsp; ' +
+        'PVP efectivo cerveza: <strong>$' + effPvp.toFixed(2) + '/cj</strong> &nbsp;|&nbsp; ' +
+        'Cruce final Estante vs. Caja: <strong class="' + (Math.abs(finalDiff) <= 0.01 ? 'text-ok' : (finalDiff < 0 ? 'text-danger' : 'text-warn')) + '">' + (finalDiff >= 0 ? '+' : '') + '$' + finalDiff.toFixed(2) + '</strong>' +
+      '</div>';
+  };
+
+  window.saveWeeklyBeerAdj = function () {
+    if (!isOwner()) return;
+    var d = computeBeerAdjStateFromInputs();
+    if (!d.selectedIds.length) {
+      toast("⚠️ Selecciona al menos una cerveza para evaluar la banda de precios.");
+      return;
+    }
+    var m = d.m;
+    var mixAdj = d.mixAdj;
+    var wasClamped = false;
+
+    if (m.beerSoldBoxes <= 0 && Math.abs(mixAdj) > 0.005) {
+      mixAdj = 0;
+      wasClamped = true;
+    } else if (m.beerSoldBoxes > 0) {
+      if (mixAdj < -d.maxMixDown - 0.005) {
+        mixAdj = -d.maxMixDown;
+        wasClamped = true;
+      } else if (mixAdj > d.maxMixUp + 0.005) {
+        mixAdj = d.maxMixUp;
+        wasClamped = true;
+      }
+    }
+
+    var totalAdj = Number((d.carryAdjUsd + mixAdj).toFixed(2));
+    var note = String(document.getElementById("beerAdjNote").value || "").trim();
+
+    state.beerBandProductIds = d.selectedIds.slice();
+    state.beerBand = {
+      minBoxPrice: Number(d.minBoxPrice.toFixed(2)),
+      maxBoxPrice: Number(d.maxBoxPrice.toFixed(2)),
+      defaultCarryDisc: Number(d.carryDisc.toFixed(2))
+    };
+    state.weeklyBeerAdj = {
+      carryOutBoxes: d.carryBoxes,
+      carryOutDiscPerBox: Number(d.carryDisc.toFixed(2)),
+      carryOutAdjUsd: d.carryAdjUsd,
+      mixAdjUsd: Number(mixAdj.toFixed(2)),
+      totalAdjUsd: totalAdj,
+      note: note
+    };
+
+    _finCacheKey = "";
+    logAudit("Ajuste semanal de cerveza aplicado (" + d.selectedIds.length + " cerveza(s) en banda): " + (totalAdj >= 0 ? "+" : "") + "$" + totalAdj.toFixed(2) + " (" + d.carryBoxes + " cj llevar, mezcla " + (mixAdj >= 0 ? "+" : "") + "$" + mixAdj.toFixed(2) + (note ? ", nota: " + note : "") + ").");
+    saveState();
+    closeModal("beerAdjModal");
+    renderActiveTab();
+    toast(wasClamped
+      ? "🔒 Candado de banda aplicado: ajuste limitado a " + (totalAdj >= 0 ? "+" : "") + "$" + totalAdj.toFixed(2)
+      : "✅ Ajuste semanal de cerveza aplicado (" + (totalAdj >= 0 ? "+" : "") + "$" + totalAdj.toFixed(2) + ").");
+  };
+
+  window.clearWeeklyBeerAdj = function (fromModal) {
+    if (!isOwner()) return;
+    var band = state.beerBand || { minBoxPrice: 30.00, maxBoxPrice: 37.00, defaultCarryDisc: 1.70 };
+    state.weeklyBeerAdj = {
+      carryOutBoxes: 0,
+      carryOutDiscPerBox: band.defaultCarryDisc,
+      carryOutAdjUsd: 0,
+      mixAdjUsd: 0,
+      totalAdjUsd: 0,
+      note: ""
+    };
+    _finCacheKey = "";
+    logAudit("Ajuste semanal de cerveza eliminado ($0.00).");
+    saveState();
+    if (fromModal) closeModal("beerAdjModal");
+    renderActiveTab();
+    toast("🧹 Ajuste semanal de cerveza eliminado.");
   };
 
   /* ==================== TAB 2: INVENTARIO Y CONTEO CIEGO ==================== */
@@ -4461,6 +4989,11 @@
       }, 0),
       purchasesBySupplier: supSnap,
       purchasesSummary: purchasesSummary,
+      beerAdjUsd: Number(m.beerAdjUsd.toFixed(2)),
+      beerCarryOutBoxes: m.beerCarryOutBoxes,
+      beerCarryOutAdjUsd: Number(m.beerCarryOutAdjUsd.toFixed(2)),
+      beerMixAdjUsd: Number(m.beerMixAdjUsd.toFixed(2)),
+      beerAdjNote: String((state.weeklyBeerAdj && state.weeklyBeerAdj.note) || ""),
       itemsSold: m.rows.filter(function (r) { return r.soldU > 0; }).map(function (r) {
         return { productId: r.product.id, name: r.product.name, soldU: r.soldU };
       })
@@ -4495,6 +5028,14 @@
     state.expenses = [];
     state.withdrawals = [];
     state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
+    state.weeklyBeerAdj = {
+      carryOutBoxes: 0,
+      carryOutDiscPerBox: (state.beerBand && state.beerBand.defaultCarryDisc != null) ? state.beerBand.defaultCarryDisc : 1.70,
+      carryOutAdjUsd: 0,
+      mixAdjUsd: 0,
+      totalAdjUsd: 0,
+      note: ""
+    };
 
     var match = state.weekCode.match(/^(\d{4})-[SW](\d{1,2})$/i);
     if (match) {
@@ -4763,6 +5304,12 @@
       : '<div class="muted mt-8" style="font-size:0.84rem;">Sin detalle de compras registrado en esta semana.</div>';
 
     document.getElementById("histDetailTitle").textContent = "📅 Semana " + h.weekCode + " (" + h.closedAt + ")";
+    var histBeerAdjHtml = Math.abs(num(h.beerAdjUsd, 0)) > 0.009
+      ? '<div class="blind-alert mt-8">🍺 <strong>Ajuste semanal de cerveza:</strong> ' + (num(h.beerAdjUsd, 0) >= 0 ? '+' : '') + '$' + num(h.beerAdjUsd, 0).toFixed(2) +
+          (num(h.beerCarryOutBoxes, 0) > 0 ? (' (' + Math.round(num(h.beerCarryOutBoxes, 0)) + ' cj llevar)') : '') +
+          (h.beerAdjNote ? (' — ' + escHtml(h.beerAdjNote)) : '') +
+        '</div>'
+      : '';
     document.getElementById("histDetailBody").innerHTML =
       '<div class="grid-2">' +
         '<div class="kpi-box"><div class="kpi-label">Ventas</div><div class="kpi-val text-ok">$' + num(h.salesUsd, 0).toFixed(2) + '</div></div>' +
@@ -4771,6 +5318,7 @@
         '<div class="kpi-box"><div class="kpi-label">CxP al Cierre</div><div class="kpi-val text-warn">$' + num(h.cxpPendingUsd, 0).toFixed(2) + '</div></div>' +
       '</div>' +
       '<div class="mt-12"><strong>Gastos:</strong> $' + num(h.expensesUsd, 0).toFixed(2) + ' &nbsp;|&nbsp; <strong>Mermas:</strong> $' + num(h.lossesUsd, 0).toFixed(2) + '</div>' +
+      histBeerAdjHtml +
       '<div class="plain-box mt-12">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
           '<strong>🛒 Resumen de Compras (' + pCnt + ' fact.' + (pItems > 0 ? (' • ' + pItems + ' cj') : '') + ')</strong>' +
