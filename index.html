@@ -1447,14 +1447,7 @@
       categories: createDefaultCategories(),
       products: createSeedProducts(),
       invoices: [],
-      payables: [
-        {
-          id: "cxp_seed_1", invoiceId: "seed_1", supplier: "Empresas Polar", invoiceNo: "FAC-88412",
-          date: "2026-12-21", dueDate: "2027-01-04", originWeek: "2026-S52",
-          totalUsd: 540.00, carriedOver: true, note: "Saldo semanal Polar",
-          payments: [{ id: "abn_s1", date: "2026-12-26", weekCode: "2026-S52", amount: 200.00, method: "Efectivo Caja", note: "Primer abono" }]
-        }
-      ],
+      payables: [],
       lossesPromos: [],
       fixedExpenses: [
         { id: "fx_1", desc: "Alquiler Local", amount: 120.00, active: true },
@@ -1661,7 +1654,13 @@
     return normName(cxp.supplier) + "::" + invNo + "::" + Number(getPayableTotal(cxp)).toFixed(2) + datePart;
   }
 
-  function extractPayablesFromStateObj(rawObj, sourceLabel, skipSeed) {
+  function isSeedDemoPayable(rec) {
+    if (!rec) return false;
+    var idStr = String(rec.id || "").toLowerCase();
+    return idStr === "cxp_seed_1" || idStr.indexOf("seed") !== -1 || idStr.indexOf("demo") !== -1;
+  }
+
+  function extractPayablesFromStateObj(rawObj, sourceLabel, skipSeed, skipHistory) {
     if (!rawObj) return [];
     var found = [];
     var byId = {};
@@ -1671,7 +1670,7 @@
 
     function addCandidate(rec) {
       if (!rec) return;
-      if (skipSeed && rec.id === "cxp_seed_1") return;
+      if (skipSeed && isSeedDemoPayable(rec)) return;
       var sig = payableSig(rec);
       var existing = (rec.id && byId[rec.id]) || (rec.invoiceId && byInvId[rec.invoiceId]) || bySig[sig];
       if (existing) {
@@ -1741,7 +1740,7 @@
       pullFromInvoices(obj[ik], wk);
     });
 
-    if (Array.isArray(obj.history)) {
+    if (!skipHistory && Array.isArray(obj.history)) {
       obj.history.forEach(function (h) {
         if (!h || typeof h !== "object") return;
         var hWk = h.weekCode || "Anterior";
@@ -1885,11 +1884,13 @@
 
   function syncAndCarryOverPayables() {
     if (!Array.isArray(state.payables)) state.payables = [];
-    var merged = extractPayablesFromStateObj(state, "", false);
-    if (merged.some(function (c) { return c.id !== "cxp_seed_1"; })) {
-      merged = merged.filter(function (c) { return c.id !== "cxp_seed_1"; });
-    }
-    state.payables = merged.map(function (c) {
+    if (!Array.isArray(state.deletedPayableSigs)) state.deletedPayableSigs = [];
+    // Solo sincroniza payables activos y facturas de la semana actual (sin resucitar historial ni datos demo)
+    var merged = extractPayablesFromStateObj(state, "", true, true);
+    state.payables = merged.filter(function (c) {
+      if (isSeedDemoPayable(c)) return false;
+      return state.deletedPayableSigs.indexOf(payableSig(c)) === -1;
+    }).map(function (c) {
       delete c._source;
       return c;
     });
@@ -1953,16 +1954,7 @@
       }
     }
 
-    // Fusionar saldos pendientes de versiones previas del navegador
-    var legacyFound = scanAllStorageForPayables(true, true);
-    if (legacyFound.length > 0) {
-      var res = mergePayablesIntoState(legacyFound, true, false);
-      if (res.added > 0 || res.updated > 0) {
-        logAudit("Arrastre Automático CxP", "Traídas " + res.added + " factura(s) pendientes y actualizadas " + res.updated + " desde versiones previas");
-      }
-    }
-
-    // Limpiar bloqueos colgados
+    // Limpiar bloqueos colgados (no mezclar automáticamente claves viejas con datos demo)
     state.pinFails = 0;
     state.pinLockUntil = 0;
 
