@@ -668,6 +668,35 @@
   </div>
 </div>
 
+<!-- MODAL DETALLE FACTURA -->
+<div class="modal-backdrop" id="invoiceDetailModal">
+  <div class="modal-box" style="max-width:680px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <h3 id="invDetailTitle" style="margin:0;">📄 Desglose de Factura</h3>
+      <button type="button" class="btn sm danger" id="btnCloseInvDetail" aria-label="Cerrar" style="font-size:15px;padding:6px 11px;">✕</button>
+    </div>
+    <div id="invDetailMeta" class="muted" style="margin-bottom:12px;"></div>
+    <div class="table-wrap" style="margin-bottom:12px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Ítem</th>
+            <th>Cantidad recibida</th>
+            <th>Precio / Costo por caja (USD)</th>
+            <th>Costo total / Subtotal (USD)</th>
+          </tr>
+        </thead>
+        <tbody id="invDetailTbody"></tbody>
+      </table>
+    </div>
+    <div id="invDetailSummary" class="plain-step" style="margin-bottom:12px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn danger sm" id="btnDeleteInvFromModal">🗑️ Eliminar</button>
+      <button type="button" class="btn" id="btnCloseInvDetailBottom">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -838,6 +867,7 @@
   let activeTab = "tablero";
   let showAllDashProducts = false;
   let activeCxpId = null;
+  let activeInvDetailIdx = null;
   let editingCountIds = new Set();
   let jsonConfirmAction = null;
 
@@ -1343,28 +1373,42 @@
       : "Sin líneas en el borrador.";
 
     const invs = state.invoices || [];
-    document.getElementById("invoicesList").innerHTML = invs.length ? invs.map(inv => `
-      <div style="padding:10px;border:1px solid #26354d;border-radius:10px;margin-bottom:8px;background:#0b0f17;">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-          <strong>${inv.supplier} • #${inv.invNum || "S/N"}</strong>
-          <span>Total: <strong>${fmtUsd(inv.total)}</strong> • Abonado: ${fmtUsd(inv.paidAmt || 0)}</span>
+    document.getElementById("invoicesList").innerHTML = invs.length ? invs.map((inv, idx) => {
+      const bal = Math.max(0, Number(inv.total || 0) - Number(inv.paidAmt || 0));
+      const statusBadge = bal <= 0.005
+        ? `<span class="badge paid">Pagada</span>`
+        : (Number(inv.paidAmt || 0) > 0 ? `<span class="badge partial">Abono parcial</span>` : `<span class="badge pending">Crédito</span>`);
+      return `
+      <div onclick="window.__openInvDetail(${idx})" style="padding:10px;border:1px solid #26354d;border-radius:10px;margin-bottom:8px;background:#0b0f17;cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong>${inv.supplier || "Proveedor"} • #${inv.invNum || "S/N"}</strong> ${statusBadge}
+            <div class="muted" style="margin-top:2px;">${inv.date || ""} • ${inv.carriedOver ? "Arrastre semana anterior" : "Semana actual"} • ${(inv.items || []).length} ítems · <em>Toca para ver desglose</em></div>
+          </div>
+          <div style="text-align:right;">
+            <div>Total: <strong>${fmtUsd(inv.total)}</strong> • Abonado: ${fmtUsd(inv.paidAmt || 0)}</div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px;">
+              <button type="button" class="btn primary sm" onclick="event.stopPropagation(); window.__openInvDetail(${idx})">👁️ Ver desglose</button>
+              <button type="button" class="btn danger sm" onclick="event.stopPropagation(); window.__deleteInvoice(${idx})">🗑️ Eliminar</button>
+            </div>
+          </div>
         </div>
-        <div class="muted">${inv.date || ""} • ${inv.carriedOver ? "Arrastre semana anterior" : "Semana actual"} • ${(inv.items || []).length} ítems</div>
-      </div>
-    `).join("") : '<div class="muted">No hay facturas procesadas en esta semana.</div>';
+      </div>`;
+    }).join("") : '<div class="muted">No hay facturas procesadas en esta semana.</div>';
 
+    const lastHist = (state.history || []).length ? state.history[state.history.length - 1] : null;
     const cov = Number(document.getElementById("suggestCovSel").value || 1);
-    const lastHist = (state.history && state.history.length) ? state.history[state.history.length - 1] : null;
-    const soldMap = new Map();
-    if (lastHist && Array.isArray(lastHist.itemsSold)) lastHist.itemsSold.forEach(s => soldMap.set(s.productId, Number(s.soldU || 0)));
     const suggestions = [];
-    sortedProds.forEach(p => {
-      const lastSoldU = soldMap.get(p.id) || 0;
-      if (lastSoldU <= 0) return;
+    (state.products || []).forEach(p => {
       const upb = getProductUnitsPerBox(p);
-      const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
-      const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : initU + getPurchasedUnits(p.id) + getBonusUnits(p.id);
-      const boxesToBuy = Math.ceil(Math.max(0, Math.ceil(lastSoldU * cov) - finalU) / upb);
+      const lastSoldU = lastHist && Array.isArray(lastHist.itemsSold)
+        ? Number((lastHist.itemsSold.find(x => x.productId === p.id) || {}).soldU || 0)
+        : 0;
+      const finalU = p.finalCounted
+        ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0))
+        : (Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id));
+      const needU = Math.max(0, Math.round(lastSoldU * cov) - finalU);
+      const boxesToBuy = Math.ceil(needU / upb);
       if (boxesToBuy > 0) suggestions.push({ name: p.name, lastSoldU, finalU, boxesToBuy, estCost: boxesToBuy * Number(p.cost || 0) });
     });
     document.getElementById("suggestBox").innerHTML = suggestions.length
@@ -1609,6 +1653,127 @@
   };
   window.__delBonus = (idx) => { state.bonusEntries.splice(idx, 1); saveState(); renderAll(); };
   window.__delRec = (id) => { state.recurringExpenses = (state.recurringExpenses || []).filter(r => r.id !== id); saveState(); renderParamExtras(); };
+
+  // Desglose y eliminación de facturas procesadas
+  function closeInvDetailModal() {
+    activeInvDetailIdx = null;
+    document.getElementById("invoiceDetailModal").classList.remove("open");
+  }
+
+  window.__openInvDetail = (idx) => {
+    const inv = (state.invoices || [])[idx];
+    if (!inv) return;
+    activeInvDetailIdx = idx;
+    const payLabel = inv.payStatus === "credit"
+      ? "Crédito (100% pendiente)"
+      : (inv.payStatus === "partial" ? "Crédito con abono inicial" : "Contado / Pagada");
+    const bal = Math.max(0, Number(inv.total || 0) - Number(inv.paidAmt || 0));
+
+    document.getElementById("invDetailTitle").textContent = `📄 ${inv.supplier || "Proveedor"} • Fact. #${inv.invNum || "S/N"}`;
+    document.getElementById("invDetailMeta").textContent = `Fecha: ${inv.date || "—"} • Condición: ${payLabel} • ${inv.carriedOver ? "Arrastre semana anterior" : "Semana actual"}`;
+
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    document.getElementById("invDetailTbody").innerHTML = items.length ? items.map(it => {
+      const p = (state.products || []).find(x => x.id === it.productId);
+      const upb = p ? getProductUnitsPerBox(p) : Math.max(1, Number(it.unitsPerBox || 1));
+      const boxes = Math.max(0, Number(it.boxes || 0));
+      const units = Math.max(0, Number(it.units || 0));
+      const totalUnits = boxes * upb + units;
+      const boxCost = Math.max(0, Number(it.boxCost || 0));
+      const lineTotal = (boxes + (units / upb)) * boxCost;
+      const isBonus = boxCost <= 0;
+      return `<tr>
+        <td><strong>${it.name || (p ? p.name : "Artículo")}</strong><div class="muted">${upb} u/cj</div></td>
+        <td><strong>${boxes} cj ${units} u</strong><div class="muted">${totalUnits} u totales</div></td>
+        <td>${isBonus ? '<span class="badge bonus">Bono $0.00</span>' : fmtUsd(boxCost)}</td>
+        <td><strong style="color:${isBonus ? 'var(--green)' : 'var(--accent)'};">${fmtUsd(lineTotal)}</strong></td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="4" class="muted">Esta factura no tiene ítems detallados.</td></tr>`;
+
+    document.getElementById("invDetailSummary").innerHTML = `
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;">
+        <span>Líneas: <strong>${items.length}</strong></span>
+        <span>Total Factura: <strong style="color:var(--green);">${fmtUsd(inv.total)}</strong></span>
+        <span>Abonado: <strong>${fmtUsd(inv.paidAmt || 0)}</strong></span>
+        <span>Saldo Pendiente: <strong style="color:${bal > 0.005 ? 'var(--red)' : 'var(--green)'};">${fmtUsd(bal)}</strong></span>
+      </div>
+    `;
+    document.getElementById("invoiceDetailModal").classList.add("open");
+  };
+
+  window.__deleteInvoice = (idx) => {
+    const inv = (state.invoices || [])[idx];
+    if (!inv) return;
+    openJsonConfirm(
+      "🗑️ ¿Eliminar esta factura?",
+      `¿Eliminar esta factura <strong>#${inv.invNum || "S/N"}</strong> de <strong>${inv.supplier || "Proveedor"}</strong> por <strong>${fmtUsd(inv.total)}</strong>?<br><br>Se descontarán sus artículos de las compras de la semana y se eliminará su saldo asociado en Cuentas por Pagar (si existía).`,
+      () => {
+        closeInvDetailModal();
+        const sig = [
+          String(inv.supplier || "Proveedor").trim().toLowerCase(),
+          String(inv.invNum || "").trim().toLowerCase(),
+          Number(inv.total || 0).toFixed(2),
+          String(inv.date || "").trim()
+        ].join("|");
+
+        state.invoices.splice(idx, 1);
+
+        // Eliminar CxP vinculada a esta factura
+        let removedById = false;
+        state.payables = (state.payables || []).filter(p => {
+          if (inv.id && (p.invoiceId === inv.id || p.id === "cxp_" + inv.id)) {
+            removedById = true;
+            return false;
+          }
+          return true;
+        });
+        if (!removedById) {
+          let removedOnce = false;
+          state.payables = (state.payables || []).filter(p => {
+            if (removedOnce) return true;
+            const pSig = [
+              String(p.supplier || "Proveedor").trim().toLowerCase(),
+              String(p.invNum || p.invoiceNo || "").trim().toLowerCase(),
+              Number(p.total || 0).toFixed(2),
+              String(p.date || "").trim()
+            ].join("|");
+            if (pSig === sig) {
+              removedOnce = true;
+              return false;
+            }
+            return true;
+          });
+        }
+
+        const remainingSameSig = (state.invoices || []).some(other => {
+          const oSig = [
+            String(other.supplier || "Proveedor").trim().toLowerCase(),
+            String(other.invNum || "").trim().toLowerCase(),
+            Number(other.total || 0).toFixed(2),
+            String(other.date || "").trim()
+          ].join("|");
+          return oSig === sig;
+        });
+        if (!remainingSameSig) {
+          if (!Array.isArray(state.deletedPayableSigs)) state.deletedPayableSigs = [];
+          if (!state.deletedPayableSigs.includes(sig)) state.deletedPayableSigs.push(sig);
+        }
+
+        saveState();
+        renderAll();
+        toast("Factura eliminada");
+      }
+    );
+  };
+
+  document.getElementById("btnCloseInvDetail").addEventListener("click", closeInvDetailModal);
+  document.getElementById("btnCloseInvDetailBottom").addEventListener("click", closeInvDetailModal);
+  document.getElementById("invoiceDetailModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeInvDetailModal();
+  });
+  document.getElementById("btnDeleteInvFromModal").addEventListener("click", () => {
+    if (activeInvDetailIdx !== null) window.__deleteInvoice(activeInvDetailIdx);
+  });
 
   // Controles de Tablero / Balance / Inventario / Compras
   document.getElementById("dashOpDaysSel").addEventListener("change", e => {
