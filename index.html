@@ -52,14 +52,18 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.55);
   }
   .pin-title { margin: 0; font-size: 22px; text-align: center; font-weight: 800; }
-  .pin-sub { margin: 6px 0 14px; text-align: center; color: var(--muted); font-size: 13px; }
-  .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 12px 0 16px; }
+  .pin-sub { margin: 4px 0 14px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .pin-dots {
+    display: flex; justify-content: center; gap: 12px; margin: 12px 0 16px;
+  }
   .pin-dot {
     width: 16px; height: 16px; border-radius: 50%;
     border: 2px solid var(--accent); background: transparent; transition: 0.15s;
   }
   .pin-dot.filled { background: var(--accent); }
-  .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pin-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
   .pin-btn {
     padding: 15px 10px; font-size: 22px; font-weight: 700;
     border-radius: 12px; border: 1px solid var(--border);
@@ -90,15 +94,23 @@
   .brand-meta { font-size: 12px; color: var(--muted); }
   .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-  .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-  @media (min-width: 760px) { .nav-grid { grid-template-columns: repeat(4, 1fr); } }
+  .nav-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
+  }
+  @media (min-width: 760px) {
+    .nav-grid { grid-template-columns: repeat(4, 1fr); }
+  }
   .nav-btn {
     padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
     background: var(--card); color: var(--text); font-weight: 700; font-size: 14px;
     text-align: left; cursor: pointer;
   }
-  .nav-btn.active { background: #0c4a6e; border-color: var(--accent); color: #e0f2fe; }
-  .nav-btn.danger-nav { background: #2b1318; border-color: #991b1b; color: #fecaca; }
+  .nav-btn.active {
+    background: #0c4a6e; border-color: var(--accent); color: #e0f2fe;
+  }
+  .nav-btn.danger-nav {
+    background: #2b1318; border-color: #991b1b; color: #fecaca;
+  }
 
   /* Cards & Controls */
   .card {
@@ -109,7 +121,10 @@
   .muted { color: var(--muted); font-size: 13px; }
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
-  .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .kpi {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+  }
   .kpi-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
   .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
   .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -137,11 +152,15 @@
   th, td { padding: 8px 9px; border-bottom: 1px solid #1e293b; text-align: left; vertical-align: middle; }
   th { color: var(--muted); font-size: 11px; text-transform: uppercase; background: #0e1522; }
 
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+  }
   .badge.carry { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid #8b5cf6; }
   .badge.pending { background: rgba(248,113,113,0.16); color: #fecaca; border: 1px solid #ef4444; }
   .badge.partial { background: rgba(245,158,11,0.16); color: #fde68a; border: 1px solid #f59e0b; }
   .badge.paid { background: rgba(34,197,94,0.16); color: #bbf7d0; border: 1px solid #22c55e; }
+  .badge.bonus { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid #22c55e; }
 
   .bar-bg { width: 100%; height: 8px; background: #0b0f17; border-radius: 999px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 999px; }
@@ -179,7 +198,7 @@
 <div id="pinScreen">
   <div class="pin-card">
     <h1 class="pin-title">🍺 Bodegón El Rincón del Ocho C.A.</h1>
-    <div class="pin-sub">Gestión Integral 100% USD<br>Lisandro Peralta</div>
+    <div class="pin-sub">Gestión Integral 100% USD</div>
     <div class="pin-dots" id="pinDots">
       <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
@@ -203,6 +222,10 @@
       👤 <strong>Encargado (PIN 0000):</strong> Conteo ciego, Mermas, Caja y Envases.
     </div>
     <button type="button" class="pin-reset-btn" id="pinResetBtn">🔓 ¿Bloqueado? Restablecer PIN inicial (1234 / 0000)</button>
+    <div style="margin-top:14px;padding-top:10px;border-top:1px solid #1e293b;text-align:center;font-size:11px;color:#64748b;line-height:1.45;">
+      Propiedad intelectual de <strong style="color:#94a3b8;">Lisandro Peralta</strong><br>
+      © 2026 Todos los derechos reservados.
+    </div>
   </div>
 </div>
 
@@ -229,7 +252,7 @@
     <button type="button" class="nav-btn" data-tab="mermas">5. 💔 Mermas y Promos</button>
     <button type="button" class="nav-btn" data-tab="caja">6. 💵 Caja y Envases</button>
     <button type="button" class="nav-btn owner-only" data-tab="parametros">7. ⚙️ Parámetros</button>
-    <button type="button" class="nav-btn owner-only danger-nav" data-tab="cierre">8. 🔒 Cierre Semanal</button>
+    <button type="button" class="nav-btn owner-only danger-nav" data-tab="cierre">🔒 Cierre Semanal</button>
   </div>
 
   <!-- 1. TABLERO -->
@@ -275,6 +298,7 @@
         <button type="button" class="btn success sm" id="btnCopyWaBalance">📲 Copiar Balance WhatsApp</button>
       </div>
       <div id="plainBalanceSteps"></div>
+      <div id="smartFinAnalysis" class="plain-step" style="margin-top:10px;border-color:#38bdf8;"></div>
     </div>
 
     <div class="card">
@@ -320,7 +344,7 @@
         <table>
           <thead>
             <tr>
-              <th>Artículo</th><th>Categoría</th><th>Disp. (Ini+Comp)</th><th>Conteo Cj</th><th>Conteo Un</th><th>Ventas Est.</th><th>Acciones</th>
+              <th>Artículo</th><th>Categoría</th><th>Disp. (Ini+Comp+Bono)</th><th>Conteo Cj</th><th>Conteo Un</th><th>Ventas Est.</th><th>Acciones</th>
             </tr>
           </thead>
           <tbody id="invTbody"></tbody>
@@ -404,8 +428,21 @@
 
   <!-- 5. MERMAS Y PROMOS -->
   <section id="tab-mermas" class="tab-panel hidden">
+    <div class="card" style="border-color:#22c55e;">
+      <h2 class="card-title">🎁 Entradas por Promoción / Bonificación de Proveedor (Costo $0)</h2>
+      <div class="muted" style="margin-bottom:10px;">Suman unidades al inventario con costo $0, bajan el costo promedio ponderado y aumentan tu ganancia real al venderse.</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label>Artículo</label><select id="bonusProdSel"></select></div>
+        <div><label>Cajas</label><input type="number" min="0" id="bonusBoxesInput" value="0"></div>
+        <div><label>Unidades sueltas</label><input type="number" min="0" id="bonusUnitsInput" value="0"></div>
+        <div><label>Proveedor / Motivo</label><input type="text" id="bonusReasonInput" placeholder="Ej: Bonificación Polar"></div>
+      </div>
+      <button type="button" class="btn success" id="btnAddBonus">+ Registrar Entrada a Costo $0</button>
+      <div id="bonusList" style="margin-top:12px;"></div>
+    </div>
+
     <div class="card">
-      <h2 class="card-title">💔 Mermas y Promociones (FIFO)</h2>
+      <h2 class="card-title">💔 Salidas por Mermas y Promociones (FIFO)</h2>
       <div class="grid-2" style="margin-bottom:10px;">
         <div><label>Artículo</label><select id="lossProdSel"></select></div>
         <div>
@@ -418,7 +455,7 @@
         <div><label>Unidades</label><input type="number" min="1" id="lossUnitsInput" value="1"></div>
         <div><label>Motivo</label><input type="text" id="lossReasonInput" placeholder="Ej: Botella rota en nevera"></div>
       </div>
-      <button type="button" class="btn warn" id="btnAddLoss">Registrar Movimiento</button>
+      <button type="button" class="btn warn" id="btnAddLoss">Registrar Salida</button>
       <div id="lossesList" style="margin-top:12px;"></div>
     </div>
   </section>
@@ -451,8 +488,26 @@
         <div><label>Código de Semana</label><input type="text" id="cfgWeekCode"></div>
         <div><label>Capital Invertido (USD)</label><input type="number" step="0.01" id="cfgCapital"></div>
         <div><label>WACC Anual (%)</label><input type="number" step="0.1" id="cfgWacc"></div>
+        <div>
+          <label>Tamaño de Letra</label>
+          <select id="cfgFontScale">
+            <option value="0.92">Pequeña (92%)</option>
+            <option value="1">Normal (100%)</option>
+            <option value="1.15">Grande (115%)</option>
+            <option value="1.3">Extra Grande (130%)</option>
+          </select>
+        </div>
       </div>
       <button type="button" class="btn primary" id="btnSaveCfg" style="margin-top:10px;">Guardar Parámetros</button>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">💾 Respaldos JSON (Exportar / Recuperar)</h3>
+      <div class="muted" id="cfgBackupInfo" style="margin-bottom:10px;">—</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn primary" id="btnExportJsonParam">💾 Exportar Respaldo JSON</button>
+        <button type="button" class="btn warn" id="btnImportJsonParam">📥 Importar / Recuperar JSON</button>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -484,26 +539,6 @@
         <div id="catList"></div>
       </div>
     </div>
-
-    <div class="card">
-      <h3 class="card-title">💾 Respaldo y Lectura (Tamaño de Letra + JSON)</h3>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div>
-          <label>Tamaño de letra en pantalla</label>
-          <select id="cfgFontScale">
-            <option value="0.92">Pequeña (92%)</option>
-            <option value="1">Normal (100%)</option>
-            <option value="1.15">Grande (115% — Baja visión)</option>
-            <option value="1.3">Extra Grande (130%)</option>
-          </select>
-        </div>
-        <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
-          <button type="button" class="btn primary" id="btnExportJsonCfg">💾 Exportar JSON</button>
-          <button type="button" class="btn warn" id="btnImportJsonCfg">📥 Importar / Recuperar JSON</button>
-        </div>
-      </div>
-      <div class="muted" id="cfgBackupStatus">Exporta un respaldo completo o importa tu archivo .JSON para restaurar inventario, historial y facturas por pagar.</div>
-    </div>
   </section>
 
   <!-- 8. CIERRE SEMANAL -->
@@ -526,7 +561,7 @@
     <input type="number" step="0.01" id="cxpPayAmt" style="margin-bottom:8px;">
     <label>Nota / Referencia</label>
     <input type="text" id="cxpPayNote" placeholder="Ej: Transferencia, Efectivo..." style="margin-bottom:12px;">
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <div style="display:flex; gap:8px;">
       <button type="button" class="btn" id="btnCxpFull">Liquidar Todo</button>
       <button type="button" class="btn success" id="btnCxpConfirm">✅ Guardar Abono</button>
       <button type="button" class="btn" id="btnCxpCancel">Cancelar</button>
@@ -570,7 +605,7 @@
   </div>
 </div>
 
-<!-- MODAL CONFIRMACIÓN (reemplaza confirm() nativo) -->
+<!-- MODAL CONFIRMACIÓN (sin confirm/alert nativos) -->
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal-box" style="max-width:400px;">
     <h3 style="margin:0 0 8px;" id="confirmTitle">Confirmar acción</h3>
@@ -596,24 +631,7 @@
     "Tequilas y Agaves", "Vinos", "Vodkas y Ginebras", "Whiskies", "Otros"
   ];
 
-  // Safe localStorage wrapper with in-memory fallback
-  const memoryStorage = {};
-  const SafeStorage = {
-    get(key) {
-      try { return window.localStorage.getItem(key); }
-      catch (e) { return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null; }
-    },
-    set(key, val) {
-      try { window.localStorage.setItem(key, val); }
-      catch (e) { memoryStorage[key] = val; }
-    },
-    remove(key) {
-      try { window.localStorage.removeItem(key); }
-      catch (e) { delete memoryStorage[key]; }
-    }
-  };
-
-  // FNV-1a salted PIN hash
+  // Salted FNV-1a PIN hashing
   function hashPin(pin) {
     let h = 2166136261;
     const s = "bodegon_salt_v12:" + String(pin);
@@ -632,8 +650,8 @@
       capitalInvested: 6000,
       waccPct: 24,
       operatingDays: 6,
+      fontScale: 1,
       suggestCoverageDays: 7,
-      fontScale: 1.15,
       lastBackupAt: "",
       lastClosedAt: "",
       ownerPinHash: hashPin("1234"),
@@ -649,6 +667,7 @@
       payables: [],
       deletedPayableSigs: [],
       draftInvoice: { supplier: "", invNum: "", payStatus: "paid", paidAmt: 0, items: [] },
+      bonusEntries: [],
       losses: [],
       cashReport: { usd: 0, pmUsd: 0, pos: 0, zelle: 0 },
       recurringExpenses: [
@@ -656,19 +675,19 @@
         { id: "rec_2", desc: "Comisión Ventas", type: "variable", mode: "pct", value: 3 }
       ],
       returnables: [
-        { id: "ret_polar_36", name: "Gavera Cerveza Polar 36u", debtQty: 2 }
+        { id: "ret_polar_36", name: "Gavera Cerveza Polar 36u", debtQty: 0 }
       ],
       history: [],
       auditLog: []
     };
   }
 
-  // Filters out legacy demo/seed entries (such as Licorería Central)
+  // Filters out legacy demo/seed entries (cxp_seed_1, seed, demo, Licorería Central)
   function isSeedDemoPayable(obj) {
     if (!obj) return true;
     const id = String(obj.id || "").toLowerCase();
     const sup = String(obj.supplier || "").toLowerCase();
-    return id.includes("seed") || id.includes("demo") || sup.includes("licoreria central") || sup.includes("licorería central");
+    return id === "cxp_seed_1" || id.includes("seed") || id.includes("demo") || sup.includes("licoreria central") || sup.includes("licorería central");
   }
 
   function getPayableBalance(p) {
@@ -679,6 +698,7 @@
     return Math.max(0, Number((total - paid).toFixed(2)));
   }
 
+  // Reconstructs payables from active invoices (credit/partial balance) and last closed snapshot
   function normalizePayablesFromState(st) {
     const deletedSet = new Set(Array.isArray(st.deletedPayableSigs) ? st.deletedPayableSigs : []);
     const map = new Map();
@@ -762,7 +782,12 @@
   let activeTab = "tablero";
   let showAllDashProducts = false;
   let activeCxpId = null;
-  let pendingConfirmCallback = null;
+  let pendingConfirmFn = null;
+
+  function applyFontScale() {
+    const scale = Math.max(0.85, Math.min(1.4, Number(state.fontScale || 1)));
+    document.documentElement.style.fontSize = Math.round(16 * scale) + "px";
+  }
 
   function toast(msg) {
     const el = document.getElementById("toast");
@@ -776,17 +801,21 @@
   function openConfirm(title, text, onOk) {
     document.getElementById("confirmTitle").textContent = title;
     document.getElementById("confirmText").textContent = text;
-    pendingConfirmCallback = onOk;
+    pendingConfirmFn = onOk;
     document.getElementById("confirmModal").classList.add("open");
   }
 
   function saveState() {
-    SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      toast("Aviso: no se pudo guardar en localStorage");
+    }
   }
 
   function loadState() {
     try {
-      const raw = SafeStorage.get(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
@@ -796,14 +825,19 @@
     } catch (e) {
       state = createDefaultState();
     }
+    if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
     if (!state.ownerPinHash || !state.staffPinHash) {
       state.ownerPinHash = hashPin("1234");
       state.staffPinHash = hashPin("0000");
     }
+    if (window.location.search.includes("resetpin=1")) {
+      state.ownerPinHash = hashPin("1234");
+      state.staffPinHash = hashPin("0000");
+      saveState();
+    }
     normalizePayablesFromState(state);
     ensureCategoriesSynced();
-    const scale = Number(state.fontScale || 1.15);
-    document.documentElement.style.fontSize = (16 * scale) + "px";
+    applyFontScale();
   }
 
   function ensureCategoriesSynced() {
@@ -829,13 +863,19 @@
     return u;
   }
 
+  function getBonusUnits(prodId) {
+    return (state.bonusEntries || [])
+      .filter(b => b.productId === prodId)
+      .reduce((s, b) => s + Number(b.unitsTotal || 0), 0);
+  }
+
   function getLossUnits(prodId) {
     return (state.losses || [])
       .filter(l => l.productId === prodId)
       .reduce((s, l) => s + Number(l.units || 0), 0);
   }
 
-  // FIFO loss/promo valuation helper
+  // FIFO unit cost for losses/promotional outflows
   function getFifoUnitCost(prod) {
     const upb = getProductUnitsPerBox(prod);
     const invs = Array.isArray(state.invoices) ? state.invoices : [];
@@ -848,7 +888,7 @@
 
   function computeMetrics() {
     const products = state.products || [];
-    let salesUsd = 0, cogsUsd = 0;
+    let salesUsd = 0, cogsUsd = 0, bonusGainUsd = 0;
     const catSales = {};
     const prodSales = [];
 
@@ -856,13 +896,24 @@
       const upb = getProductUnitsPerBox(p);
       const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
       const boughtU = getPurchasedUnits(p.id);
+      const bonusU = getBonusUnits(p.id);
       const lossU = getLossUnits(p.id);
-      const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : initU + boughtU;
-      const soldU = Math.max(0, initU + boughtU - lossU - finalU);
-      const lineSales = soldU * (Number(p.price || 0) / upb);
-      const lineCogs = soldU * (Number(p.cost || 0) / upb);
+      const dispU = initU + boughtU + bonusU;
+      const finalU = p.finalCounted
+        ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0))
+        : dispU;
+      const soldU = Math.max(0, dispU - lossU - finalU);
+      const unitPrice = Number(p.price || 0) / upb;
+      const baseUnitCost = Number(p.cost || 0) / upb;
+      const effectiveUnitCost = dispU > 0 ? ((initU + boughtU) * baseUnitCost) / dispU : baseUnitCost;
+
+      const lineSales = soldU * unitPrice;
+      const lineCogs = soldU * effectiveUnitCost;
+      const lineBonusSaving = Math.max(0, soldU * (baseUnitCost - effectiveUnitCost));
+
       salesUsd += lineSales;
       cogsUsd += lineCogs;
+      bonusGainUsd += lineBonusSaving;
       const cat = p.category || "Otros";
       catSales[cat] = (catSales[cat] || 0) + lineSales;
       prodSales.push({ id: p.id, name: p.name, category: cat, soldU, salesUsd: lineSales });
@@ -888,22 +939,34 @@
     const cashReportedUsd = Number(cash.usd || 0) + Number(cash.pmUsd || 0) + Number(cash.pos || 0) + Number(cash.zelle || 0);
     const cxpPendingUsd = (state.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
 
-    return { salesUsd, cogsUsd, grossProfit, fixedUsd, varUsd, expensesUsd, lossesUsd, netProfit, cashReportedUsd, cxpPendingUsd, catSales, prodSales };
+    return { salesUsd, cogsUsd, grossProfit, bonusGainUsd, fixedUsd, varUsd, expensesUsd, lossesUsd, netProfit, cashReportedUsd, cxpPendingUsd, catSales, prodSales };
   }
 
-  function copyTextSafe(text, okMsg) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
-      } else {
-        fallbackCopy(text, okMsg);
-      }
-    } catch (e) {
-      fallbackCopy(text, okMsg);
+  function computeInvestmentMetrics(m) {
+    const cap = Math.max(1, Number(state.capitalInvested || 6000));
+    const waccAnnual = Math.max(0, Number(state.waccPct || 24)) / 100;
+    const waccWeekly = Math.pow(1 + waccAnnual, 1 / 52) - 1;
+    const hist = Array.isArray(state.history) ? state.history : [];
+    const histAvg = hist.length
+      ? hist.reduce((s, h) => s + Number(h.netProfitUsd || 0), 0) / hist.length
+      : 0;
+    const weeklyFlow = m.salesUsd > 0 ? m.netProfit : histAvg;
+    const sourceLabel = m.salesUsd > 0 ? "ritmo de esta semana" : "promedio de cierres previos";
+
+    let pv52 = 0;
+    for (let t = 1; t <= 52; t++) {
+      pv52 += weeklyFlow / Math.pow(1 + waccWeekly, t);
     }
+    const van = pv52 - cap;
+    const annualReturnPct = (weeklyFlow * 52 / cap) * 100;
+    const paybackWeeks = weeklyFlow > 0 ? cap / weeklyFlow : null;
+    const evaWeekly = weeklyFlow - (cap * waccAnnual / 52);
+
+    return { weeklyFlow, sourceLabel, van, annualReturnPct, paybackWeeks, evaWeekly, cap, waccPct: waccAnnual * 100 };
   }
 
-  function fallbackCopy(text, okMsg) {
+  // Copy text helper compatible with sandboxed iframes
+  function copyTextSafe(text, okMsg) {
     try {
       const ta = document.createElement("textarea");
       ta.value = text;
@@ -919,45 +982,12 @@
     }
   }
 
-  // PIN helpers
+  // PIN
   function renderPinDots() {
     document.querySelectorAll("#pinDots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
   }
 
-  function unlockPinPadVisuals() {
-    SafeStorage.remove("pinLockUntil");
-    SafeStorage.remove("bodegon_lock_until");
-    SafeStorage.remove("lockUntil");
-    document.querySelectorAll("#pinScreen button, #pinPad button, [data-digit]").forEach(btn => {
-      btn.disabled = false;
-      btn.removeAttribute("disabled");
-      btn.style.pointerEvents = "auto";
-      btn.style.opacity = "1";
-    });
-    const msg = document.getElementById("pinMsg");
-    if (msg && /bloquead/i.test(msg.textContent || "")) {
-      msg.textContent = "";
-    }
-  }
-
-  function appendPinDigit(digit) {
-    unlockPinPadVisuals();
-    const clean = String(digit || "").replace(/\D/g, "").slice(0, 1);
-    if (!clean) return;
-    if (pinBuffer.length < 4) {
-      pinBuffer += clean;
-      renderPinDots();
-    }
-  }
-
-  function backspacePinDigit() {
-    unlockPinPadVisuals();
-    pinBuffer = pinBuffer.slice(0, -1);
-    renderPinDots();
-  }
-
   function tryPinLogin() {
-    unlockPinPadVisuals();
     const msg = document.getElementById("pinMsg");
     const h = hashPin(pinBuffer);
     if (h === state.ownerPinHash) {
@@ -969,21 +999,6 @@
       msg.textContent = "PIN incorrecto. Verifica e intenta de nuevo.";
       pinBuffer = ""; renderPinDots();
     }
-  }
-
-  function handleResetPinAction(fromQuery) {
-    state.ownerPinHash = hashPin("1234");
-    state.staffPinHash = hashPin("0000");
-    saveState();
-    pinBuffer = "";
-    renderPinDots();
-    unlockPinPadVisuals();
-    const msg = document.getElementById("pinMsg");
-    msg.style.color = "var(--green)";
-    msg.textContent = fromQuery
-      ? "PIN restablecido por enlace (?resetpin=1). Ingresa 1234."
-      : "PIN restablecido a 1234 / 0000 sin borrar datos.";
-    toast("PIN restablecido");
   }
 
   function enterApp() {
@@ -1001,7 +1016,7 @@
     renderAll();
   }
 
-  // Renders
+  // RENDERS
   function renderHeader() {
     document.getElementById("hdrBizName").textContent = state.bizName || "Bodegón El Rincón del Ocho C.A.";
     document.getElementById("activeWeekLabel").textContent = state.weekCode || "—";
@@ -1024,7 +1039,8 @@
       <div class="kpi"><div class="kpi-lbl">Ventas Estimadas</div><div class="kpi-val">${fmtUsd(m.salesUsd)}</div><div class="kpi-sub">Semana ${state.weekCode}</div></div>
       <div class="kpi"><div class="kpi-lbl">Costo Mercancía</div><div class="kpi-val">${fmtUsd(m.cogsUsd)}</div><div class="kpi-sub">Margen ${marginPct.toFixed(1)}%</div></div>
       <div class="kpi"><div class="kpi-lbl">Gastos Operativos</div><div class="kpi-val">${fmtUsd(m.expensesUsd)}</div><div class="kpi-sub">Fijos ${fmtUsd(m.fixedUsd)} + Var ${fmtUsd(m.varUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Mermas / Promos</div><div class="kpi-val">${fmtUsd(m.lossesUsd)}</div><div class="kpi-sub">FIFO</div></div>
+      <div class="kpi"><div class="kpi-lbl">Ganancia Bonos $0</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(m.bonusGainUsd)}</div><div class="kpi-sub">Ahorro en COGS</div></div>
+      <div class="kpi"><div class="kpi-lbl">Mermas / Salidas</div><div class="kpi-val">${fmtUsd(m.lossesUsd)}</div><div class="kpi-sub">FIFO</div></div>
       <div class="kpi"><div class="kpi-lbl">CxP Pendientes</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(m.cxpPendingUsd)}</div><div class="kpi-sub">${(state.payables || []).length} cuentas</div></div>
       <div class="kpi"><div class="kpi-lbl">Utilidad Neta</div><div class="kpi-val" style="color:${m.netProfit >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtUsd(m.netProfit)}</div><div class="kpi-sub">Equilibrio: ${fmtUsd(breakevenWeekly)}</div></div>
     `;
@@ -1034,7 +1050,10 @@
       ? '<div class="muted">Sin ventas registradas en la semana en curso.</div>'
       : catEntries.map(([cat, amt]) => {
           const pct = (amt / m.salesUsd) * 100;
-          return `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>${cat}</span><strong>${fmtUsd(amt)} (${pct.toFixed(1)}%)</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:var(--accent);"></div></div></div>`;
+          return `<div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span>${cat}</span><strong>${fmtUsd(amt)} (${pct.toFixed(1)}%)</strong></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:var(--accent);"></div></div>
+          </div>`;
         }).join("");
 
     const prodEntries = m.prodSales.filter(p => p.salesUsd > 0).sort((a, b) => b.salesUsd - a.salesUsd);
@@ -1043,18 +1062,35 @@
       ? '<div class="muted">Sin ventas por artículo aún.</div>'
       : list.map(p => {
           const pct = (p.salesUsd / m.salesUsd) * 100;
-          return `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:13px;gap:8px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span><strong style="white-space:nowrap;">${fmtUsd(p.salesUsd)} (${pct.toFixed(1)}%)</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:var(--green);"></div></div></div>`;
+          return `<div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;gap:8px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span><strong style="white-space:nowrap;">${fmtUsd(p.salesUsd)} (${pct.toFixed(1)}%)</strong></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:var(--green);"></div></div>
+          </div>`;
         }).join("");
   }
 
   function renderBalance() {
     const m = computeMetrics();
     const diffCash = m.cashReportedUsd - m.salesUsd;
-    const profitWord = m.netProfit >= 0 ? `ganancia estimada de <strong>${fmtUsd(m.netProfit)}</strong>` : `pérdida estimada de <strong>${fmtUsd(Math.abs(m.netProfit))}</strong>`;
+    const profitWord = m.netProfit >= 0
+      ? `ganancia estimada de <strong>${fmtUsd(m.netProfit)}</strong>`
+      : `pérdida estimada de <strong>${fmtUsd(Math.abs(m.netProfit))}</strong>`;
     document.getElementById("plainBalanceSteps").innerHTML = `
-      <div class="plain-step"><strong>1. ¿Cuánto entró y cuánto costó la mercancía?</strong> Vendiste ${fmtUsd(m.salesUsd)} y lo que salió del estante costó ${fmtUsd(m.cogsUsd)} (te quedan ${fmtUsd(m.grossProfit)} de margen bruto).</div>
+      <div class="plain-step"><strong>1. ¿Cuánto entró y cuánto costó la mercancía?</strong> Vendiste ${fmtUsd(m.salesUsd)} y lo que salió del estante costó ${fmtUsd(m.cogsUsd)} (te quedan ${fmtUsd(m.grossProfit)} de margen bruto, incluyendo ${fmtUsd(m.bonusGainUsd)} de ahorro por bonificaciones a costo $0).</div>
       <div class="plain-step"><strong>2. ¿Qué quedó libre tras gastos y mermas?</strong> Pagaste ${fmtUsd(m.expensesUsd)} en gastos y ${fmtUsd(m.lossesUsd)} en mermas; el resultado es una ${profitWord}.</div>
       <div class="plain-step"><strong>3. ¿Cuadra la caja con el estante?</strong> Reportaste ${fmtUsd(m.cashReportedUsd)} en caja frente a ${fmtUsd(m.salesUsd)} estimados (diferencia: <strong>${fmtUsd(diffCash)}</strong>). Pendiente por pagar a proveedores: <strong>${fmtUsd(m.cxpPendingUsd)}</strong>.</div>
+    `;
+
+    const inv = computeInvestmentMetrics(m);
+    const paybackTxt = inv.paybackWeeks
+      ? `${inv.paybackWeeks.toFixed(1)} semanas (~${(inv.paybackWeeks / 4.33).toFixed(1)} meses)`
+      : "no calculable con flujo negativo o cero";
+    document.getElementById("smartFinAnalysis").innerHTML = `
+      <strong>📊 Lectura de Inversión (orientativa · ${inv.sourceLabel}):</strong><br>
+      • <strong>VAN (52 sem):</strong> <strong style="color:${inv.van >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtUsd(inv.van)}</strong> — ${inv.van >= 0 ? "crea valor por encima de tu WACC" : "no cubre tu costo de capital"}.<br>
+      • <strong>Retorno anualizado (TIR ref.):</strong> <strong>${inv.annualReturnPct.toFixed(1)}%</strong> vs. WACC ${inv.waccPct.toFixed(0)}%.<br>
+      • <strong>Recuperación (Payback):</strong> ${paybackTxt}.<br>
+      • <strong>Ganancia extra tras costo de capital (EVA):</strong> <strong>${fmtUsd(inv.evaWeekly)}/sem</strong> sobre ${fmtUsd(inv.cap)}.
     `;
 
     const envCogs = m.cogsUsd, envExp = m.expensesUsd;
@@ -1067,11 +1103,21 @@
       <div class="kpi"><div class="kpi-lbl">Sobre 4: Propietario</div><div class="kpi-val">${fmtUsd(envOwner)}</div></div>
     `;
 
-    document.getElementById("reconcileBox").innerHTML = `<div class="muted">Ventas por conteo: <strong>${fmtUsd(m.salesUsd)}</strong> • Caja reportada: <strong>${fmtUsd(m.cashReportedUsd)}</strong> • Diferencia: <strong style="color:${Math.abs(diffCash) < 1 ? 'var(--green)' : 'var(--amber)'};">${fmtUsd(diffCash)}</strong></div>`;
+    document.getElementById("reconcileBox").innerHTML = `
+      <div class="muted">Ventas por conteo: <strong>${fmtUsd(m.salesUsd)}</strong> • Caja reportada: <strong>${fmtUsd(m.cashReportedUsd)}</strong> • Diferencia: <strong style="color:${Math.abs(diffCash) < 1 ? 'var(--green)' : 'var(--amber)'};">${fmtUsd(diffCash)}</strong></div>
+    `;
 
     const hist = [...(state.history || [])].reverse();
     document.getElementById("historyTbody").innerHTML = hist.length ? hist.map(h => `
-      <tr><td><strong>${h.weekCode || "—"}</strong></td><td>${h.closedAt || "—"}</td><td>${fmtUsd(h.salesUsd)}</td><td>${fmtUsd(h.cogsUsd)}</td><td>${fmtUsd(h.expensesUsd)}</td><td>${fmtUsd(h.cxpPendingUsd)}</td><td style="color:${Number(h.netProfitUsd) >= 0 ? 'var(--green)' : 'var(--red)'};font-weight:700;">${fmtUsd(h.netProfitUsd)}</td></tr>
+      <tr>
+        <td><strong>${h.weekCode || "—"}</strong></td>
+        <td>${h.closedAt || "—"}</td>
+        <td>${fmtUsd(h.salesUsd)}</td>
+        <td>${fmtUsd(h.cogsUsd)}</td>
+        <td>${fmtUsd(h.expensesUsd)}</td>
+        <td>${fmtUsd(h.cxpPendingUsd)}</td>
+        <td style="color:${Number(h.netProfitUsd) >= 0 ? 'var(--green)' : 'var(--red)'};font-weight:700;">${fmtUsd(h.netProfitUsd)}</td>
+      </tr>
     `).join("") : `<tr><td colspan="7" class="muted">Sin cierres históricos.</td></tr>`;
   }
 
@@ -1092,7 +1138,8 @@
       const upb = getProductUnitsPerBox(p);
       const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
       const boughtU = getPurchasedUnits(p.id);
-      const dispU = initU + boughtU;
+      const bonusU = getBonusUnits(p.id);
+      const dispU = initU + boughtU + bonusU;
       const lossU = getLossUnits(p.id);
       const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
       const soldU = Math.max(0, dispU - lossU - finalU);
@@ -1100,7 +1147,7 @@
       return `<tr>
         <td><strong>${p.name}</strong><div class="muted">${upb}u/cj • Costo ${fmtUsd(p.cost)} • PVP ${fmtUsd(p.price)}</div></td>
         <td>${p.category || "Otros"}</td>
-        <td>${Math.floor(dispU / upb)} cj ${dispU % upb} u<div class="muted">+${boughtU} u comp.</div></td>
+        <td>${Math.floor(dispU / upb)} cj ${dispU % upb} u<div class="muted">+${boughtU} comp.${bonusU > 0 ? ' · +' + bonusU + ' bono' : ''}</div></td>
         <td><input type="number" min="0" style="width:74px;" value="${Number(p.finalBoxes || 0)}" onchange="window.__setCount('${p.id}','boxes',this.value)"></td>
         <td><input type="number" min="0" style="width:74px;" value="${Number(p.finalUnits || 0)}" onchange="window.__setCount('${p.id}','units',this.value)"></td>
         <td><strong>${soldU} u</strong></td>
@@ -1122,21 +1169,30 @@
 
     const carriedPending = (state.payables || []).filter(p => p.carriedOver).reduce((s, p) => s + getPayableBalance(p), 0);
     const currentPending = (state.payables || []).filter(p => !p.carriedOver).reduce((s, p) => s + getPayableBalance(p), 0);
+
     document.getElementById("cxpKpiGrid").innerHTML = `
       <div class="kpi"><div class="kpi-lbl">🔄 Saldo Arrastrado</div><div class="kpi-val" style="color:var(--purple);">${fmtUsd(carriedPending)}</div></div>
       <div class="kpi"><div class="kpi-lbl">🆕 Créditos Semana Actual</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(currentPending)}</div></div>
       <div class="kpi"><div class="kpi-lbl">💳 Total Pendiente CxP</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(carriedPending + currentPending)}</div></div>
     `;
 
-    document.getElementById("payablesList").innerHTML = items.length ? items.map(p => {
+    const listEl = document.getElementById("payablesList");
+    listEl.innerHTML = items.length ? items.map(p => {
       const bal = getPayableBalance(p);
       const paid = Math.max(0, Number(p.total || 0) - bal);
       const badge = bal <= 0.005 ? `<span class="badge paid">Pagada</span>` : (paid > 0 ? `<span class="badge partial">Abono parcial</span>` : `<span class="badge pending">Pendiente</span>`);
       const carryBadge = p.carriedOver ? `<span class="badge carry">🔄 Arrastre: ${p.weekOrigin || "Semana anterior"}</span>` : "";
       return `<div style="background:#0b0f17;border:1px solid #2a374f;border-radius:12px;padding:12px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
-          <div><strong>${p.supplier}</strong> ${p.invNum ? `• Fact. #${p.invNum}` : ""} ${carryBadge} ${badge}<div class="muted">Fecha: ${p.date || "—"} • Total: ${fmtUsd(p.total)} • Abonado: ${fmtUsd(paid)}</div></div>
-          <div style="text-align:right;"><div class="muted">Saldo</div><div style="font-size:18px;font-weight:800;color:${bal > 0.005 ? 'var(--red)' : 'var(--green)'};">${fmtUsd(bal)}</div>${bal > 0.005 ? `<button type="button" class="btn primary sm" style="margin-top:6px;" onclick="window.__openCxp('${p.id}')">💵 Abonar</button>` : ""}</div>
+          <div>
+            <strong>${p.supplier}</strong> ${p.invNum ? `• Fact. #${p.invNum}` : ""} ${carryBadge} ${badge}
+            <div class="muted">Fecha: ${p.date || "—"} • Total: ${fmtUsd(p.total)} • Abonado: ${fmtUsd(paid)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted">Saldo</div>
+            <div style="font-size:18px;font-weight:800;color:${bal > 0.005 ? 'var(--red)' : 'var(--green)'};">${fmtUsd(bal)}</div>
+            ${bal > 0.005 ? `<button type="button" class="btn primary sm" style="margin-top:6px;" onclick="window.__openCxp('${p.id}')">💵 Abonar</button>` : ""}
+          </div>
         </div>
       </div>`;
     }).join("") : '<div class="muted" style="padding:12px;background:#0b0f17;border-radius:10px;">No hay cuentas por pagar en este filtro.</div>';
@@ -1145,13 +1201,19 @@
     document.getElementById("draftProductSel").innerHTML = sortedProds.map(p => `<option value="${p.id}">${p.name} (${getProductUnitsPerBox(p)}u/cj)</option>`).join("");
     const draft = state.draftInvoice || { items: [] };
     document.getElementById("draftItemsBox").innerHTML = (draft.items || []).length
-      ? draft.items.map((it, idx) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span>${it.name} — ${it.boxes || 0} cj, ${it.units || 0} u @ ${fmtUsd(it.boxCost)}/cj</span><button type="button" class="btn sm danger" onclick="window.__delDraftItem(${idx})">✕</button></div>`).join("")
+      ? draft.items.map((it, idx) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
+          <span>${it.name} — ${it.boxes || 0} cj, ${it.units || 0} u @ ${fmtUsd(it.boxCost)}/cj</span>
+          <button type="button" class="btn sm danger" onclick="window.__delDraftItem(${idx})">✕</button>
+        </div>`).join("")
       : "Sin líneas en el borrador.";
 
     const invs = state.invoices || [];
     document.getElementById("invoicesList").innerHTML = invs.length ? invs.map(inv => `
       <div style="padding:10px;border:1px solid #26354d;border-radius:10px;margin-bottom:8px;background:#0b0f17;">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>${inv.supplier} • #${inv.invNum || "S/N"}</strong><span>Total: <strong>${fmtUsd(inv.total)}</strong> • Abonado: ${fmtUsd(inv.paidAmt || 0)}</span></div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <strong>${inv.supplier} • #${inv.invNum || "S/N"}</strong>
+          <span>Total: <strong>${fmtUsd(inv.total)}</strong> • Abonado: ${fmtUsd(inv.paidAmt || 0)}</span>
+        </div>
         <div class="muted">${inv.date || ""} • ${inv.carriedOver ? "Arrastre semana anterior" : "Semana actual"} • ${(inv.items || []).length} ítems</div>
       </div>
     `).join("") : '<div class="muted">No hay facturas procesadas en esta semana.</div>';
@@ -1166,7 +1228,7 @@
       if (lastSoldU <= 0) return;
       const upb = getProductUnitsPerBox(p);
       const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
-      const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : initU + getPurchasedUnits(p.id);
+      const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : initU + getPurchasedUnits(p.id) + getBonusUnits(p.id);
       const boxesToBuy = Math.ceil(Math.max(0, Math.ceil(lastSoldU * cov) - finalU) / upb);
       if (boxesToBuy > 0) suggestions.push({ name: p.name, lastSoldU, finalU, boxesToBuy, estCost: boxesToBuy * Number(p.cost || 0) });
     });
@@ -1177,12 +1239,24 @@
 
   function renderMermas() {
     const sorted = [...(state.products || [])].sort((a, b) => (a.name || "").localeCompare(b.name || "", "es"));
-    document.getElementById("lossProdSel").innerHTML = sorted.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+    const opts = sorted.map(p => `<option value="${p.id}">${p.name} (${getProductUnitsPerBox(p)}u/cj)</option>`).join("");
+    document.getElementById("lossProdSel").innerHTML = opts;
+    document.getElementById("bonusProdSel").innerHTML = opts;
+
+    const bonuses = state.bonusEntries || [];
+    document.getElementById("bonusList").innerHTML = bonuses.length ? bonuses.map((b, idx) => {
+      const p = (state.products || []).find(x => x.id === b.productId);
+      return `<div style="padding:8px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;">
+        <span><span class="badge bonus">+$0</span> <strong>${p ? p.name : b.productId}</strong> — ${b.boxes} cj ${b.units} u (+${b.unitsTotal} u) · ${b.reason || "Bonificación"}</span>
+        <button type="button" class="btn sm danger" onclick="window.__delBonus(${idx})">🗑️</button>
+      </div>`;
+    }).join("") : '<div class="muted">Sin bonificaciones recibidas en esta semana.</div>';
+
     const losses = state.losses || [];
     document.getElementById("lossesList").innerHTML = losses.length ? losses.map(l => {
       const p = (state.products || []).find(x => x.id === l.productId);
       return `<div style="padding:8px;border-bottom:1px solid #1e293b;"><strong>${l.type === "promo" ? "🎁 Promo" : "💔 Merma"}:</strong> ${p ? p.name : l.productId} — ${l.units} u (${l.reason || "Sin motivo"})</div>`;
-    }).join("") : '<div class="muted">Sin mermas ni promociones en esta semana.</div>';
+    }).join("") : '<div class="muted">Sin mermas ni salidas promocionales en esta semana.</div>';
   }
 
   function renderCaja() {
@@ -1193,7 +1267,9 @@
     document.getElementById("cashZelle").value = c.zelle || 0;
     const rets = state.returnables || [];
     document.getElementById("returnablesBox").innerHTML = rets.length ? rets.map(r => `
-      <div style="padding:8px 0;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;"><strong>${r.name}</strong><span class="muted">Saldo envases: ${Number(r.debtQty || 0)}</span></div>
+      <div style="padding:8px 0;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;">
+        <strong>${r.name}</strong><span class="muted">Saldo envases: ${Number(r.debtQty || 0)}</span>
+      </div>
     `).join("") : '<div class="muted">Sin envases registrados.</div>';
   }
 
@@ -1202,14 +1278,18 @@
     document.getElementById("cfgWeekCode").value = state.weekCode || "";
     document.getElementById("cfgCapital").value = state.capitalInvested || 6000;
     document.getElementById("cfgWacc").value = state.waccPct || 24;
-    const scale = Number(state.fontScale || 1.15);
-    document.getElementById("cfgFontScale").value = String(scale);
-    document.documentElement.style.fontSize = (16 * scale) + "px";
-    const bkpText = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString("es-VE") : "Sin respaldo registrado";
-    document.getElementById("cfgBackupStatus").textContent = `Último respaldo: ${bkpText} • Artículos: ${(state.products || []).length} • CxP: ${(state.payables || []).length}`;
+    document.getElementById("cfgFontScale").value = String(state.fontScale || 1);
+    const bkp = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString("es-VE") : "Pendiente";
+    document.getElementById("cfgBackupInfo").textContent = `Último respaldo: ${bkp} • Artículos: ${(state.products || []).length} • CxP activas: ${(state.payables || []).length}`;
+
     document.getElementById("recList").innerHTML = (state.recurringExpenses || []).length
-      ? state.recurringExpenses.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;"><span><strong>${r.desc}</strong> (${r.mode === "pct" ? r.value + "% ventas" : fmtUsd(r.value) + "/sem"})</span><button type="button" class="btn sm danger" onclick="window.__delRec('${r.id}')">🗑️</button></div>`).join("")
+      ? state.recurringExpenses.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;">
+          <span><strong>${r.desc}</strong> (${r.mode === "pct" ? r.value + "% ventas" : fmtUsd(r.value) + "/sem"})</span>
+          <button type="button" class="btn sm danger" onclick="window.__delRec('${r.id}')">🗑️</button>
+        </div>`).join("")
       : '<div class="muted">Sin gastos fijos/variables configurados.</div>';
+
+    ensureCategoriesSynced();
     document.getElementById("catList").innerHTML = state.categories.map(c => `<span class="badge" style="background:#1e293b;color:#e2e8f0;margin:3px;">${c}</span>`).join("");
   }
 
@@ -1218,6 +1298,7 @@
     document.getElementById("closePreviewBox").innerHTML = `
       <div class="kpi-grid">
         <div class="kpi"><div class="kpi-lbl">Ventas</div><div class="kpi-val">${fmtUsd(m.salesUsd)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ganancia Bonos $0</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(m.bonusGainUsd)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Utilidad Neta</div><div class="kpi-val">${fmtUsd(m.netProfit)}</div></div>
         <div class="kpi"><div class="kpi-lbl">CxP que Arrastran</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(m.cxpPendingUsd)}</div></div>
       </div>
@@ -1232,22 +1313,7 @@
     renderInventario(); renderMermas(); renderCaja();
   }
 
-  function exportJsonBackup() {
-    state.lastBackupAt = new Date().toISOString();
-    saveState();
-    const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    renderHeader();
-    if (currentRole === "owner") renderParametros();
-    toast("Respaldo JSON descargado");
-  }
-
-  // Global helpers for inline handlers
+  // Global inline handlers
   window.__setCount = (id, field, val) => {
     const p = (state.products || []).find(x => x.id === id);
     if (!p) return;
@@ -1288,50 +1354,54 @@
   };
 
   window.__delDraftItem = (idx) => { state.draftInvoice.items.splice(idx, 1); saveState(); renderPayablesAndCompras(); };
+  window.__delBonus = (idx) => { state.bonusEntries.splice(idx, 1); saveState(); renderAll(); };
   window.__delRec = (id) => { state.recurringExpenses = (state.recurringExpenses || []).filter(r => r.id !== id); saveState(); renderParametros(); };
 
-  // Event delegation + direct listeners for PIN keypad
-  const pinPadEl = document.getElementById("pinPad");
-  if (pinPadEl) {
-    pinPadEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      if (btn.dataset && Object.prototype.hasOwnProperty.call(btn.dataset, "digit")) appendPinDigit(btn.dataset.digit);
-      else if (btn.id === "pinClearBtn") backspacePinDigit();
-      else if (btn.id === "pinEnterBtn") tryPinLogin();
-    });
-  }
-  document.querySelectorAll("#pinPad .pin-btn[data-digit]").forEach(btn => {
-    btn.addEventListener("click", (e) => { e.stopPropagation(); appendPinDigit(btn.dataset.digit); });
+  // Events
+  document.getElementById("pinPad").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.digit !== undefined && pinBuffer.length < 4) {
+      pinBuffer += btn.dataset.digit; renderPinDots();
+    } else if (btn.id === "pinClearBtn") {
+      pinBuffer = pinBuffer.slice(0, -1); renderPinDots();
+    } else if (btn.id === "pinEnterBtn") {
+      tryPinLogin();
+    }
   });
-  document.getElementById("pinClearBtn").addEventListener("click", (e) => { e.stopPropagation(); backspacePinDigit(); });
-  document.getElementById("pinEnterBtn").addEventListener("click", (e) => { e.stopPropagation(); tryPinLogin(); });
 
   document.addEventListener("keydown", (e) => {
-    const pinScreen = document.getElementById("pinScreen");
-    if (!pinScreen || pinScreen.classList.contains("hidden")) return;
-    if (e.key >= "0" && e.key <= "9") { e.preventDefault(); appendPinDigit(e.key); }
-    else if (e.key === "Backspace") { e.preventDefault(); backspacePinDigit(); }
-    else if (e.key === "Enter") { e.preventDefault(); tryPinLogin(); }
+    if (document.getElementById("pinScreen").classList.contains("hidden")) return;
+    if (/^[0-9]$/.test(e.key) && pinBuffer.length < 4) { pinBuffer += e.key; renderPinDots(); }
+    else if (e.key === "Backspace") { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
+    else if (e.key === "Enter") { tryPinLogin(); }
   });
 
   document.getElementById("pinResetBtn").addEventListener("click", () => {
-    openConfirm("Restablecer PIN inicial", "¿Restablecer PIN inicial (Propietario 1234 / Encargado 0000) sin borrar tus datos?", () => handleResetPinAction(false));
+    openConfirm("Restablecer PIN inicial", "¿Restablecer PIN inicial (Propietario 1234 / Encargado 0000) sin borrar tus datos?", () => {
+      state.ownerPinHash = hashPin("1234");
+      state.staffPinHash = hashPin("0000");
+      saveState();
+      pinBuffer = ""; renderPinDots();
+      document.getElementById("pinMsg").style.color = "var(--green)";
+      document.getElementById("pinMsg").textContent = "PIN restablecido. Ingresa 1234.";
+      toast("PIN restablecido");
+    });
   });
 
   document.getElementById("btnConfirmCancel").addEventListener("click", () => {
-    pendingConfirmCallback = null;
+    pendingConfirmFn = null;
     document.getElementById("confirmModal").classList.remove("open");
   });
   document.getElementById("btnConfirmOk").addEventListener("click", () => {
-    const fn = pendingConfirmCallback;
-    pendingConfirmCallback = null;
+    const fn = pendingConfirmFn;
+    pendingConfirmFn = null;
     document.getElementById("confirmModal").classList.remove("open");
     if (typeof fn === "function") fn();
   });
 
   document.getElementById("btnLockApp").addEventListener("click", () => {
-    currentRole = null; pinBuffer = ""; renderPinDots(); unlockPinPadVisuals();
+    currentRole = null; pinBuffer = ""; renderPinDots();
     document.getElementById("appShell").classList.add("hidden");
     document.getElementById("pinScreen").classList.remove("hidden");
   });
@@ -1346,11 +1416,13 @@
 
   document.getElementById("btnCopyWaExec").addEventListener("click", () => {
     const m = computeMetrics();
-    copyTextSafe(`📊 *${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)}\nGastos: ${fmtUsd(m.expensesUsd)}\nCxP Pendiente: ${fmtUsd(m.cxpPendingUsd)}\nUtilidad Neta: ${fmtUsd(m.netProfit)}`, "Resumen ejecutivo copiado");
+    copyTextSafe(`📊 *${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)}\nGastos: ${fmtUsd(m.expensesUsd)}\nBonos $0: ${fmtUsd(m.bonusGainUsd)}\nCxP Pendiente: ${fmtUsd(m.cxpPendingUsd)}\nUtilidad Neta: ${fmtUsd(m.netProfit)}`, "Resumen ejecutivo copiado para WhatsApp");
   });
+
   document.getElementById("btnCopyWaBalance").addEventListener("click", () => {
     const m = computeMetrics();
-    copyTextSafe(`📈 *Balance ${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)} | Costo: ${fmtUsd(m.cogsUsd)}\nCaja Reportada: ${fmtUsd(m.cashReportedUsd)}\nCxP: ${fmtUsd(m.cxpPendingUsd)} | Neta: ${fmtUsd(m.netProfit)}`, "Balance copiado");
+    const inv = computeInvestmentMetrics(m);
+    copyTextSafe(`📈 *Balance ${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)} | Costo: ${fmtUsd(m.cogsUsd)}\nCaja Reportada: ${fmtUsd(m.cashReportedUsd)}\nCxP: ${fmtUsd(m.cxpPendingUsd)} | Neta: ${fmtUsd(m.netProfit)}\nVAN (52 sem): ${fmtUsd(inv.van)} | EVA: ${fmtUsd(inv.evaWeekly)}/sem`, "Balance copiado para WhatsApp");
   });
 
   document.getElementById("invSearch").addEventListener("input", renderInventario);
@@ -1437,8 +1509,10 @@
     if (!Array.isArray(p.payments)) p.payments = [];
     p.payments.push({ amount: Number(amt.toFixed(2)), date: new Date().toISOString().slice(0, 10), note: (document.getElementById("cxpPayNote").value || "").trim() });
     p.paidAmt = Number(p.payments.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2));
-    const inv = (state.invoices || []).find(x => x.id === p.invoiceId);
-    if (inv) inv.paidAmt = p.paidAmt;
+    if (p.invoiceId) {
+      const inv = (state.invoices || []).find(x => x.id === p.invoiceId);
+      if (inv) inv.paidAmt = p.paidAmt;
+    }
     saveState(); document.getElementById("cxpModal").classList.remove("open"); renderAll(); toast("Abono guardado");
   });
 
@@ -1458,6 +1532,25 @@
     saveState(); document.getElementById("manualCxpModal").classList.remove("open"); renderAll(); toast("Saldo anterior agregado");
   });
 
+  document.getElementById("btnAddBonus").addEventListener("click", () => {
+    const pid = document.getElementById("bonusProdSel").value;
+    const p = (state.products || []).find(x => x.id === pid);
+    if (!p) return;
+    const boxes = Math.max(0, Number(document.getElementById("bonusBoxesInput").value || 0));
+    const units = Math.max(0, Number(document.getElementById("bonusUnitsInput").value || 0));
+    const unitsTotal = boxes * getProductUnitsPerBox(p) + units;
+    if (unitsTotal <= 0) return toast("Indica cajas o unidades bonificadas");
+    state.bonusEntries.push({
+      id: "bon_" + Date.now(), productId: pid, boxes, units, unitsTotal,
+      reason: (document.getElementById("bonusReasonInput").value || "Bonificación proveedor").trim(),
+      date: new Date().toISOString().slice(0, 10)
+    });
+    document.getElementById("bonusBoxesInput").value = 0;
+    document.getElementById("bonusUnitsInput").value = 0;
+    document.getElementById("bonusReasonInput").value = "";
+    saveState(); renderAll(); toast("Entrada a costo $0 registrada");
+  });
+
   document.getElementById("btnAddLoss").addEventListener("click", () => {
     state.losses.push({
       id: "loss_" + Date.now(), productId: document.getElementById("lossProdSel").value,
@@ -1469,8 +1562,10 @@
 
   document.getElementById("btnSaveCash").addEventListener("click", () => {
     state.cashReport = {
-      usd: Number(document.getElementById("cashUsd").value || 0), pmUsd: Number(document.getElementById("cashPm").value || 0),
-      pos: Number(document.getElementById("cashPos").value || 0), zelle: Number(document.getElementById("cashZelle").value || 0)
+      usd: Number(document.getElementById("cashUsd").value || 0),
+      pmUsd: Number(document.getElementById("cashPm").value || 0),
+      pos: Number(document.getElementById("cashPos").value || 0),
+      zelle: Number(document.getElementById("cashZelle").value || 0)
     };
     saveState(); renderAll(); toast("Caja guardada");
   });
@@ -1480,7 +1575,14 @@
     state.weekCode = (document.getElementById("cfgWeekCode").value || state.weekCode).trim();
     state.capitalInvested = Number(document.getElementById("cfgCapital").value || 6000);
     state.waccPct = Number(document.getElementById("cfgWacc").value || 24);
-    saveState(); renderAll(); toast("Parámetros guardados");
+    state.fontScale = Number(document.getElementById("cfgFontScale").value || 1);
+    applyFontScale(); saveState(); renderAll(); toast("Parámetros guardados");
+  });
+
+  document.getElementById("cfgFontScale").addEventListener("change", e => {
+    state.fontScale = Number(e.target.value || 1);
+    applyFontScale(); saveState();
+    toast(`Tamaño de letra: ${Math.round(state.fontScale * 100)}%`);
   });
 
   document.getElementById("btnAddRec").addEventListener("click", () => {
@@ -1501,17 +1603,19 @@
   });
 
   document.getElementById("btnExecuteClose").addEventListener("click", () => {
-    openConfirm("Ejecutar Cierre Semanal", "¿Archivar la semana actual, guardar ventas por artículo y arrastrar los saldos pendientes de Facturas por Pagar?", () => {
+    openConfirm("Ejecutar Cierre Semanal", "¿Archivar la semana actual, guardar ventas por artículo y arrastrar saldos pendientes de Facturas por Pagar?", () => {
       const m = computeMetrics();
       const itemsSold = (state.products || []).map(p => {
         const upb = getProductUnitsPerBox(p);
         const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
-        const boughtU = getPurchasedUnits(p.id);
+        const dispU = initU + getPurchasedUnits(p.id) + getBonusUnits(p.id);
         const lossU = getLossUnits(p.id);
-        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : initU + boughtU;
-        return { productId: p.id, name: p.name, soldU: Math.max(0, initU + boughtU - lossU - finalU) };
+        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
+        return { productId: p.id, name: p.name, soldU: Math.max(0, dispU - lossU - finalU) };
       });
-      const pendingPayables = (state.payables || []).filter(p => getPayableBalance(p) > 0.005).map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
+      const pendingPayables = (state.payables || [])
+        .filter(p => getPayableBalance(p) > 0.005)
+        .map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
       state.history.push({
         id: "hist_" + Date.now(), weekCode: state.weekCode, closedAt: new Date().toISOString().slice(0, 10),
         salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.expensesUsd, lossesUsd: m.lossesUsd,
@@ -1520,28 +1624,33 @@
       });
       state.products.forEach(p => {
         const upb = getProductUnitsPerBox(p);
-        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : (Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id));
+        const dispU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
+        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
         p.initBoxes = Math.floor(finalU / upb); p.initUnits = finalU % upb; p.finalCounted = false; p.finalBoxes = 0; p.finalUnits = 0;
       });
-      state.invoices = []; state.losses = []; state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
+      state.invoices = []; state.bonusEntries = []; state.losses = []; state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
       state.payables = pendingPayables; state.lastClosedAt = new Date().toISOString();
       saveState(); renderAll(); toast("Cierre semanal completado y saldos arrastrados");
     });
   });
 
-  document.getElementById("btnQuickBackup").addEventListener("click", exportJsonBackup);
-  document.getElementById("btnExportJsonCfg").addEventListener("click", exportJsonBackup);
-
-  document.getElementById("cfgFontScale").addEventListener("change", e => {
-    const scale = Number(e.target.value || 1);
-    state.fontScale = scale;
-    document.documentElement.style.fontSize = (16 * scale) + "px";
+  function doExportJson() {
+    state.lastBackupAt = new Date().toISOString();
     saveState();
-    toast(`Tamaño de letra ajustado a ${Math.round(scale * 100)}%`);
-  });
+    const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+    a.click();
+    renderHeader(); if (currentRole === "owner") renderParametros();
+    toast("Respaldo JSON descargado");
+  }
 
+  document.getElementById("btnQuickBackup").addEventListener("click", doExportJson);
+  document.getElementById("btnExportJsonParam").addEventListener("click", doExportJson);
   document.getElementById("btnImportJsonTop").addEventListener("click", () => document.getElementById("jsonFileInput").click());
-  document.getElementById("btnImportJsonCfg").addEventListener("click", () => document.getElementById("jsonFileInput").click());
+  document.getElementById("btnImportJsonParam").addEventListener("click", () => document.getElementById("jsonFileInput").click());
+
   document.getElementById("jsonFileInput").addEventListener("change", e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -1549,14 +1658,13 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || "{}"));
-        const fresh = createDefaultState();
-        state = Object.assign(fresh, parsed);
+        state = Object.assign(createDefaultState(), parsed);
+        if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
         if (!state.ownerPinHash) state.ownerPinHash = hashPin("1234");
         if (!state.staffPinHash) state.staffPinHash = hashPin("0000");
         normalizePayablesFromState(state);
         ensureCategoriesSynced();
-        const scale = Number(state.fontScale || 1.15);
-        document.documentElement.style.fontSize = (16 * scale) + "px";
+        applyFontScale();
         saveState();
         if (currentRole) renderAll();
         toast("Respaldo JSON importado y CxP sincronizadas");
@@ -1569,15 +1677,7 @@
   });
 
   loadState();
-  unlockPinPadVisuals();
   renderPinDots();
-
-  try {
-    const params = new URLSearchParams(window.location.search || "");
-    if (params.get("resetpin") === "1") {
-      handleResetPinAction(true);
-    }
-  } catch (e) {}
 })();
 </script>
 </body>
