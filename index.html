@@ -231,12 +231,11 @@
     <div class="pin-msg" id="pinMsg"></div>
     <div class="pin-info">
       👑 <strong>Propietario (PIN 1234):</strong> Acceso completo.<br>
-      👤 <strong>Encargado (PIN 0000):</strong> Conteo ciego, Mermas, Caja y Envases.
+      👤 <strong>Encargado (PIN 0000):</strong> Inventario, Mermas y Caja.
     </div>
-    <button type="button" class="pin-reset-btn" id="pinResetBtn">🔓 ¿Bloqueado? Restablecer PIN inicial (1234 / 0000)</button>
+    <button type="button" class="pin-reset-btn" id="pinResetBtn">🔓 Restablecer PIN inicial (1234 / 0000)</button>
     <div class="pin-ip">
-      © 2026 Propiedad Intelectual de <strong>Lisandro Peralta</strong>.<br>
-      Todos los derechos reservados.
+      © 2026 Propiedad Intelectual de <strong>Lisandro Peralta</strong>. Todos los derechos reservados.
     </div>
   </div>
 </div>
@@ -281,7 +280,8 @@
             <option value="6">Meta: 6 días</option>
             <option value="7">Meta: 7 días</option>
           </select>
-          <button type="button" class="btn primary sm" id="btnCopyWaExec">📲 Copiar WhatsApp</button>
+          <button type="button" class="btn primary sm" id="btnCopyWaExec">📲 WhatsApp</button>
+          <button type="button" class="btn sm" id="btnPdfExec">🖨️ PDF / Imprimir</button>
         </div>
       </div>
       <div class="kpi-grid" id="dashKpiGrid" style="margin-top:12px;"></div>
@@ -307,7 +307,10 @@
     <div class="plain-summary">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <h2 class="card-title" style="margin:0;">💡 Resumen del Análisis Financiero (en palabras sencillas)</h2>
-        <button type="button" class="btn success sm" id="btnCopyWaBalance">📲 Copiar Balance WhatsApp</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn success sm" id="btnCopyWaBalance">📲 WhatsApp</button>
+          <button type="button" class="btn sm" id="btnPdfBalance">🖨️ PDF / Imprimir</button>
+        </div>
       </div>
       <div id="plainBalanceSteps"></div>
       <div id="smartFinAnalysis" class="plain-step" style="margin-top:10px;border-color:#38bdf8;"></div>
@@ -350,6 +353,8 @@
           <input type="text" id="invSearch" placeholder="Buscar artículo..." style="width:200px;">
           <select id="invCatFilter" style="width:auto;"></select>
           <button type="button" class="btn primary sm owner-only" id="btnNewProduct">+ Nuevo Artículo</button>
+          <button type="button" class="btn success sm" id="btnWaInv">📲 WhatsApp</button>
+          <button type="button" class="btn sm" id="btnPdfInv">🖨️ PDF / Imprimir</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -383,6 +388,8 @@
             <option value="all">Todas</option>
           </select>
           <button type="button" class="btn warn sm" id="btnOpenManualCxp">+ Saldo Anterior</button>
+          <button type="button" class="btn success sm" id="btnWaCxp">📲 WhatsApp</button>
+          <button type="button" class="btn sm" id="btnPdfCxp">🖨️ PDF / Imprimir</button>
         </div>
       </div>
       <div id="payablesList" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -391,8 +398,10 @@
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <h2 class="card-title" style="margin:0;">🛒 Nueva Factura / Borrador (Cajas + Unidades)</h2>
-        <div>
-          <button type="button" class="btn primary sm" id="btnScanInvoice">📷 Capturar / Subir Factura (IA)</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn primary sm" id="btnScanCamera">📷 Tomar Foto (IA)</button>
+          <button type="button" class="btn sm" id="btnScanInvoice">🖼️ Galería (IA)</button>
+          <input type="file" id="invoiceCamInput" accept="image/*" capture="environment" class="hidden">
           <input type="file" id="invoiceImgInput" accept="image/*" class="hidden">
         </div>
       </div>
@@ -448,7 +457,13 @@
   <!-- 5. MERMAS Y PROMOS -->
   <section id="tab-mermas" class="tab-panel hidden">
     <div class="card" style="border-color:#22c55e;">
-      <h2 class="card-title">🎁 Entradas por Promoción / Bonificación de Proveedor (Costo $0)</h2>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <h2 class="card-title" style="margin:0;">🎁 Entradas por Promoción / Bonificación de Proveedor (Costo $0)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn success sm" id="btnWaMermas">📲 WhatsApp</button>
+          <button type="button" class="btn sm" id="btnPdfMermas">🖨️ PDF / Imprimir</button>
+        </div>
+      </div>
       <div class="muted" style="margin-bottom:10px;">Suman unidades al inventario con costo $0, bajan el costo promedio ponderado y aumentan tu ganancia real al venderse.</div>
       <div class="grid-2" style="margin-bottom:10px;">
         <div><label>Artículo</label><select id="bonusProdSel"></select></div>
@@ -482,7 +497,13 @@
   <!-- 6. CAJA Y ENVASES -->
   <section id="tab-caja" class="tab-panel hidden">
     <div class="card">
-      <h2 class="card-title">💵 Caja Reportada (USD)</h2>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h2 class="card-title" style="margin:0;">💵 Caja Reportada (USD)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn success sm" id="btnWaCaja">📲 WhatsApp</button>
+          <button type="button" class="btn sm" id="btnPdfCaja">🖨️ PDF / Imprimir</button>
+        </div>
+      </div>
       <div class="grid-2">
         <div><label>Efectivo USD</label><input type="number" step="0.01" id="cashUsd"></div>
         <div><label>Pago Móvil (equiv. USD)</label><input type="number" step="0.01" id="cashPm"></div>
@@ -518,7 +539,8 @@
         </div>
         <div>
           <label>API Key de Gemini (solo local en este dispositivo)</label>
-          <input type="password" id="cfgGeminiKey" placeholder="AIza... (no se incluye en respaldos JSON)" autocomplete="off">
+          <input type="password" id="cfgGeminiKey" placeholder="AIza... o AQ... (no se incluye en respaldos JSON)">
+          <div id="cfgGeminiKeyStatus" class="muted" style="margin-top:4px;font-size:12px;"></div>
         </div>
       </div>
       <button type="button" class="btn primary" id="btnSaveCfg" style="margin-top:10px;">Guardar Parámetros</button>
@@ -567,7 +589,13 @@
   <!-- 8. CIERRE SEMANAL -->
   <section id="tab-cierre" class="tab-panel owner-only hidden">
     <div class="card">
-      <h2 class="card-title">🔒 Cierre Semanal</h2>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h2 class="card-title" style="margin:0;">🔒 Cierre Semanal</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn success sm" id="btnWaCierre">📲 WhatsApp</button>
+          <button type="button" class="btn sm" id="btnPdfCierre">🖨️ PDF / Imprimir</button>
+        </div>
+      </div>
       <p class="muted">Archiva la semana en curso, guarda ventas por artículo para el Sugerido de Compras, arrastra automáticamente los saldos pendientes de <strong>Facturas por Pagar</strong> y abre la siguiente semana.</p>
       <div id="closePreviewBox" style="margin-bottom:12px;"></div>
       <button type="button" class="btn danger" id="btnExecuteClose">🔒 Ejecutar Cierre Semanal</button>
@@ -655,7 +683,7 @@
     "Tequilas y Agaves", "Vinos", "Vodkas y Ginebras", "Whiskies", "Otros"
   ];
 
-  // Hash de PIN con sal fija (bodegon_salt_v12)
+  // Hash de PIN con sal fija
   function hashPin(pin) {
     let h = 2166136261;
     const s = "bodegon_salt_v12:" + String(pin);
@@ -775,7 +803,6 @@
     if (Array.isArray(st.payables)) {
       st.payables.forEach(p => addCandidate(p, Boolean(p.carriedOver)));
     }
-
     if (Array.isArray(st.invoices)) {
       st.invoices.forEach(inv => {
         const total = Number(inv.total || 0);
@@ -796,14 +823,12 @@
         }
       });
     }
-
     if (map.size === 0 && Array.isArray(st.history) && st.history.length > 0) {
       const last = st.history[st.history.length - 1];
       if (Array.isArray(last.payablesSnapshot)) {
         last.payablesSnapshot.forEach(p => addCandidate(p, true));
       }
     }
-
     st.payables = Array.from(map.values());
   }
 
@@ -1343,58 +1368,141 @@
     `).join("") : '<div class="muted">Sin envases registrados.</div>';
   }
 
+  function updateGeminiKeyStatus(key) {
+    const el = document.getElementById("cfgGeminiKeyStatus");
+    if (!el) return;
+    const k = String(key || "").trim();
+    if (!k) {
+      el.style.color = "var(--amber)";
+      el.textContent = "⚠️ Sin API Key guardada en este dispositivo.";
+    } else {
+      const masked = k.length > 8 ? `${k.slice(0, 4)}...${k.slice(-4)}` : "****";
+      el.style.color = "var(--green)";
+      el.textContent = `✅ Guardada localmente (${masked})`;
+    }
+  }
+
   function renderParametros() {
     document.getElementById("cfgBizName").value = state.bizName || "";
     document.getElementById("cfgWeekCode").value = state.weekCode || "";
     document.getElementById("cfgCapital").value = state.capitalInvested || 6000;
     document.getElementById("cfgWacc").value = state.waccPct || 24;
     document.getElementById("cfgFontScale").value = String(state.fontScale || 1);
-    document.getElementById("cfgGeminiKey").value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    const keyInput = document.getElementById("cfgGeminiKey");
+    if (keyInput) keyInput.value = savedKey;
+    updateGeminiKeyStatus(savedKey);
     const bkp = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString("es-VE") : "Pendiente";
     document.getElementById("cfgBackupInfo").textContent = `Último respaldo: ${bkp} • Artículos: ${(state.products || []).length} • CxP activas: ${(state.payables || []).length}`;
-
-    document.getElementById("recList").innerHTML = (state.recurringExpenses || []).length
-      ? state.recurringExpenses.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;">
-          <span><strong>${r.desc}</strong> (${r.mode === "pct" ? r.value + "% ventas" : fmtUsd(r.value) + "/sem"})</span>
-          <button type="button" class="btn sm danger" onclick="window.__delRec('${r.id}')">🗑️</button>
-        </div>`).join("")
-      : '<div class="muted">Sin gastos fijos/variables configurados.</div>';
-
-    ensureCategoriesSynced();
-    document.getElementById("catList").innerHTML = state.categories.map(c => `<span class="badge" style="background:#1e293b;color:#e2e8f0;margin:3px;">${c}</span>`).join("");
   }
 
-  function renderCierre() {
-    const m = computeMetrics();
-    document.getElementById("closePreviewBox").innerHTML = `
-      <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-lbl">Ventas</div><div class="kpi-val">${fmtUsd(m.salesUsd)}</div></div>
-        <div class="kpi"><div class="kpi-lbl">Ganancia Bonos $0</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(m.bonusGainUsd)}</div></div>
-        <div class="kpi"><div class="kpi-lbl">Utilidad Neta</div><div class="kpi-val">${fmtUsd(m.netProfit)}</div></div>
-        <div class="kpi"><div class="kpi-lbl">CxP que Arrastran</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(m.cxpPendingUsd)}</div></div>
-      </div>
-    `;
+  function renderParamExtras() {
+    const recEl = document.getElementById("recList");
+    if (recEl) {
+      const recs = state.recurringExpenses || [];
+      recEl.innerHTML = recs.length ? recs.map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;">
+          <span><strong>${r.desc}</strong> (${r.mode === "pct" ? r.value + "% ventas" : fmtUsd(r.value) + "/sem"})</span>
+          <button type="button" class="btn sm danger" onclick="window.__delRec('${r.id}')">🗑️</button>
+        </div>
+      `).join("") : '<div class="muted">Sin gastos fijos/variables configurados.</div>';
+    }
+    const catEl = document.getElementById("catList");
+    if (catEl) {
+      ensureCategoriesSynced();
+      catEl.innerHTML = state.categories.map(c => `<span class="badge" style="background:#1e293b;color:#e2e8f0;margin:3px;">${c}</span>`).join("");
+    }
+    const closeBox = document.getElementById("closePreviewBox");
+    if (closeBox) {
+      const m = computeMetrics();
+      closeBox.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-lbl">Ventas</div><div class="kpi-val">${fmtUsd(m.salesUsd)}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Ganancia Bonos $0</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(m.bonusGainUsd)}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Utilidad Neta</div><div class="kpi-val">${fmtUsd(m.netProfit)}</div></div>
+          <div class="kpi"><div class="kpi-lbl">CxP que Arrastran</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(m.cxpPendingUsd)}</div></div>
+        </div>
+      `;
+    }
   }
 
   function renderAll() {
     renderHeader();
     if (currentRole === "owner") {
-      renderTablero(); renderBalance(); renderPayablesAndCompras(); renderParametros(); renderCierre();
+      renderTablero();
+      renderBalance();
+      renderPayablesAndCompras();
+      renderParametros();
+      renderParamExtras();
     }
-    renderInventario(); renderMermas(); renderCaja();
+    renderInventario();
+    renderMermas();
+    renderCaja();
   }
 
-  // Global helpers
-  window.__openCount = (id) => {
-    editingCountIds.add(id);
-    renderInventario();
-  };
+  // Eventos del teclado numérico (PIN)
+  document.getElementById("pinPad").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.digit !== undefined) {
+      if (pinBuffer.length < 4) {
+        pinBuffer += btn.dataset.digit;
+        renderPinDots();
+      }
+    } else if (btn.id === "pinClearBtn") {
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    } else if (btn.id === "pinEnterBtn") {
+      tryPinLogin();
+    }
+  });
 
-  window.__cancelCount = (id) => {
-    editingCountIds.delete(id);
-    renderInventario();
-  };
+  document.addEventListener("keydown", (e) => {
+    if (document.getElementById("pinScreen").classList.contains("hidden")) return;
+    if (/^[0-9]$/.test(e.key) && pinBuffer.length < 4) {
+      pinBuffer += e.key;
+      renderPinDots();
+    } else if (e.key === "Backspace") {
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    } else if (e.key === "Enter") {
+      tryPinLogin();
+    }
+  });
 
+  document.getElementById("pinResetBtn").addEventListener("click", () => {
+    openJsonConfirm(
+      "🔓 Restablecer PIN inicial",
+      "¿Restablecer PIN inicial (Propietario <strong>1234</strong> / Encargado <strong>0000</strong>) sin borrar tus datos?",
+      () => {
+        state.ownerPinHash = hashPin("1234");
+        state.staffPinHash = hashPin("0000");
+        saveState();
+        pinBuffer = "";
+        renderPinDots();
+        const msg = document.getElementById("pinMsg");
+        msg.style.color = "var(--green)";
+        msg.textContent = "PIN restablecido. Ingresa 1234.";
+      }
+    );
+  });
+
+  // Navegación del menú principal
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("btnLockApp").addEventListener("click", () => {
+    currentRole = null;
+    pinBuffer = "";
+    renderPinDots();
+    document.getElementById("appShell").classList.add("hidden");
+    document.getElementById("pinScreen").classList.remove("hidden");
+  });
+
+  // Helpers globales
+  window.__openCount = (id) => { editingCountIds.add(id); renderInventario(); };
+  window.__cancelCount = (id) => { editingCountIds.delete(id); renderInventario(); };
   window.__saveCount = (id) => {
     const p = (state.products || []).find(x => x.id === id);
     if (!p) return;
@@ -1430,7 +1538,8 @@
     const p = (state.payables || []).find(x => x.id === id);
     if (!p) return;
     activeCxpId = id;
-    document.getElementById("cxpModalInfo").innerHTML = `<strong>${p.supplier}</strong> ${p.invNum ? "#" + p.invNum : ""} • Saldo: <strong style="color:var(--red);">${fmtUsd(getPayableBalance(p))}</strong>`;
+    const bal = getPayableBalance(p);
+    document.getElementById("cxpModalInfo").innerHTML = `<strong>${p.supplier}</strong> ${p.invNum ? "#" + p.invNum : ""} • Saldo: <strong style="color:var(--red);">${fmtUsd(bal)}</strong>`;
     document.getElementById("cxpPayAmt").value = "";
     document.getElementById("cxpPayNote").value = "";
     document.getElementById("cxpModal").classList.add("open");
@@ -1438,62 +1547,92 @@
 
   window.__delDraftItem = (idx) => { state.draftInvoice.items.splice(idx, 1); saveState(); renderPayablesAndCompras(); };
   window.__delBonus = (idx) => { state.bonusEntries.splice(idx, 1); saveState(); renderAll(); };
-  window.__delRec = (id) => { state.recurringExpenses = (state.recurringExpenses || []).filter(r => r.id !== id); saveState(); renderParametros(); };
+  window.__delRec = (id) => { state.recurringExpenses = (state.recurringExpenses || []).filter(r => r.id !== id); saveState(); renderParamExtras(); };
 
-  // PIN events
-  document.getElementById("pinPad").addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    if (btn.dataset.digit !== undefined && pinBuffer.length < 4) {
-      pinBuffer += btn.dataset.digit; renderPinDots();
-    } else if (btn.id === "pinClearBtn") {
-      pinBuffer = pinBuffer.slice(0, -1); renderPinDots();
-    } else if (btn.id === "pinEnterBtn") {
-      tryPinLogin();
-    }
+  // Controles de Tablero / Balance / Inventario / Compras
+  document.getElementById("dashOpDaysSel").addEventListener("change", e => {
+    state.operatingDays = Number(e.target.value || 6);
+    saveState();
+    renderTablero();
   });
-
-  document.addEventListener("keydown", (e) => {
-    if (document.getElementById("pinScreen").classList.contains("hidden")) return;
-    if (/^[0-9]$/.test(e.key) && pinBuffer.length < 4) { pinBuffer += e.key; renderPinDots(); }
-    else if (e.key === "Backspace") { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
-    else if (e.key === "Enter") { tryPinLogin(); }
-  });
-
-  document.getElementById("pinResetBtn").addEventListener("click", () => {
-    openJsonConfirm(
-      "🔓 Restablecer PIN inicial",
-      "¿Restablecer el PIN inicial (<strong>Propietario: 1234</strong> / <strong>Encargado: 0000</strong>) sin borrar tus datos?",
-      () => {
-        state.ownerPinHash = hashPin("1234");
-        state.staffPinHash = hashPin("0000");
-        saveState();
-        pinBuffer = "";
-        renderPinDots();
-        document.getElementById("pinMsg").style.color = "var(--green)";
-        document.getElementById("pinMsg").textContent = "PIN restablecido. Ingresa 1234.";
-        toast("PIN restablecido");
-      }
-    );
-  });
-
-  document.getElementById("btnLockApp").addEventListener("click", () => {
-    currentRole = null; pinBuffer = ""; renderPinDots();
-    document.getElementById("appShell").classList.add("hidden");
-    document.getElementById("pinScreen").classList.remove("hidden");
-  });
-
-  document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-  document.getElementById("dashOpDaysSel").addEventListener("change", e => { state.operatingDays = Number(e.target.value || 6); saveState(); renderTablero(); });
   document.getElementById("btnToggleTopProd").addEventListener("click", () => {
     showAllDashProducts = !showAllDashProducts;
     document.getElementById("btnToggleTopProd").textContent = showAllDashProducts ? "Top 10" : "Ver Todos";
     renderTablero();
   });
+  document.getElementById("invSearch").addEventListener("input", renderInventario);
+  document.getElementById("invCatFilter").addEventListener("change", renderInventario);
+  document.getElementById("cxpFilterSel").addEventListener("change", renderPayablesAndCompras);
+  document.getElementById("suggestCovSel").addEventListener("change", renderPayablesAndCompras);
+
+  // Parámetros y auto-guardado de API Key
+  const cfgGeminiKeyInput = document.getElementById("cfgGeminiKey");
+  if (cfgGeminiKeyInput) {
+    const persistGeminiKey = () => {
+      const gk = (cfgGeminiKeyInput.value || "").trim();
+      if (gk) localStorage.setItem(GEMINI_KEY_STORAGE, gk);
+      else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      updateGeminiKeyStatus(gk);
+    };
+    cfgGeminiKeyInput.addEventListener("input", persistGeminiKey);
+    cfgGeminiKeyInput.addEventListener("change", persistGeminiKey);
+    cfgGeminiKeyInput.addEventListener("blur", persistGeminiKey);
+  }
+
+  document.getElementById("btnSaveCfg").addEventListener("click", () => {
+    state.bizName = (document.getElementById("cfgBizName").value || state.bizName).trim();
+    state.weekCode = (document.getElementById("cfgWeekCode").value || state.weekCode).trim();
+    state.capitalInvested = Number(document.getElementById("cfgCapital").value || 6000);
+    state.waccPct = Number(document.getElementById("cfgWacc").value || 24);
+    state.fontScale = Number(document.getElementById("cfgFontScale").value || 1);
+    if (cfgGeminiKeyInput) {
+      const gk = (cfgGeminiKeyInput.value || "").trim();
+      if (gk) localStorage.setItem(GEMINI_KEY_STORAGE, gk);
+      else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      updateGeminiKeyStatus(gk);
+    }
+    applyFontScale();
+    saveState();
+    renderAll();
+    toast("Parámetros guardados");
+  });
+
+  // PDF / IMPRIMIR + WHATSAPP en todos los entregables
+  function printDeliverable(title, bodyHtml) {
+    try {
+      const w = window.open("", "_blank");
+      if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${title}</title>
+        <style>
+          body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0f172a;padding:24px;line-height:1.45;}
+          h1{margin:0 0 4px;font-size:20px;}
+          .meta{color:#475569;font-size:12px;margin-bottom:16px;border-bottom:2px solid #0f172a;padding-bottom:8px;}
+          table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}
+          th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}
+          th{background:#f1f5f9;}
+          .kpi-row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;}
+          .kpi-box{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;min-width:130px;}
+          .kpi-box small{display:block;color:#475569;font-size:11px;text-transform:uppercase;}
+          .kpi-box strong{font-size:16px;}
+        </style></head><body>
+        <h1>${state.bizName} — ${title}</h1>
+        <div class="meta">Semana: ${state.weekCode} • Generado: ${new Date().toLocaleString("es-VE")}</div>
+        ${bodyHtml}
+        <script>window.onload=function(){window.print();}<\/script>
+        </body></html>`);
+      w.document.close();
+    } catch (e) {
+      toast("No se pudo abrir la vista de impresión");
+    }
+  }
 
   document.getElementById("btnCopyWaExec").addEventListener("click", () => {
     const m = computeMetrics();
     copyTextSafe(`📊 *${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)}\nGastos: ${fmtUsd(m.expensesUsd)}\nBonos $0: ${fmtUsd(m.bonusGainUsd)}\nCxP Pendiente: ${fmtUsd(m.cxpPendingUsd)}\nUtilidad Neta: ${fmtUsd(m.netProfit)}`, "Resumen ejecutivo copiado para WhatsApp");
+  });
+  document.getElementById("btnPdfExec").addEventListener("click", () => {
+    const m = computeMetrics();
+    printDeliverable("Tablero Ejecutivo", `<div class="kpi-row"><div class="kpi-box"><small>Ventas</small><strong>${fmtUsd(m.salesUsd)}</strong></div><div class="kpi-box"><small>Costo Mercancía</small><strong>${fmtUsd(m.cogsUsd)}</strong></div><div class="kpi-box"><small>Gastos</small><strong>${fmtUsd(m.expensesUsd)}</strong></div><div class="kpi-box"><small>Bonos $0</small><strong>${fmtUsd(m.bonusGainUsd)}</strong></div><div class="kpi-box"><small>Mermas</small><strong>${fmtUsd(m.lossesUsd)}</strong></div><div class="kpi-box"><small>CxP Pend.</small><strong>${fmtUsd(m.cxpPendingUsd)}</strong></div><div class="kpi-box"><small>Utilidad Neta</small><strong>${fmtUsd(m.netProfit)}</strong></div></div>`);
   });
 
   document.getElementById("btnCopyWaBalance").addEventListener("click", () => {
@@ -1501,18 +1640,84 @@
     const inv = computeInvestmentMetrics(m);
     copyTextSafe(`📈 *Balance ${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)} | Costo: ${fmtUsd(m.cogsUsd)}\nCaja Reportada: ${fmtUsd(m.cashReportedUsd)}\nCxP: ${fmtUsd(m.cxpPendingUsd)} | Neta: ${fmtUsd(m.netProfit)}\nVAN (52 sem): ${fmtUsd(inv.van)} | EVA: ${fmtUsd(inv.evaWeekly)}/sem`, "Balance copiado para WhatsApp");
   });
+  document.getElementById("btnPdfBalance").addEventListener("click", () => {
+    const m = computeMetrics();
+    const inv = computeInvestmentMetrics(m);
+    printDeliverable("Balance Financiero", `<p><strong>Ventas:</strong> ${fmtUsd(m.salesUsd)} | <strong>COGS:</strong> ${fmtUsd(m.cogsUsd)} | <strong>Gastos:</strong> ${fmtUsd(m.expensesUsd)} | <strong>Mermas:</strong> ${fmtUsd(m.lossesUsd)} | <strong>Utilidad Neta:</strong> ${fmtUsd(m.netProfit)}</p><p><strong>Caja Reportada:</strong> ${fmtUsd(m.cashReportedUsd)} | <strong>CxP Pendientes:</strong> ${fmtUsd(m.cxpPendingUsd)}</p><p><strong>VAN (52 sem):</strong> ${fmtUsd(inv.van)} | <strong>Retorno Anualizado:</strong> ${inv.annualReturnPct.toFixed(1)}% vs WACC ${inv.waccPct.toFixed(0)}% | <strong>EVA:</strong> ${fmtUsd(inv.evaWeekly)}/sem</p>`);
+  });
 
-  document.getElementById("invSearch").addEventListener("input", renderInventario);
-  document.getElementById("invCatFilter").addEventListener("change", renderInventario);
-  document.getElementById("cxpFilterSel").addEventListener("change", renderPayablesAndCompras);
-  document.getElementById("suggestCovSel").addEventListener("change", renderPayablesAndCompras);
+  document.getElementById("btnWaInv").addEventListener("click", () => {
+    const lines = (state.products || []).slice(0, 40).map(p => {
+      const upb = getProductUnitsPerBox(p);
+      const disp = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
+      const est = p.finalCounted ? `${Number(p.finalBoxes || 0)}cj ${Number(p.finalUnits || 0)}u` : "Pendiente";
+      return `• ${p.name}: ${est} (Disp: ${Math.floor(disp/upb)}cj ${disp%upb}u)`;
+    }).join("\n");
+    copyTextSafe(`📦 *Inventario ${state.bizName}* (${state.weekCode})\n${lines}`, "Inventario copiado para WhatsApp");
+  });
+  document.getElementById("btnPdfInv").addEventListener("click", () => {
+    const rows = (state.products || []).map(p => {
+      const upb = getProductUnitsPerBox(p);
+      const disp = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
+      const est = p.finalCounted ? `${Number(p.finalBoxes || 0)} cj ${Number(p.finalUnits || 0)} u` : "Pendiente";
+      return `<tr><td>${p.name}</td><td>${p.category}</td><td>${Math.floor(disp/upb)} cj ${disp%upb} u</td><td>${est}</td></tr>`;
+    }).join("");
+    printDeliverable("Inventario Físico", `<table><thead><tr><th>Artículo</th><th>Categoría</th><th>Disponible</th><th>Toma Física</th></tr></thead><tbody>${rows}</tbody></table>`);
+  });
 
+  document.getElementById("btnWaCxp").addEventListener("click", () => {
+    const pend = (state.payables || []).filter(p => getPayableBalance(p) > 0.005);
+    const total = pend.reduce((s, p) => s + getPayableBalance(p), 0);
+    const lines = pend.map(p => `• ${p.supplier} ${p.invNum ? "#"+p.invNum : ""}: ${fmtUsd(getPayableBalance(p))}`).join("\n");
+    copyTextSafe(`💳 *CxP Pendientes ${state.bizName}* (${state.weekCode})\nTotal: ${fmtUsd(total)}\n${lines || "Sin saldos pendientes"}`, "CxP copiado para WhatsApp");
+  });
+  document.getElementById("btnPdfCxp").addEventListener("click", () => {
+    const rows = (state.payables || []).map(p => {
+      const bal = getPayableBalance(p);
+      return `<tr><td>${p.supplier}</td><td>${p.invNum || "—"}</td><td>${p.weekOrigin || "—"}</td><td>${fmtUsd(p.total)}</td><td>${fmtUsd(bal)}</td></tr>`;
+    }).join("");
+    printDeliverable("Facturas por Pagar (CxP)", `<table><thead><tr><th>Proveedor</th><th>N° Factura</th><th>Origen</th><th>Total</th><th>Saldo</th></tr></thead><tbody>${rows}</tbody></table>`);
+  });
+
+  document.getElementById("btnWaMermas").addEventListener("click", () => {
+    const m = computeMetrics();
+    copyTextSafe(`🎁 *Bonos y Mermas ${state.bizName}* (${state.weekCode})\nBonos $0: ${(state.bonusEntries || []).length} reg. (Ahorro: ${fmtUsd(m.bonusGainUsd)})\nMermas/Promos: ${(state.losses || []).length} reg. (${fmtUsd(m.lossesUsd)})`, "Mermas y Promos copiado para WhatsApp");
+  });
+  document.getElementById("btnPdfMermas").addEventListener("click", () => {
+    const m = computeMetrics();
+    printDeliverable("Mermas y Bonificaciones $0", `<p><strong>Bonificaciones $0:</strong> ${(state.bonusEntries || []).length} registros • Ahorro COGS: ${fmtUsd(m.bonusGainUsd)}</p><p><strong>Salidas por Mermas/Promos:</strong> ${(state.losses || []).length} registros • Costo FIFO: ${fmtUsd(m.lossesUsd)}</p>`);
+  });
+
+  document.getElementById("btnWaCaja").addEventListener("click", () => {
+    const c = state.cashReport || {};
+    const tot = Number(c.usd || 0) + Number(c.pmUsd || 0) + Number(c.pos || 0) + Number(c.zelle || 0);
+    copyTextSafe(`💵 *Caja ${state.bizName}* (${state.weekCode})\nEfectivo USD: ${fmtUsd(c.usd)}\nPago Móvil: ${fmtUsd(c.pmUsd)}\nPOS: ${fmtUsd(c.pos)}\nZelle: ${fmtUsd(c.zelle)}\n*Total:* ${fmtUsd(tot)}`, "Caja copiada para WhatsApp");
+  });
+  document.getElementById("btnPdfCaja").addEventListener("click", () => {
+    const c = state.cashReport || {};
+    const tot = Number(c.usd || 0) + Number(c.pmUsd || 0) + Number(c.pos || 0) + Number(c.zelle || 0);
+    printDeliverable("Reporte de Caja", `<p>Efectivo USD: <strong>${fmtUsd(c.usd)}</strong></p><p>Pago Móvil: <strong>${fmtUsd(c.pmUsd)}</strong></p><p>Punto de Venta: <strong>${fmtUsd(c.pos)}</strong></p><p>Zelle / Divisas: <strong>${fmtUsd(c.zelle)}</strong></p><p>Total Caja Reportada: <strong>${fmtUsd(tot)}</strong></p>`);
+  });
+
+  document.getElementById("btnWaCierre").addEventListener("click", () => {
+    const m = computeMetrics();
+    copyTextSafe(`🔒 *Pre-Cierre Semanal ${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)}\nBonos $0: ${fmtUsd(m.bonusGainUsd)}\nUtilidad Neta: ${fmtUsd(m.netProfit)}\nCxP a arrastrar: ${fmtUsd(m.cxpPendingUsd)}`, "Cierre copiado para WhatsApp");
+  });
+  document.getElementById("btnPdfCierre").addEventListener("click", () => {
+    const m = computeMetrics();
+    printDeliverable("Acta de Cierre Semanal", `<p>Ventas: <strong>${fmtUsd(m.salesUsd)}</strong></p><p>Costo (COGS): <strong>${fmtUsd(m.cogsUsd)}</strong></p><p>Gastos: <strong>${fmtUsd(m.expensesUsd)}</strong></p><p>Ahorro Bonos $0: <strong>${fmtUsd(m.bonusGainUsd)}</strong></p><p>Utilidad Neta: <strong>${fmtUsd(m.netProfit)}</strong></p><p>CxP que Arrastran: <strong>${fmtUsd(m.cxpPendingUsd)}</strong></p>`);
+  });
+
+  // Productos
   document.getElementById("btnNewProduct").addEventListener("click", () => {
     document.getElementById("prodEditId").value = "";
     document.getElementById("prodName").value = "";
     document.getElementById("prodCat").innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join("");
-    document.getElementById("prodUpb").value = 12; document.getElementById("prodCost").value = 0;
-    document.getElementById("prodPrice").value = 0; document.getElementById("prodInitB").value = 0; document.getElementById("prodInitU").value = 0;
+    document.getElementById("prodUpb").value = 12;
+    document.getElementById("prodCost").value = 0;
+    document.getElementById("prodPrice").value = 0;
+    document.getElementById("prodInitB").value = 0;
+    document.getElementById("prodInitU").value = 0;
     document.getElementById("prodModal").classList.add("open");
   });
   document.getElementById("btnCancelProd").addEventListener("click", () => document.getElementById("prodModal").classList.remove("open"));
@@ -1521,47 +1726,58 @@
     const name = (document.getElementById("prodName").value || "").trim();
     if (!name) return toast("Ingresa el nombre del artículo");
     const rec = {
-      id: id || ("prod_" + Date.now()), name, category: document.getElementById("prodCat").value || "Otros",
+      id: id || ("prod_" + Date.now()),
+      name,
+      category: document.getElementById("prodCat").value || "Otros",
       unitsPerBox: Math.max(1, Number(document.getElementById("prodUpb").value || 1)),
-      cost: Number(document.getElementById("prodCost").value || 0), price: Number(document.getElementById("prodPrice").value || 0),
+      cost: Number(document.getElementById("prodCost").value || 0),
+      price: Number(document.getElementById("prodPrice").value || 0),
       initBoxes: Math.max(0, Number(document.getElementById("prodInitB").value || 0)),
       initUnits: Math.max(0, Number(document.getElementById("prodInitU").value || 0)),
-      finalCounted: false, finalBoxes: 0, finalUnits: 0
+      finalCounted: false,
+      finalBoxes: 0,
+      finalUnits: 0
     };
     const idx = (state.products || []).findIndex(x => x.id === id);
     if (idx >= 0) state.products[idx] = Object.assign(state.products[idx], rec);
     else state.products.push(rec);
-    saveState(); document.getElementById("prodModal").classList.remove("open"); renderAll(); toast("Artículo guardado");
+    saveState();
+    document.getElementById("prodModal").classList.remove("open");
+    renderAll();
+    toast("Artículo guardado");
   });
 
-  // SCAN FACTURA CON IA (CAMARA + GALERIA, sin capture="environment")
-  document.getElementById("btnScanInvoice").addEventListener("click", () => {
+  // Cámara y Galería con IA (Gemini Vision)
+  function triggerScanInput(inputId) {
     const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
     if (!apiKey) {
       toast("Primero guarda tu API Key de Gemini en 7. ⚙️ Parámetros");
       switchTab("parametros");
       return;
     }
-    document.getElementById("invoiceImgInput").click();
-  });
+    document.getElementById(inputId).click();
+  }
 
-  document.getElementById("invoiceImgInput").addEventListener("change", async (e) => {
+  async function handleInvoiceImageChange(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const statusEl = document.getElementById("invoiceScanStatus");
     const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
-    if (!apiKey) { e.target.value = ""; return; }
-    statusEl.style.color = "var(--accent)";
-    statusEl.textContent = "⏳ Leyendo factura con IA, espera un momento...";
+    if (!apiKey) {
+      statusEl.textContent = "⚠️ Falta tu API Key de Gemini en 7. ⚙️ Parámetros.";
+      e.target.value = "";
+      return;
+    }
+    statusEl.textContent = "⏳ Leyendo factura con IA (Gemini Vision)...";
     try {
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
       const catalog = (state.products || []).map(p => ({ id: p.id, name: p.name, unitsPerBox: getProductUnitsPerBox(p) }));
-      const prompt = `Eres un asistente contable para una licorería. Extrae los datos de esta factura en formato JSON estricto con la estructura: {"supplier":"","invNum":"","items":[{"productId":"","name":"","boxes":0,"units":0,"boxCost":0}]}. Intenta asociar cada ítem con el productId más cercano de este catálogo: ${JSON.stringify(catalog)}. Devuelve SOLO JSON válido.`;
+      const prompt = `Eres un asistente contable para una licorería. Extrae los datos de esta factura en formato JSON estricto con la estructura: {"supplier":"","invNum":"","items":[{"productId":"","name":"","boxes":0,"units":0,"boxCost":0}]}. Intenta asociar cada ítem con el productId más cercano de este catálogo: ${JSON.stringify(catalog)}. Devuelve SOLO JSON válido sin texto adicional.`;
       const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1569,10 +1785,13 @@
           contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } }] }]
         })
       });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
+      if (!resp.ok || data.error) {
+        const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+        throw new Error(errMsg);
+      }
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const cleaned = rawText.replace(/```json|```/gi, "").trim();
+      const cleaned = rawText.replace(/```json|```/g, "").trim();
       const parsed = JSON.parse(cleaned);
       if (parsed.supplier) document.getElementById("draftSupplier").value = parsed.supplier;
       if (parsed.invNum) document.getElementById("draftInvNum").value = parsed.invNum;
@@ -1584,23 +1803,27 @@
             name: matched ? matched.name : (it.name || "Artículo"),
             boxes: Math.max(0, Number(it.boxes || 0)),
             units: Math.max(0, Number(it.units || 0)),
-            boxCost: Math.max(0, Number(it.boxCost || 0))
+            boxCost: Math.max(0, Number(it.boxCost || (matched ? matched.cost : 0)))
           };
         });
       }
       saveState();
       renderPayablesAndCompras();
-      statusEl.style.color = "var(--green)";
-      statusEl.textContent = "✅ Factura cargada en el borrador. Revisa cantidades y precios antes de Procesar.";
+      statusEl.textContent = "✅ Factura cargada en el borrador con IA. Revisa cantidades y precios antes de Procesar.";
       toast("Borrador cargado desde imagen");
     } catch (err) {
-      statusEl.style.color = "var(--red)";
-      statusEl.textContent = "❌ No se pudo leer la imagen. Verifica tu API Key o la nitidez de la foto.";
+      statusEl.textContent = "❌ Error al leer la imagen: " + (err.message || "verifica tu API Key o la nitidez de la foto");
       toast("Error al leer la factura");
     }
     e.target.value = "";
-  });
+  }
 
+  document.getElementById("btnScanCamera").addEventListener("click", () => triggerScanInput("invoiceCamInput"));
+  document.getElementById("btnScanInvoice").addEventListener("click", () => triggerScanInput("invoiceImgInput"));
+  document.getElementById("invoiceCamInput").addEventListener("change", handleInvoiceImageChange);
+  document.getElementById("invoiceImgInput").addEventListener("change", handleInvoiceImageChange);
+
+  // Borrador y Procesar Factura
   document.getElementById("btnAddDraftItem").addEventListener("click", () => {
     const pid = document.getElementById("draftProductSel").value;
     const p = (state.products || []).find(x => x.id === pid);
@@ -1610,7 +1833,8 @@
     const boxCost = Number(document.getElementById("draftBoxCost").value || p.cost || 0);
     if (boxes + units <= 0) return toast("Indica cajas o unidades");
     state.draftInvoice.items.push({ productId: p.id, name: p.name, boxes, units, boxCost });
-    saveState(); renderPayablesAndCompras();
+    saveState();
+    renderPayablesAndCompras();
   });
 
   document.getElementById("btnCommitInvoice").addEventListener("click", () => {
@@ -1629,16 +1853,15 @@
     const inv = { id: invId, date: new Date().toISOString().slice(0, 10), supplier, invNum, payStatus, total: Number(total.toFixed(2)), paidAmt: Number(paidAmt.toFixed(2)), carriedOver: false, items: d.items.slice() };
     state.invoices.push(inv);
     if (total - paidAmt > 0.005) {
-      state.payables.push({
-        id: "cxp_" + invId, invoiceId: invId, supplier, invNum, date: inv.date, weekOrigin: state.weekCode,
-        carriedOver: false, total: inv.total, paidAmt: inv.paidAmt,
-        payments: inv.paidAmt > 0 ? [{ amount: inv.paidAmt, date: inv.date, note: "Abono inicial" }] : []
-      });
+      state.payables.push({ id: "cxp_" + invId, invoiceId: invId, supplier, invNum, date: inv.date, weekOrigin: state.weekCode, carriedOver: false, total: inv.total, paidAmt: inv.paidAmt, payments: inv.paidAmt > 0 ? [{ amount: inv.paidAmt, date: inv.date, note: "Abono inicial" }] : [] });
     }
     state.draftInvoice = { supplier: "", invNum: "", payStatus: "paid", paidAmt: 0, items: [] };
-    saveState(); renderAll(); toast("Factura procesada");
+    saveState();
+    renderAll();
+    toast("Factura procesada");
   });
 
+  // Modales CxP
   document.getElementById("btnCxpCancel").addEventListener("click", () => document.getElementById("cxpModal").classList.remove("open"));
   document.getElementById("btnCxpFull").addEventListener("click", () => {
     const p = (state.payables || []).find(x => x.id === activeCxpId);
@@ -1657,7 +1880,10 @@
       const inv = (state.invoices || []).find(x => x.id === p.invoiceId);
       if (inv) inv.paidAmt = p.paidAmt;
     }
-    saveState(); document.getElementById("cxpModal").classList.remove("open"); renderAll(); toast("Abono guardado");
+    saveState();
+    document.getElementById("cxpModal").classList.remove("open");
+    renderAll();
+    toast("Abono guardado");
   });
 
   document.getElementById("btnOpenManualCxp").addEventListener("click", () => document.getElementById("manualCxpModal").classList.add("open"));
@@ -1667,15 +1893,14 @@
     const total = Number(document.getElementById("manTotal").value || 0);
     const paid = Number(document.getElementById("manPaid").value || 0);
     if (!supplier || total <= 0) return toast("Completa proveedor y monto");
-    state.payables.push({
-      id: "cxp_man_" + Date.now(), supplier, invNum: (document.getElementById("manInvNum").value || "").trim(),
-      date: new Date().toISOString().slice(0, 10), weekOrigin: "Saldo anterior", carriedOver: true,
-      total: Number(total.toFixed(2)), paidAmt: Number(paid.toFixed(2)),
-      payments: paid > 0 ? [{ amount: paid, date: new Date().toISOString().slice(0, 10), note: "Saldo previo" }] : []
-    });
-    saveState(); document.getElementById("manualCxpModal").classList.remove("open"); renderAll(); toast("Saldo anterior agregado");
+    state.payables.push({ id: "cxp_man_" + Date.now(), supplier, invNum: (document.getElementById("manInvNum").value || "").trim(), date: new Date().toISOString().slice(0, 10), weekOrigin: "Saldo anterior", carriedOver: true, total: Number(total.toFixed(2)), paidAmt: Number(paid.toFixed(2)), payments: paid > 0 ? [{ amount: paid, date: new Date().toISOString().slice(0, 10), note: "Saldo previo" }] : [] });
+    saveState();
+    document.getElementById("manualCxpModal").classList.remove("open");
+    renderAll();
+    toast("Saldo anterior agregado");
   });
 
+  // Bonos $0, Mermas, Caja, Gastos, Categorías y Cierre
   document.getElementById("btnAddBonus").addEventListener("click", () => {
     const pid = document.getElementById("bonusProdSel").value;
     const p = (state.products || []).find(x => x.id === pid);
@@ -1684,24 +1909,22 @@
     const units = Math.max(0, Number(document.getElementById("bonusUnitsInput").value || 0));
     const unitsTotal = boxes * getProductUnitsPerBox(p) + units;
     if (unitsTotal <= 0) return toast("Indica cajas o unidades bonificadas");
-    state.bonusEntries.push({
-      id: "bon_" + Date.now(), productId: pid, boxes, units, unitsTotal,
-      reason: (document.getElementById("bonusReasonInput").value || "Bonificación proveedor").trim(),
-      date: new Date().toISOString().slice(0, 10)
-    });
+    state.bonusEntries.push({ id: "bon_" + Date.now(), productId: pid, boxes, units, unitsTotal, reason: (document.getElementById("bonusReasonInput").value || "Bonificación proveedor").trim(), date: new Date().toISOString().slice(0, 10) });
     document.getElementById("bonusBoxesInput").value = 0;
     document.getElementById("bonusUnitsInput").value = 0;
     document.getElementById("bonusReasonInput").value = "";
-    saveState(); renderAll(); toast("Entrada a costo $0 registrada");
+    saveState();
+    renderAll();
+    toast("Entrada a costo $0 registrada");
   });
 
   document.getElementById("btnAddLoss").addEventListener("click", () => {
-    state.losses.push({
-      id: "loss_" + Date.now(), productId: document.getElementById("lossProdSel").value,
-      type: document.getElementById("lossTypeSel").value, units: Math.max(1, Number(document.getElementById("lossUnitsInput").value || 1)),
-      reason: (document.getElementById("lossReasonInput").value || "").trim()
-    });
-    saveState(); renderAll(); toast("Movimiento registrado");
+    const pid = document.getElementById("lossProdSel").value;
+    const units = Math.max(1, Number(document.getElementById("lossUnitsInput").value || 1));
+    state.losses.push({ id: "loss_" + Date.now(), productId: pid, type: document.getElementById("lossTypeSel").value, units, reason: (document.getElementById("lossReasonInput").value || "").trim() });
+    saveState();
+    renderAll();
+    toast("Movimiento registrado");
   });
 
   document.getElementById("btnSaveCash").addEventListener("click", () => {
@@ -1711,112 +1934,92 @@
       pos: Number(document.getElementById("cashPos").value || 0),
       zelle: Number(document.getElementById("cashZelle").value || 0)
     };
-    saveState(); renderAll(); toast("Caja guardada");
-  });
-
-  document.getElementById("btnSaveCfg").addEventListener("click", () => {
-    state.bizName = (document.getElementById("cfgBizName").value || state.bizName).trim();
-    state.weekCode = (document.getElementById("cfgWeekCode").value || state.weekCode).trim();
-    state.capitalInvested = Number(document.getElementById("cfgCapital").value || 6000);
-    state.waccPct = Number(document.getElementById("cfgWacc").value || 24);
-    state.fontScale = Number(document.getElementById("cfgFontScale").value || 1);
-    const gk = (document.getElementById("cfgGeminiKey").value || "").trim();
-    if (gk) localStorage.setItem(GEMINI_KEY_STORAGE, gk);
-    else localStorage.removeItem(GEMINI_KEY_STORAGE);
-    applyFontScale(); saveState(); renderAll(); toast("Parámetros guardados");
-  });
-
-  document.getElementById("cfgFontScale").addEventListener("change", e => {
-    state.fontScale = Number(e.target.value || 1);
-    applyFontScale(); saveState();
-    toast(`Tamaño de letra: ${Math.round(state.fontScale * 100)}%`);
+    saveState();
+    renderAll();
+    toast("Caja guardada");
   });
 
   document.getElementById("btnAddRec").addEventListener("click", () => {
     const desc = (document.getElementById("recDesc").value || "").trim();
-    if (!desc) return toast("Indica el concepto");
     const mode = document.getElementById("recMode").value;
-    state.recurringExpenses.push({ id: "rec_" + Date.now(), desc, type: mode === "pct" ? "variable" : "fijo", mode, value: Number(document.getElementById("recVal").value || 0) });
-    document.getElementById("recDesc").value = ""; document.getElementById("recVal").value = 0;
-    saveState(); renderAll(); toast("Gasto agregado");
+    const value = Number(document.getElementById("recVal").value || 0);
+    if (!desc) return toast("Indica el concepto");
+    state.recurringExpenses.push({ id: "rec_" + Date.now(), desc, type: mode === "pct" ? "variable" : "fijo", mode, value });
+    document.getElementById("recDesc").value = "";
+    document.getElementById("recVal").value = 0;
+    saveState();
+    renderAll();
+    toast("Gasto agregado");
   });
 
   document.getElementById("btnAddCat").addEventListener("click", () => {
     const c = (document.getElementById("newCatInput").value || "").trim();
     if (!c) return;
     if (!state.categories.includes(c)) state.categories.push(c);
-    ensureCategoriesSynced(); document.getElementById("newCatInput").value = "";
-    saveState(); renderAll(); toast("Categoría añadida");
+    ensureCategoriesSynced();
+    document.getElementById("newCatInput").value = "";
+    saveState();
+    renderAll();
+    toast("Categoría añadida");
   });
 
   document.getElementById("btnExecuteClose").addEventListener("click", () => {
-    openJsonConfirm(
-      "🔒 Confirmar Cierre Semanal",
-      "¿Archivar la semana actual, guardar ventas por artículo y arrastrar saldos pendientes de <strong>Facturas por Pagar</strong>?",
-      () => {
-        const m = computeMetrics();
-        const itemsSold = (state.products || []).map(p => {
-          const upb = getProductUnitsPerBox(p);
-          const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
-          const dispU = initU + getPurchasedUnits(p.id) + getBonusUnits(p.id);
-          const lossU = getLossUnits(p.id);
-          const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
-          return { productId: p.id, name: p.name, soldU: Math.max(0, dispU - lossU - finalU) };
-        });
-        const pendingPayables = (state.payables || [])
-          .filter(p => getPayableBalance(p) > 0.005)
-          .map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
-        state.history.push({
-          id: "hist_" + Date.now(), weekCode: state.weekCode, closedAt: new Date().toISOString().slice(0, 10),
-          salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.expensesUsd, lossesUsd: m.lossesUsd,
-          cashReportedUsd: m.cashReportedUsd, netProfitUsd: m.netProfit, cxpPendingUsd: m.cxpPendingUsd,
-          payablesSnapshot: pendingPayables, itemsSold
-        });
-        state.products.forEach(p => {
-          const upb = getProductUnitsPerBox(p);
-          const dispU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
-          const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
-          p.initBoxes = Math.floor(finalU / upb); p.initUnits = finalU % upb; p.finalCounted = false; p.finalBoxes = 0; p.finalUnits = 0;
-        });
-        state.invoices = []; state.bonusEntries = []; state.losses = []; state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
-        state.payables = pendingPayables; state.lastClosedAt = new Date().toISOString();
-        saveState(); renderAll(); toast("Cierre semanal completado y saldos arrastrados");
-      }
-    );
+    openJsonConfirm("🔒 Ejecutar Cierre Semanal", "¿Ejecutar cierre semanal y arrastrar saldos pendientes de Facturas por Pagar?", () => {
+      const m = computeMetrics();
+      const itemsSold = (state.products || []).map(p => {
+        const upb = getProductUnitsPerBox(p);
+        const dispU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
+        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
+        return { productId: p.id, name: p.name, soldU: Math.max(0, dispU - getLossUnits(p.id) - finalU) };
+      });
+      const pendingPayables = (state.payables || []).filter(p => getPayableBalance(p) > 0.005).map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
+      state.history.push({ id: "hist_" + Date.now(), weekCode: state.weekCode, closedAt: new Date().toISOString().slice(0, 10), salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.expensesUsd, lossesUsd: m.lossesUsd, cashReportedUsd: m.cashReportedUsd, netProfitUsd: m.netProfit, cxpPendingUsd: m.cxpPendingUsd, payablesSnapshot: pendingPayables, itemsSold });
+      state.products.forEach(p => {
+        const upb = getProductUnitsPerBox(p);
+        const dispU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
+        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
+        p.initBoxes = Math.floor(finalU / upb);
+        p.initUnits = finalU % upb;
+        p.finalCounted = false;
+        p.finalBoxes = 0;
+        p.finalUnits = 0;
+      });
+      state.invoices = [];
+      state.bonusEntries = [];
+      state.losses = [];
+      state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
+      state.payables = pendingPayables;
+      state.lastClosedAt = new Date().toISOString();
+      saveState();
+      renderAll();
+      toast("Cierre semanal completado");
+    });
   });
 
+  // Exportar / Importar JSON con confirmación previa
   function requestExportJson() {
     const cxpPending = (state.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
     openJsonConfirm(
       "💾 Confirmar Exportación JSON",
-      `Se descargará el respaldo actual de <strong>${state.bizName}</strong>:<br>
-       • Semana: <strong>${state.weekCode}</strong><br>
-       • Artículos: <strong>${(state.products || []).length}</strong><br>
-       • Facturas semana: <strong>${(state.invoices || []).length}</strong><br>
-       • Historial de cierres: <strong>${(state.history || []).length}</strong><br>
-       • CxP pendientes: <strong>${fmtUsd(cxpPending)}</strong><br><br>
-       <em>Nota: Tu API Key de Gemini no se incluye por seguridad.</em>`,
+      `Se descargará el respaldo actual de <strong>${state.bizName}</strong>:<br>• Semana: <strong>${state.weekCode}</strong><br>• Artículos: <strong>${(state.products || []).length}</strong><br>• Facturas semana: <strong>${(state.invoices || []).length}</strong><br>• Historial de cierres: <strong>${(state.history || []).length}</strong><br>• CxP pendientes: <strong>${fmtUsd(cxpPending)}</strong>`,
       () => {
         state.lastBackupAt = new Date().toISOString();
         saveState();
-        const payload = Object.assign({ exportedAt: state.lastBackupAt }, state);
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
         a.click();
         renderHeader();
-        if (currentRole === "owner") renderParametros();
+        renderParametros();
         toast("Respaldo JSON descargado");
       }
     );
   }
-
   document.getElementById("btnQuickBackup").addEventListener("click", requestExportJson);
   document.getElementById("btnExportJsonParam").addEventListener("click", requestExportJson);
   document.getElementById("btnImportJsonTop").addEventListener("click", () => document.getElementById("jsonFileInput").click());
   document.getElementById("btnImportJsonParam").addEventListener("click", () => document.getElementById("jsonFileInput").click());
-
   document.getElementById("jsonFileInput").addEventListener("change", e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -1825,19 +2028,12 @@
       try {
         const parsed = JSON.parse(String(reader.result || "{}"));
         const preview = Object.assign(createDefaultState(), parsed);
-        normalizePayablesFromState(preview);
         ensureValidPinHashes(preview);
+        normalizePayablesFromState(preview);
         const cxpPending = (preview.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
         openJsonConfirm(
           "📥 Confirmar Importación JSON",
-          `Archivo: <strong>${file.name}</strong><br>
-           • Negocio: <strong>${preview.bizName || "—"}</strong><br>
-           • Semana: <strong>${preview.weekCode || "—"}</strong><br>
-           • Artículos: <strong>${(preview.products || []).length}</strong><br>
-           • Facturas: <strong>${(preview.invoices || []).length}</strong><br>
-           • Historial de cierres: <strong>${(preview.history || []).length}</strong><br>
-           • CxP reconstruidas: <strong>${(preview.payables || []).length} (${fmtUsd(cxpPending)})</strong><br><br>
-           ¿Deseas reemplazar los datos actuales con este respaldo?`,
+          `Archivo: <strong>${file.name}</strong><br>• Negocio: <strong>${preview.bizName || "—"}</strong><br>• Semana: <strong>${preview.weekCode || "—"}</strong><br>• Artículos: <strong>${(preview.products || []).length}</strong><br>• Facturas: <strong>${(preview.invoices || []).length}</strong><br>• Historial: <strong>${(preview.history || []).length}</strong><br>• CxP reconstruidas: <strong>${(preview.payables || []).length} (${fmtUsd(cxpPending)})</strong><br><br>¿Reemplazar datos actuales?`,
           () => {
             state = preview;
             if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
@@ -1845,8 +2041,8 @@
             ensureCategoriesSynced();
             applyFontScale();
             saveState();
-            if (currentRole) renderAll();
-            toast("Respaldo JSON importado y CxP sincronizadas");
+            renderAll();
+            toast("Respaldo JSON importado");
           }
         );
       } catch (err) {
