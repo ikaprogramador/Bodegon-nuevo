@@ -799,7 +799,10 @@
           <span>💳 Facturas por Pagar (Saldos y Abonos)</span>
           <div style="font-size:0.78rem;color:var(--muted);font-weight:600;">Se conservan automáticamente tras cada cierre semanal hasta quedar en $0.00</div>
         </div>
-        <button type="button" id="btnAddManualPayable" class="btn btn-primary btn-sm">➕ Cargar Saldo Anterior</button>
+        <div class="row-flex">
+          <button type="button" id="btnRecoverPayables" class="btn btn-amber btn-sm">🔎 Recuperar Saldos</button>
+          <button type="button" id="btnAddManualPayable" class="btn btn-primary btn-sm">➕ Cargar Saldo Anterior</button>
+        </div>
       </div>
       <div class="grid-3" id="payablesKpiGrid" style="margin-bottom:12px;"></div>
       <div class="filter-pills" id="payablesFilters">
@@ -1200,6 +1203,29 @@
   </div>
 </div>
 
+<!-- 5B. MODAL RECUPERAR SALDOS REALES (NAVEGADOR O RESPALDO .JSON) -->
+<div id="recoverPayablesModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h2 class="modal-title">🔎 Recuperar Saldos de Semanas Anteriores</h2>
+    <p style="margin:0 0 10px;font-size:0.84rem;color:var(--light);">
+      Busca facturas a crédito y saldos pendientes guardados en versiones anteriores de tu navegador o dentro de un archivo de respaldo <code>.JSON</code>, <strong>sin borrar ni modificar tu inventario actual</strong>.
+    </p>
+    <div class="row-flex" style="margin-bottom:10px;">
+      <button type="button" id="btnRescanBrowserCxp" class="btn btn-primary btn-sm">🔄 Escanear Navegador</button>
+      <label class="btn btn-amber btn-sm" style="cursor:pointer;">
+        📂 Extraer desde Respaldo .JSON
+        <input type="file" id="recoverCxpJsonInput" accept=".json,application/json" style="display:none;">
+      </label>
+    </div>
+    <div id="recoverPayablesSummary" class="banner banner-blue" style="margin-bottom:10px;"></div>
+    <div id="recoverPayablesList" style="max-height:320px;overflow-y:auto;"></div>
+    <div class="row-flex" style="margin-top:12px;">
+      <button type="button" id="btnRecoverCxpCancel" class="btn" style="flex:1;">Cerrar</button>
+      <button type="button" id="btnRecoverCxpApply" class="btn btn-success" style="flex:1.5;">✅ Recuperar Seleccionadas</button>
+    </div>
+  </div>
+</div>
+
 <!-- 6. MODAL CIERRE SEMANAL -->
 <div id="closeWeekModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
@@ -1469,55 +1495,337 @@
   }
 
   /* ==================== CXP HELPERS + ARRASTRE BLINDADO ==================== */
-  function getPayableTotal(cxp) { return parseFlexNum(cxp.totalUsd != null ? cxp.totalUsd : cxp.total, 0); }
-  function getPayablePaid(cxp) {
-    if (Array.isArray(cxp.payments)) return cxp.payments.reduce(function (s, p) { return s + parseFlexNum(p.amount, 0); }, 0);
-    return parseFlexNum(cxp.paidUsd != null ? cxp.paidUsd : cxp.paid, 0);
+  var recoveredPayablesCache = [];
+
+  function stripAccents(s) {
+    var str = String(s == null ? "" : s);
+    return str.normalize ? str.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : str;
   }
+
+  function isCreditPaymentType(pt) {
+    var u = stripAccents(pt).toUpperCase().trim();
+    return u.indexOf("CRED") !== -1 || u.indexOf("ABONO") !== -1 || u.indexOf("PARCIAL") !== -1 ||
+      u.indexOf("PEND") !== -1 || u.indexOf("POR PAGAR") !== -1 || u.indexOf("FIAD") !== -1;
+  }
+
+  function getPayableTotal(cxp) {
+    if (!cxp) return 0;
+    var v = cxp.totalUsd != null ? cxp.totalUsd
+      : (cxp.total != null ? cxp.total
+      : (cxp.totalAmount != null ? cxp.totalAmount
+      : (cxp.amountUsd != null ? cxp.amountUsd
+      : (cxp.amount != null ? cxp.amount : cxp.monto))));
+    return parseFlexNum(v, 0);
+  }
+
+  function getPayablePaid(cxp) {
+    if (!cxp) return 0;
+    var arr = Array.isArray(cxp.payments) ? cxp.payments : (Array.isArray(cxp.abonos) ? cxp.abonos : null);
+    var sumArr = arr ? arr.reduce(function (s, p) {
+      var a = p && (p.amount != null ? p.amount : (p.monto != null ? p.monto : p.usd));
+      return s + parseFlexNum(a, 0);
+    }, 0) : 0;
+    var flat = parseFlexNum(
+      cxp.paidUsd != null ? cxp.paidUsd
+        : (cxp.paid != null ? cxp.paid
+        : (cxp.abonado != null ? cxp.abonado
+        : (cxp.paidAmount != null ? cxp.paidAmount : cxp.abonoInicial))),
+      0
+    );
+    return Math.max(sumArr, flat);
+  }
+
   function getPayableBalance(cxp) { return Math.max(0, Number((getPayableTotal(cxp) - getPayablePaid(cxp)).toFixed(2))); }
   function getTotalPayablesBalance() { return state.payables.reduce(function (s, c) { return s + getPayableBalance(c); }, 0); }
 
-  function syncAndCarryOverPayables() {
-    if (!Array.isArray(state.payables)) state.payables = [];
-    var seenIds = {};
-    state.payables = state.payables.map(function (raw) {
-      var total = Number(getPayableTotal(raw).toFixed(2));
-      var pays = Array.isArray(raw.payments) ? raw.payments : [];
-      var paid = Number(pays.reduce(function (s, p) { return s + parseFlexNum(p.amount, 0); }, 0).toFixed(2));
-      var bal = Math.max(0, Number((total - paid).toFixed(2)));
-      var origin = raw.originWeek || state.weekCode;
-      if (raw.invoiceId) seenIds[raw.invoiceId] = true;
-      return {
-        id: raw.id || sanitizeId("cxp"),
-        invoiceId: raw.invoiceId || null,
-        supplier: raw.supplier || "Proveedor General",
-        invoiceNo: raw.invoiceNo || "S/N",
-        date: raw.date || todayIso(),
-        dueDate: raw.dueDate || "",
-        originWeek: origin,
-        totalUsd: total,
-        payments: pays,
-        paid: paid,
-        balance: bal,
-        carriedOver: Boolean(raw.carriedOver || (origin !== state.weekCode && bal > 0.005)),
-        note: raw.note || ""
-      };
-    });
+  function normalizePayableRecord(raw, fallbackWeek, sourceLabel) {
+    if (!raw || typeof raw !== "object") return null;
+    var total = Number(getPayableTotal(raw).toFixed(2));
+    if (total <= 0.005) return null;
 
-    (state.invoices || []).forEach(function (inv) {
-      var pt = String(inv.payType || "").toUpperCase();
-      if ((pt === "CREDITO" || pt === "CREDITO_ABONO") && inv.id && !seenIds[inv.id]) {
-        seenIds[inv.id] = true;
-        var tot = Number(parseFlexNum(inv.totalUsd, 0).toFixed(2));
-        if (tot > 0.005) {
-          state.payables.push({
-            id: sanitizeId("cxp"), invoiceId: inv.id, supplier: inv.supplier || "Proveedor",
-            invoiceNo: inv.invoiceNo || "S/N", date: inv.date || todayIso(), dueDate: inv.dueDate || "",
-            originWeek: state.weekCode, totalUsd: tot, payments: [], paid: 0, balance: tot, carriedOver: false, note: ""
-          });
+    var rawPays = Array.isArray(raw.payments) ? raw.payments : (Array.isArray(raw.abonos) ? raw.abonos : []);
+    var pays = rawPays.map(function (p) {
+      var amt = Number(parseFlexNum(p && (p.amount != null ? p.amount : (p.monto != null ? p.monto : p.usd)), 0).toFixed(2));
+      if (amt <= 0.005) return null;
+      return {
+        id: (p && p.id) || sanitizeId("abn"),
+        date: (p && (p.date || p.fecha)) || raw.date || todayIso(),
+        weekCode: (p && (p.weekCode || p.semana)) || fallbackWeek || state.weekCode,
+        amount: amt,
+        method: (p && (p.method || p.source || p.tipo)) || "Efectivo Caja",
+        note: (p && (p.note || p.nota || p.ref)) || ""
+      };
+    }).filter(Boolean);
+
+    var sumPays = Number(pays.reduce(function (s, p) { return s + p.amount; }, 0).toFixed(2));
+    var flatPaid = Number(parseFlexNum(
+      raw.paidUsd != null ? raw.paidUsd
+        : (raw.paid != null ? raw.paid
+        : (raw.abonado != null ? raw.abonado
+        : (raw.paidAmount != null ? raw.paidAmount : raw.abonoInicial))),
+      0
+    ).toFixed(2));
+
+    var explicitBalRaw = raw.balance != null ? raw.balance : (raw.saldo != null ? raw.saldo : (raw.pendingUsd != null ? raw.pendingUsd : raw.pending));
+    var explicitBal = explicitBalRaw != null ? Number(parseFlexNum(explicitBalRaw, total).toFixed(2)) : null;
+
+    if (flatPaid > sumPays + 0.005) {
+      var diffPaid = Number(Math.min(total - sumPays, flatPaid - sumPays).toFixed(2));
+      if (diffPaid > 0.005) {
+        pays.push({
+          id: sanitizeId("abn"),
+          date: raw.date || todayIso(),
+          weekCode: raw.originWeek || raw.weekCode || fallbackWeek || "Anterior",
+          amount: diffPaid,
+          method: "Abono previo",
+          note: "Abono previo preservado"
+        });
+        sumPays = Number((sumPays + diffPaid).toFixed(2));
+      }
+    } else if (sumPays <= 0.005 && explicitBal != null && explicitBal >= 0 && explicitBal < total - 0.005) {
+      var inferredPaid = Number((total - explicitBal).toFixed(2));
+      if (inferredPaid > 0.005) {
+        pays.push({
+          id: sanitizeId("abn"),
+          date: raw.date || todayIso(),
+          weekCode: raw.originWeek || raw.weekCode || fallbackWeek || "Anterior",
+          amount: inferredPaid,
+          method: "Abono previo",
+          note: "Saldo previo preservado"
+        });
+        sumPays = inferredPaid;
+      }
+    }
+
+    var bal = Math.max(0, Number((total - sumPays).toFixed(2)));
+    var origin = raw.originWeek || raw.weekCode || raw.semana || fallbackWeek || state.weekCode;
+    return {
+      id: raw.id || sanitizeId("cxp"),
+      invoiceId: raw.invoiceId || null,
+      supplier: raw.supplier || raw.proveedor || raw.vendor || "Proveedor General",
+      invoiceNo: raw.invoiceNo || raw.factura || raw.number || raw.ref || "S/N",
+      date: raw.date || raw.fecha || todayIso(),
+      dueDate: raw.dueDate || raw.vencimiento || "",
+      originWeek: origin,
+      totalUsd: total,
+      payments: pays,
+      paid: sumPays,
+      balance: bal,
+      carriedOver: Boolean(raw.carriedOver || (origin !== state.weekCode && bal > 0.005)),
+      note: raw.note || raw.nota || "",
+      _source: sourceLabel || ""
+    };
+  }
+
+  function payableSig(cxp) {
+    return normName(cxp.supplier) + "::" + normName(cxp.invoiceNo) + "::" + Number(getPayableTotal(cxp)).toFixed(2);
+  }
+
+  function extractPayablesFromStateObj(rawObj, sourceLabel, skipSeed) {
+    if (!rawObj || typeof rawObj !== "object") return [];
+    var obj = (rawObj.state && typeof rawObj.state === "object") ? rawObj.state : rawObj;
+    var wk = obj.weekCode || "Anterior";
+    var found = [];
+    var byInvId = {};
+    var bySig = {};
+
+    function addCandidate(rec) {
+      if (!rec) return;
+      if (skipSeed && rec.id === "cxp_seed_1") return;
+      var sig = payableSig(rec);
+      var existing = (rec.invoiceId && byInvId[rec.invoiceId]) || bySig[sig];
+      if (existing) {
+        if (rec.paid > existing.paid + 0.005 || (rec.paid === existing.paid && rec.payments.length > existing.payments.length)) {
+          existing.payments = rec.payments;
+          existing.paid = rec.paid;
+          existing.balance = rec.balance;
+          existing.carriedOver = existing.carriedOver || rec.carriedOver;
         }
+        return;
+      }
+      found.push(rec);
+      if (rec.invoiceId) byInvId[rec.invoiceId] = rec;
+      bySig[sig] = rec;
+    }
+
+    var arrKeys = ["payables", "cxp", "accountsPayable", "creditInvoices", "facturasPorPagar", "pendingPayables", "carryOverPayables", "carriedPayables", "supplierPayables", "debts"];
+    arrKeys.forEach(function (k) {
+      if (Array.isArray(obj[k])) {
+        obj[k].forEach(function (item) { addCandidate(normalizePayableRecord(item, wk, sourceLabel)); });
       }
     });
+
+    function pullFromInvoices(invList, invWeek) {
+      if (!Array.isArray(invList)) return;
+      invList.forEach(function (inv) {
+        if (!inv || typeof inv !== "object") return;
+        var pt = inv.payType || inv.paymentType || inv.condicion || inv.tipoPago || "";
+        var isCred = isCreditPaymentType(pt) || inv.isCredit === true || parseFlexNum(inv.balance || inv.saldo || inv.pendingUsd, 0) > 0.005;
+        if (!isCred) return;
+        addCandidate(normalizePayableRecord({
+          id: sanitizeId("cxp"),
+          invoiceId: inv.id || null,
+          supplier: inv.supplier || inv.proveedor || "Proveedor General",
+          invoiceNo: inv.invoiceNo || inv.factura || inv.ref || "S/N",
+          date: inv.date || inv.fecha || todayIso(),
+          dueDate: inv.dueDate || "",
+          originWeek: inv.weekCode || invWeek || wk,
+          totalUsd: getPayableTotal(inv),
+          paidUsd: getPayablePaid(inv),
+          balance: inv.balance != null ? inv.balance : inv.saldo,
+          payments: Array.isArray(inv.payments) ? inv.payments : [],
+          carriedOver: (inv.weekCode || invWeek || wk) !== state.weekCode,
+          note: inv.note || ""
+        }, invWeek || wk, sourceLabel));
+      });
+    }
+
+    pullFromInvoices(obj.invoices, wk);
+    if (Array.isArray(obj.history)) {
+      obj.history.forEach(function (h) {
+        if (!h || typeof h !== "object") return;
+        var hWk = h.weekCode || "Anterior";
+        arrKeys.forEach(function (k) {
+          if (Array.isArray(h[k])) {
+            h[k].forEach(function (item) { addCandidate(normalizePayableRecord(item, hWk, sourceLabel + " (" + hWk + ")")); });
+          }
+        });
+        pullFromInvoices(h.invoices, hWk);
+      });
+    }
+    return found;
+  }
+
+  function scanAllStorageForPayables(onlyUnpaid) {
+    var collected = [];
+    var byInvId = {};
+    var bySig = {};
+
+    function mergeList(list) {
+      list.forEach(function (rec) {
+        if (onlyUnpaid && rec.balance <= 0.005) return;
+        var sig = payableSig(rec);
+        var ex = (rec.invoiceId && byInvId[rec.invoiceId]) || bySig[sig];
+        if (ex) {
+          if (rec.paid > ex.paid + 0.005 || (rec.paid === ex.paid && rec.payments.length > ex.payments.length)) {
+            ex.payments = rec.payments;
+            ex.paid = rec.paid;
+            ex.balance = rec.balance;
+            ex._source = rec._source;
+          }
+          return;
+        }
+        collected.push(rec);
+        if (rec.invoiceId) byInvId[rec.invoiceId] = rec;
+        bySig[sig] = rec;
+      });
+    }
+
+    try {
+      var len = window.localStorage.length;
+      for (var i = 0; i < len; i++) {
+        var k = window.localStorage.key(i);
+        if (!k) continue;
+        var raw = window.localStorage.getItem(k);
+        if (!raw || raw.charAt(0) !== "{") continue;
+        try {
+          var parsed = JSON.parse(raw);
+          mergeList(extractPayablesFromStateObj(parsed, "Navegador (" + k + ")", true));
+        } catch (e1) {}
+      }
+    } catch (e2) {}
+
+    return collected.sort(function (a, b) { return b.balance - a.balance; });
+  }
+
+  function mergePayablesIntoState(candidates, removeSeed) {
+    if (!Array.isArray(state.payables)) state.payables = [];
+    var added = 0, updated = 0;
+    var existingByInv = {}, existingBySig = {};
+    state.payables.forEach(function (c) {
+      if (c.invoiceId) existingByInv[c.invoiceId] = c;
+      existingBySig[payableSig(c)] = c;
+    });
+
+    candidates.forEach(function (rec) {
+      if (!rec || rec.id === "cxp_seed_1") return;
+      var clean = normalizePayableRecord(rec, rec.originWeek || "Anterior", "");
+      if (!clean) return;
+      delete clean._source;
+      if (clean.originWeek !== state.weekCode && clean.balance > 0.005) clean.carriedOver = true;
+
+      var sig = payableSig(clean);
+      var ex = (clean.invoiceId && existingByInv[clean.invoiceId]) || existingBySig[sig];
+      if (ex) {
+        if (clean.paid > getPayablePaid(ex) + 0.005) {
+          ex.payments = clean.payments;
+          ex.paid = clean.paid;
+          ex.balance = clean.balance;
+          updated++;
+        }
+      } else {
+        state.payables.unshift(clean);
+        if (clean.invoiceId) existingByInv[clean.invoiceId] = clean;
+        existingBySig[sig] = clean;
+        added++;
+      }
+    });
+
+    if (removeSeed && (added > 0 || state.payables.some(function (c) { return c.id !== "cxp_seed_1"; }))) {
+      state.payables = state.payables.filter(function (c) { return c.id !== "cxp_seed_1"; });
+    }
+    return { added: added, updated: updated };
+  }
+
+  function syncAndCarryOverPayables() {
+    if (!Array.isArray(state.payables)) state.payables = [];
+    var merged = extractPayablesFromStateObj(state, "", false);
+    if (merged.some(function (c) { return c.id !== "cxp_seed_1"; })) {
+      merged = merged.filter(function (c) { return c.id !== "cxp_seed_1"; });
+    }
+    state.payables = merged.map(function (c) {
+      delete c._source;
+      return c;
+    });
+  }
+
+  function renderRecoverPayablesList(list, sourceTitle) {
+    recoveredPayablesCache = list || [];
+    var existingSigs = {};
+    state.payables.forEach(function (c) {
+      if (c.id !== "cxp_seed_1") existingSigs[payableSig(c)] = true;
+    });
+
+    if (!recoveredPayablesCache.length) {
+      $("recoverPayablesSummary").className = "banner banner-amber";
+      $("recoverPayablesSummary").innerHTML = "ℹ️ No se encontraron facturas por pagar en " + escHtml(sourceTitle || "el navegador") + ". Si tienes un respaldo <code>.JSON</code> de la semana pasada, usa el botón <strong>📂 Extraer desde Respaldo .JSON</strong>.";
+      $("recoverPayablesList").innerHTML = "";
+      return;
+    }
+
+    var totalBal = recoveredPayablesCache.reduce(function (s, c) { return s + c.balance; }, 0);
+    $("recoverPayablesSummary").className = "banner banner-green";
+    $("recoverPayablesSummary").innerHTML = "✅ Se encontraron <strong>" + recoveredPayablesCache.length + " factura(s)</strong> en " + escHtml(sourceTitle || "versiones anteriores") + " • Saldo pendiente total: <strong>" + fmtUsd(totalBal) + "</strong>.";
+
+    $("recoverPayablesList").innerHTML = recoveredPayablesCache.map(function (c, idx) {
+      var already = Boolean(existingSigs[payableSig(c)]);
+      var checked = !already && c.balance > 0.005 ? "checked" : "";
+      return '<label class="check-row" style="align-items:flex-start;">' +
+        '<input type="checkbox" class="rec-cxp-chk" data-idx="' + idx + '" ' + checked + '>' +
+        '<div style="flex:1;">' +
+          '<div><strong>' + escHtml(c.supplier) + '</strong> • #' + escHtml(c.invoiceNo) + ' ' +
+            (already ? '<span class="badge badge-blue">Ya cargada</span>' : (c.balance > 0.005 ? '<span class="badge badge-red">Saldo: ' + fmtUsd(c.balance) + '</span>' : '<span class="badge badge-green">Pagada</span>')) +
+          '</div>' +
+          '<div style="font-size:0.78rem;color:var(--muted);">Total: ' + fmtUsd(c.totalUsd) + ' • Abonado: ' + fmtUsd(c.paid) + ' • Sem: ' + escHtml(c.originWeek) + ' • ' + escHtml(c._source || "") + '</div>' +
+        '</div>' +
+      '</label>';
+    }).join("");
+  }
+
+  function openRecoverPayablesModal() {
+    var found = scanAllStorageForPayables(false);
+    renderRecoverPayablesList(found, "el navegador");
+    $("recoverPayablesModal").classList.add("open");
   }
 
   /* ==================== LOAD STATE + MIGRACIÓN + LIMPIEZA BLOQUEO ==================== */
@@ -1573,6 +1881,18 @@
         }
       } catch (e) {
         state = createDefaultState();
+      }
+    }
+
+    // Recuperación automática de saldos reales desde claves anteriores del navegador si solo existe el ejemplo o está vacío
+    var hasRealPayables = state.payables.some(function (c) { return c.id !== "cxp_seed_1"; });
+    if (!hasRealPayables) {
+      var legacyFound = scanAllStorageForPayables(true);
+      if (legacyFound.length > 0) {
+        var res = mergePayablesIntoState(legacyFound, true);
+        if (res.added > 0) {
+          logAudit("Recuperación Automática CxP", "Recuperadas " + res.added + " factura(s) con saldo desde versiones anteriores");
+        }
       }
     }
 
@@ -2867,8 +3187,50 @@
         date: $("mpDate").value || todayIso(), dueDate: "", originWeek: orig, totalUsd: tot,
         payments: pays, carriedOver: true, note: ($("mpNote").value || "").trim()
       });
+      state.payables = state.payables.filter(function (c) { return c.id !== "cxp_seed_1"; });
       $("manualPayableModal").classList.remove("open");
       saveState(); renderAll(); showToast("✅ Saldo anterior cargado", "ok");
+    });
+
+    // Recuperar Saldos Reales (Navegador o Respaldo .JSON sin tocar inventario)
+    $("btnRecoverPayables").addEventListener("click", openRecoverPayablesModal);
+    $("btnRescanBrowserCxp").addEventListener("click", function () {
+      var found = scanAllStorageForPayables(false);
+      renderRecoverPayablesList(found, "el navegador");
+      showToast("🔎 Escaneo de navegador completado", "ok");
+    });
+    $("recoverCxpJsonInput").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(reader.result);
+          var found = extractPayablesFromStateObj(parsed, "Archivo " + f.name, true);
+          renderRecoverPayablesList(found, "el respaldo " + f.name);
+        } catch (err) {
+          showToast("❌ Error leyendo archivo .JSON", "err");
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+    $("btnRecoverCxpCancel").addEventListener("click", function () { $("recoverPayablesModal").classList.remove("open"); });
+    $("btnRecoverCxpApply").addEventListener("click", function () {
+      var chks = $("recoverPayablesList").querySelectorAll(".rec-cxp-chk");
+      var selected = [];
+      for (var i = 0; i < chks.length; i++) {
+        if (chks[i].checked) {
+          var idx = parseInt(chks[i].getAttribute("data-idx"), 10);
+          if (recoveredPayablesCache[idx]) selected.push(recoveredPayablesCache[idx]);
+        }
+      }
+      if (!selected.length) { showToast("⚠️ Marca al menos una factura para recuperar", "warn"); return; }
+      var res = mergePayablesIntoState(selected, true);
+      $("recoverPayablesModal").classList.remove("open");
+      logAudit("Recuperación CxP", "Importadas " + res.added + " factura(s), actualizadas " + res.updated);
+      saveState(); renderAll();
+      showToast("✅ Recuperadas " + res.added + " factura(s) con saldo real", "ok");
     });
 
     // Mermas y Promos FIFO
