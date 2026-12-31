@@ -12,24 +12,21 @@
     --bg: #0b0f17;
     --card: #131a26;
     --card-2: #1a2436;
-    --border: #2a364d;
+    --border: #263246;
     --text: #f8fafc;
-    --muted: #cbd5e1;
-    --dim: #94a3b8;
+    --muted: #94a3b8;
+    --light-muted: #cbd5e1;
     --green: #22c55e;
     --green-bg: rgba(34, 197, 94, 0.16);
     --amber: #f59e0b;
     --amber-bg: rgba(245, 158, 11, 0.16);
     --red: #ef4444;
     --red-bg: rgba(239, 68, 68, 0.18);
-    --blue: #38bdf8;
-    --blue-bg: rgba(56, 189, 248, 0.16);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59, 130, 246, 0.18);
     --radius: 14px;
     --font-base: 17px;
   }
-
-  html.font-lg { --font-base: 19px; }
-  html.font-xl { --font-base: 21px; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -54,7 +51,7 @@
     color: #fee2e2;
     padding: 12px 14px;
     border-bottom: 2px solid #ef4444;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 800;
   }
 
@@ -75,17 +72,17 @@
 
   .pin-box {
     width: 100%;
-    max-width: 400px;
+    max-width: 410px;
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 20px;
     padding: 20px 18px;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
   }
 
   .pin-brand { font-size: 1.25rem; font-weight: 900; margin: 0 0 4px; color: var(--text); }
-  .pin-sub { font-size: 0.88rem; color: var(--muted); margin: 0 0 12px; }
+  .pin-sub { font-size: 0.86rem; color: var(--light-muted); margin: 0 0 12px; }
 
   .pin-dots {
     display: flex;
@@ -100,7 +97,7 @@
     border: 2px solid var(--blue);
     background: transparent;
   }
-  .pin-dot.filled { background: var(--blue); box-shadow: 0 0 10px rgba(56, 189, 248, 0.65); }
+  .pin-dot.filled { background: var(--blue); box-shadow: 0 0 10px rgba(59, 130, 246, 0.7); }
 
   .pin-msg {
     min-height: 24px;
@@ -128,17 +125,17 @@
     touch-action: manipulation;
   }
   .pin-key:active { transform: scale(0.96); background: #26344d; }
-  .pin-key.key-ok { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; font-size: 1.05rem; }
+  .pin-key.key-ok { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; font-size: 1rem; }
   .pin-key.key-del { background: #2b1d24; border-color: #7f1d1d; color: #fecaca; font-size: 1.15rem; }
 
   .pin-role-hint {
     margin-top: 14px;
     padding: 10px 12px;
     border-radius: 12px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px dashed rgba(56, 189, 248, 0.45);
-    font-size: 0.82rem;
-    color: #e0f2fe;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px dashed rgba(59, 130, 246, 0.45);
+    font-size: 0.8rem;
+    color: #dbeafe;
     text-align: left;
     line-height: 1.5;
   }
@@ -146,7 +143,7 @@
   /* ==================== CONTENEDOR PRINCIPAL ==================== */
   #appShell {
     display: none;
-    max-width: 980px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 10px 10px 64px;
   }
@@ -167,8 +164,8 @@
     flex-wrap: wrap;
   }
 
-  .brand-title { font-size: 1.12rem; font-weight: 900; margin: 0; }
-  .brand-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .brand-title { font-size: 1.1rem; font-weight: 900; margin: 0; }
+  .brand-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
   .header-actions {
     display: flex;
@@ -183,7 +180,7 @@
     gap: 5px;
     padding: 5px 10px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
     border: 1.5px solid var(--border);
     background: var(--card-2);
@@ -191,7 +188,7 @@
   }
   .pill-owner { border-color: var(--green); color: #86efac; background: var(--green-bg); }
   .pill-staff { border-color: var(--amber); color: #fde68a; background: var(--amber-bg); }
-  .pill-week { border-color: var(--blue); color: #bae6fd; background: var(--blue-bg); }
+  .pill-week { border-color: var(--blue); color: #bfdbfe; background: var(--blue-bg); }
 
   .font-switcher {
     display: inline-flex;
@@ -201,15 +198,15 @@
   }
   .font-btn {
     min-height: 38px;
-    padding: 4px 10px;
+    padding: 4px 11px;
     border: none;
     background: var(--card-2);
-    color: var(--muted);
-    font-weight: 800;
-    font-size: 0.8rem;
+    color: var(--text);
+    font-weight: 900;
+    font-size: 0.85rem;
     cursor: pointer;
   }
-  .font-btn.active { background: var(--blue); color: #0b0f17; }
+  .font-btn:active { background: var(--blue); color: #fff; }
 
   /* ==================== NAVEGACIÓN 2 COLUMNAS ==================== */
   #tabsBar {
@@ -225,7 +222,7 @@
     border-radius: 12px;
     border: 1.5px solid var(--border);
     background: var(--card);
-    color: var(--muted);
+    color: var(--light-muted);
     font-size: 0.9rem;
     font-weight: 800;
     cursor: pointer;
@@ -237,10 +234,10 @@
     touch-action: manipulation;
   }
   .tab-btn.active {
-    background: rgba(56, 189, 248, 0.18);
+    background: rgba(59, 130, 246, 0.22);
     border-color: var(--blue);
     color: #ffffff;
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
   }
 
   .tab-btn.tab-close-week {
@@ -254,10 +251,10 @@
     box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
   }
   .tab-close-badge {
-    background: rgba(0, 0, 0, 0.34);
+    background: rgba(0, 0, 0, 0.35);
     padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 800;
   }
 
@@ -289,36 +286,36 @@
     padding: 12px 14px;
     margin-bottom: 12px;
     font-weight: 800;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     border: 1.5px solid var(--border);
   }
-  .banner-red { background: rgba(127, 29, 29, 0.58); border-color: var(--red); color: #fee2e2; }
+  .banner-red { background: rgba(127, 29, 29, 0.6); border-color: var(--red); color: #fee2e2; }
   .banner-amber { background: rgba(120, 53, 15, 0.55); border-color: var(--amber); color: #fef3c7; }
   .banner-green { background: rgba(20, 83, 45, 0.55); border-color: var(--green); color: #dcfce7; }
-  .banner-blue { background: rgba(12, 74, 110, 0.55); border-color: var(--blue); color: #e0f2fe; }
+  .banner-blue { background: rgba(30, 58, 138, 0.45); border-color: var(--blue); color: #dbeafe; }
 
   .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  @media (min-width: 680px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
-  @media (max-width: 520px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  @media (min-width: 700px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 540px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
   .kpi {
     background: var(--card-2);
     border: 1.5px solid var(--border);
     border-radius: 12px;
-    padding: 12px;
+    padding: 11px 12px;
   }
-  .kpi-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 800; display: block; }
-  .kpi-val { font-size: 1.32rem; font-weight: 900; margin-top: 4px; color: var(--text); }
-  .kpi-sub { font-size: 0.76rem; color: var(--dim); margin-top: 3px; }
-  .text-green { color: #86efac !important; }
-  .text-amber { color: #fcd34d !important; }
-  .text-red { color: #fca5a5 !important; }
-  .text-blue { color: #7dd3fc !important; }
+  .kpi-lbl { font-size: 0.78rem; color: var(--light-muted); font-weight: 800; display: block; }
+  .kpi-val { font-size: 1.3rem; font-weight: 900; margin-top: 4px; color: var(--text); }
+  .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+  .text-green { color: #4ade80 !important; }
+  .text-amber { color: #fbbf24 !important; }
+  .text-red { color: #f87171 !important; }
+  .text-blue { color: #60a5fa !important; }
 
   .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 0.84rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  .field label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--light-muted); margin-bottom: 4px; }
 
   input, select, textarea {
     width: 100%;
@@ -328,7 +325,7 @@
     border: 1.5px solid var(--border);
     background: #0b0f17;
     color: var(--text);
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     font-weight: 700;
     outline: none;
     color-scheme: dark;
@@ -342,7 +339,7 @@
     border: 1.5px solid var(--border);
     background: var(--card-2);
     color: var(--text);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
@@ -354,7 +351,7 @@
   .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-sm { min-height: 40px; padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; }
-  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; color: #fff; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: transparent; color: #fff; }
   .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; color: #fff; }
   .btn-amber { background: linear-gradient(135deg, #d97706, #b45309); border-color: transparent; color: #fff; }
   .btn-danger { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: transparent; color: #fff; }
@@ -364,25 +361,77 @@
   .row-nowrap { display: flex; gap: 8px; align-items: stretch; }
   .row-nowrap > :first-child { flex: 1; }
 
+  /* ==================== PROGRESO Y FILTROS CXP ==================== */
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .filter-pill {
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: #0b0f17;
+    color: var(--light-muted);
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .filter-pill.active {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .prog-track {
+    width: 100%;
+    height: 10px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
   /* ==================== TABLAS ==================== */
   .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1.5px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--card); }
   th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-  th { background: var(--card-2); color: var(--muted); font-weight: 800; white-space: nowrap; }
+  th { background: var(--card-2); color: var(--light-muted); font-weight: 800; white-space: nowrap; }
   tr.row-pending { background: rgba(127, 29, 29, 0.36) !important; }
   tr.row-pending td:first-child { border-left: 4px solid var(--red); }
 
   .mini-input {
-    width: 68px !important;
+    width: 66px !important;
     min-height: 42px !important;
     padding: 6px 8px !important;
     text-align: center;
     font-weight: 800;
   }
 
+  .mini-field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .mini-lbl {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--light-muted);
+    line-height: 1;
+  }
+
   .badge {
     display: inline-block;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     font-size: 0.74rem;
     font-weight: 800;
@@ -390,7 +439,7 @@
   .badge-red { background: var(--red-bg); color: #fca5a5; border: 1px solid var(--red); }
   .badge-green { background: var(--green-bg); color: #86efac; border: 1px solid var(--green); }
   .badge-amber { background: var(--amber-bg); color: #fcd34d; border: 1px solid var(--amber); }
-  .badge-blue { background: var(--blue-bg); color: #7dd3fc; border: 1px solid var(--blue); }
+  .badge-blue { background: var(--blue-bg); color: #93c5fd; border: 1px solid var(--blue); }
 
   .check-row {
     display: flex;
@@ -402,6 +451,7 @@
     border: 1.5px solid var(--border);
     margin-bottom: 8px;
     cursor: pointer;
+    font-size: 0.88rem;
   }
   .check-row input[type="checkbox"] {
     width: 22px;
@@ -409,6 +459,21 @@
     min-height: 22px;
     margin: 0;
     flex-shrink: 0;
+  }
+
+  details.cxp-hist {
+    margin-top: 8px;
+    background: #131a26;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  details.cxp-hist summary {
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--light-muted);
+    outline: none;
   }
 
   /* ==================== MODALES Y TOAST ==================== */
@@ -460,7 +525,6 @@
   #toast.err { border-color: var(--red); background: #3b1116; }
   #toast.warn { border-color: var(--amber); background: #33220a; }
 
-  .owner-only { }
   body.role-staff .owner-only { display: none !important; }
 </style>
 </head>
@@ -495,8 +559,8 @@
       <button type="button" class="pin-key key-ok" data-k="ok">ENTRAR</button>
     </div>
     <div class="pin-role-hint">
-      <div><strong>👑 Propietario (PIN inicial 1234):</strong> Acceso total (Tablero, Balance, Compras, Parámetros y Cierre).</div>
-      <div style="margin-top:4px;"><strong>👤 Encargado (PIN inicial 0000):</strong> Conteo ciego, Mermas/Promos, Caja y Envases (oculta Tablero y Balance).</div>
+      <div><strong>👑 Propietario (PIN inicial 1234):</strong> Acceso completo (Tablero, Balance, Compras/CxP, Parámetros y Cierre).</div>
+      <div style="margin-top:4px;"><strong>👤 Encargado (PIN inicial 0000):</strong> Conteo ciego, Mermas, Caja y Envases.</div>
     </div>
   </div>
 </div>
@@ -506,48 +570,48 @@
   <header class="top-header">
     <div class="header-row">
       <div>
-        <h1 class="brand-title">🍺 Bodegón El Rincón del Ocho C.A.</h1>
-        <div class="brand-meta">Propietario: Lisandro Peralta • Operación 100% USD</div>
+        <h1 class="brand-title" id="hdrBizName">🍺 Bodegón El Rincón del Ocho C.A.</h1>
+        <div class="brand-meta" id="hdrBizOwner">Propiedad intelectual: Lisandro Peralta • Operación 100% USD</div>
       </div>
       <div class="header-actions">
         <span id="roleBadge" class="pill pill-owner">👑 Propietario</span>
-        <span id="weekBadge" class="pill pill-week">2026-S52</span>
+        <span id="weekBadge" class="pill pill-week">2026-S53</span>
         <div class="font-switcher" aria-label="Tamaño de letra">
-          <button type="button" class="font-btn active" data-fs="normal">A</button>
-          <button type="button" class="font-btn" data-fs="lg">A+</button>
-          <button type="button" class="font-btn" data-fs="xl">A++</button>
+          <button type="button" class="font-btn" id="btnFontMinus">A-</button>
+          <button type="button" class="font-btn" id="btnFontPlus">A+</button>
         </div>
-        <button type="button" id="btnLogout" class="btn btn-sm btn-danger">🔒 Salir</button>
+        <button type="button" id="btnLogout" class="btn btn-sm btn-danger">🔒 Bloquear</button>
       </div>
     </div>
   </header>
 
-  <!-- NAVEGACIÓN PRINCIPAL EN 2 COLUMNAS NUMERADAS -->
+  <div id="globalBackupBanner" class="banner banner-amber owner-only" style="display:none;">
+    ⚠️ Han pasado más de 7 días sin exportar un respaldo <code>.JSON</code>. Guarda tu copia de seguridad hoy en <strong>8. ⚙️ Parámetros</strong>.
+  </div>
+
+  <!-- NAVEGACIÓN PRINCIPAL EN 2 COLUMNAS -->
   <nav id="tabsBar">
     <button type="button" class="tab-btn owner-only active" data-tab="tablero">1. 📊 Tablero</button>
     <button type="button" class="tab-btn owner-only" data-tab="balance">2. 📈 Balance</button>
     <button type="button" class="tab-btn" data-tab="inventario">3. 📦 Inventario</button>
     <button type="button" class="tab-btn owner-only" data-tab="compras">4. 🛒 Compras</button>
-    <button type="button" class="tab-btn" data-tab="mermas">5. 💔 Mermas y Promos</button>
+    <button type="button" class="tab-btn" data-tab="mermas">5. 💔 Mermas</button>
     <button type="button" class="tab-btn" data-tab="caja">6. 💵 Caja y Gastos</button>
     <button type="button" class="tab-btn" data-tab="envases">7. 🍾 Envases</button>
     <button type="button" class="tab-btn owner-only" data-tab="parametros">8. ⚙️ Parámetros</button>
     <button type="button" id="btnNavCloseWeek" class="tab-btn tab-close-week owner-only">
-      🔒 Cierre Semanal <span id="navCloseWeekBadge" class="tab-close-badge">2026-S52</span>
+      🔒 Cierre Semanal <span id="navCloseWeekBadge" class="tab-close-badge">2026-S53</span>
     </button>
   </nav>
 
   <!-- ==================== 1. PESTAÑA TABLERO ==================== -->
   <section id="tab-tablero" class="tab-panel owner-only active">
-    <div id="tabBackupBanner" class="banner banner-amber" style="display:none;">
-      ⚠️ Han pasado más de 7 días sin exportar un respaldo <code>.JSON</code>. Guarda tu copia de seguridad hoy.
-    </div>
     <div id="tabPendingBanner" class="banner banner-red" style="display:none;"></div>
-    <div id="tabHealthBanner" class="banner banner-blue"></div>
+    <div id="tabHealthBanner" class="banner banner-green"></div>
 
     <div class="card">
       <div class="card-title">
-        <span>🎯 Meta Diaria y Días Operativos</span>
+        <span>🎯 Meta Diaria y Punto de Equilibrio</span>
         <select id="tabOpDaysSel" style="width:auto;min-height:40px;padding:4px 10px;">
           <option value="5">5 días / sem</option>
           <option value="6">6 días / sem</option>
@@ -558,17 +622,16 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📊 Indicadores Clave de la Semana</span></div>
+      <div class="card-title">
+        <span>📊 6 Indicadores Clave de la Semana</span>
+        <button type="button" id="btnCopyWaExec" class="btn btn-success btn-sm">📋 WhatsApp Ejecutivo</button>
+      </div>
       <div class="grid-3" id="tabKpiGrid"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>⚡ Accesos Rápidos</span></div>
-      <div class="grid-2">
-        <button type="button" class="btn btn-primary" data-jump="balance">2. 📈 Ir a Balance</button>
-        <button type="button" class="btn btn-amber" data-jump="inventario">3. 📦 Ir a Inventario</button>
-        <button type="button" class="btn btn-success" data-jump="compras">4. 🛒 Ir a Compras</button>
-        <button type="button" class="btn" id="btnQuickBackup">💾 Exportar Respaldo .JSON</button>
+      <div class="row-flex" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary btn-sm" data-jump="inventario">📦 Ir a Conteo</button>
+        <button type="button" class="btn btn-amber btn-sm" data-jump="compras">🛒 Compras / CxP</button>
+        <button type="button" class="btn btn-sm" data-jump="caja">💵 Caja y Gastos</button>
+        <button type="button" id="btnQuickBackup" class="btn btn-sm">💾 Respaldo .JSON</button>
       </div>
     </div>
   </section>
@@ -578,33 +641,28 @@
     <div class="card">
       <div class="card-title">
         <span>🧭 Análisis Financiero en 3 Pasos</span>
-        <select id="balOpDaysSel" style="width:auto;min-height:40px;padding:4px 10px;">
-          <option value="5">5 días</option>
-          <option value="6">6 días</option>
-          <option value="7">7 días</option>
-        </select>
+        <div class="row-flex">
+          <button type="button" id="btnBalBeerAdj" class="btn btn-amber btn-sm">🍺 Ajuste Cerveza</button>
+          <select id="balOpDaysSel" style="width:auto;min-height:40px;padding:4px 10px;">
+            <option value="5">5 días</option>
+            <option value="6">6 días</option>
+            <option value="7">7 días</option>
+          </select>
+        </div>
       </div>
       <div id="balance3Steps"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">
-        <span>💰 Los 4 Sobres Semanales de Efectivo</span>
-        <button type="button" id="btnBalBeerAdj" class="btn btn-amber btn-sm">🍺 Ajuste Cerveza</button>
-      </div>
+      <div class="card-title"><span>💰 Paso 3 — Los 4 Sobres Semanales de Efectivo</span></div>
       <div class="grid-4" id="balanceEnvelopes"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>📲 Resúmenes Limpios para WhatsApp</span></div>
-      <div class="grid-2">
-        <button type="button" id="btnCopyWaExec" class="btn btn-success">📋 Copiar Resumen Ejecutivo</button>
-        <button type="button" id="btnCopyWaShelf" class="btn btn-primary">📋 Copiar Cuadre Estante vs. Caja</button>
+      <div style="margin-top:12px;">
+        <button type="button" id="btnCopyWaBalance" class="btn btn-success btn-full">📋 Copiar Resumen de Balance para WhatsApp</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📜 Historial de Semanas Cerradas</span></div>
+      <div class="card-title"><span>📜 Comparativa e Historial de Cierres Semanales</span></div>
       <div id="balanceHistoryList"></div>
     </div>
   </section>
@@ -615,7 +673,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>📦 Inventario en Cajas (A → Z)</span>
+        <span>📦 Inventario en Cajas (Orden A → Z)</span>
         <div class="row-flex">
           <button type="button" id="btnInvBeerAdj" class="btn btn-amber btn-sm owner-only">🍺 Ajuste Cerveza</button>
           <button type="button" id="btnInvNewProd" class="btn btn-primary btn-sm owner-only">➕ Nuevo Artículo</button>
@@ -642,11 +700,33 @@
     </div>
   </section>
 
-  <!-- ==================== 4. PESTAÑA COMPRAS ==================== -->
+  <!-- ==================== 4. PESTAÑA COMPRAS + FACTURAS POR PAGAR ==================== -->
   <section id="tab-compras" class="tab-panel owner-only">
+    <!-- A. MÓDULO RESTAURADO: FACTURAS POR PAGAR (SALDOS Y ABONOS) -->
+    <div class="card" id="payablesCard" style="border-color:#3b82f6;">
+      <div class="card-title">
+        <div>
+          <span>💳 Facturas por Pagar (Saldos y Abonos — CxP)</span>
+          <div style="font-size:0.78rem;color:var(--muted);font-weight:600;">Se arrastran automáticamente semana a semana hasta liquidarlas</div>
+        </div>
+        <button type="button" id="btnAddManualPayable" class="btn btn-primary btn-sm">➕ Cargar Saldo Anterior / Factura Pendiente</button>
+      </div>
+
+      <div class="grid-3" id="payablesKpiGrid" style="margin-bottom:12px;"></div>
+
+      <div class="filter-pills" id="payablesFilters">
+        <button type="button" class="filter-pill active" data-cxp-filter="PENDING">🔴 Pendientes</button>
+        <button type="button" class="filter-pill" data-cxp-filter="PAID">🟢 Pagadas</button>
+        <button type="button" class="filter-pill" data-cxp-filter="ALL">📋 Todas</button>
+      </div>
+
+      <div id="payablesList"></div>
+    </div>
+
+    <!-- B. BORRADOR DE FACTURA MULTI-ARTÍCULO -->
     <div class="card">
       <div class="card-title"><span>🛒 Borrador de Factura de Compra</span></div>
-      <div class="grid-3">
+      <div class="grid-2">
         <div class="field">
           <label for="purchSupplier">Proveedor</label>
           <input type="text" id="purchSupplier" placeholder="Ej: Empresas Polar">
@@ -655,12 +735,29 @@
           <label for="purchInvoiceNo">N° Factura</label>
           <input type="text" id="purchInvoiceNo" placeholder="Ej: FAC-00125">
         </div>
+      </div>
+      <div class="grid-2">
         <div class="field">
-          <label for="purchPayType">Condición</label>
+          <label for="purchDate">Fecha Factura</label>
+          <input type="date" id="purchDate">
+        </div>
+        <div class="field">
+          <label for="purchPayType">Condición de Pago</label>
           <select id="purchPayType">
             <option value="CONTADO">Contado</option>
-            <option value="CREDITO">Crédito (CxP)</option>
+            <option value="CREDITO">Crédito / Por Pagar (CxP)</option>
           </select>
+        </div>
+      </div>
+
+      <div id="purchCreditBox" class="grid-2" style="display:none;background:#0b0f17;padding:10px;border-radius:10px;border:1px solid var(--amber);margin-bottom:10px;">
+        <div class="field" style="margin:0;">
+          <label for="purchInitPay">Abono Inicial ($ USD)</label>
+          <input type="text" inputmode="decimal" id="purchInitPay" placeholder="0.00">
+        </div>
+        <div class="field" style="margin:0;">
+          <label for="purchDueDate">Fecha de Vencimiento (opcional)</label>
+          <input type="date" id="purchDueDate">
         </div>
       </div>
 
@@ -672,19 +769,35 @@
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-2">
         <div class="field">
           <label for="draftBoxes">Cajas Compradas</label>
-          <input type="text" inputmode="decimal" id="draftBoxes" placeholder="Ej: 10">
+          <input type="text" inputmode="numeric" id="draftBoxes" placeholder="Ej: 10">
         </div>
         <div class="field">
-          <label for="draftCost">Costo / Caja ($ USD)</label>
-          <input type="text" inputmode="decimal" id="draftCost" placeholder="Ej: 27.50">
-        </div>
-        <div class="field" style="display:flex;align-items:flex-end;">
-          <button type="button" id="btnAddDraftItem" class="btn btn-amber btn-full">➕ Agregar</button>
+          <label for="draftUnits">Unidades Sueltas</label>
+          <input type="text" inputmode="numeric" id="draftUnits" placeholder="Ej: 0">
         </div>
       </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="draftCostMode">Costo Ingresado</label>
+          <select id="draftCostMode">
+            <option value="box">Por Caja</option>
+            <option value="unit">Por Unidad</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="draftCost" id="draftCostLabel">Costo / Caja ($ USD)</label>
+          <input type="text" inputmode="decimal" id="draftCost" placeholder="Ej: 27.50">
+        </div>
+        <div class="field">
+          <label for="draftPromoUnits">Unid. Promo ($0)</label>
+          <input type="text" inputmode="numeric" id="draftPromoUnits" placeholder="0">
+        </div>
+      </div>
+      <div id="draftLinePreview" style="font-size:0.84rem;color:#7dd3fc;font-weight:700;margin-bottom:8px;"></div>
+      <button type="button" id="btnAddDraftItem" class="btn btn-amber btn-full">➕ Agregar al Borrador</button>
 
       <div id="draftListWrap" style="margin-top:10px;"></div>
       <div class="row-flex" style="margin-top:10px;">
@@ -693,14 +806,36 @@
       </div>
     </div>
 
+    <!-- C. SUGERIDO DE COMPRAS -->
     <div class="card">
       <div class="card-title">
-        <span>📋 Sugerido de Compras por Proveedor</span>
-        <button type="button" id="btnWaAllRestock" class="btn btn-success btn-sm">📲 WhatsApp General</button>
+        <span>📦 Sugerido de Compras (Ventas vs. Stock Final)</span>
+        <button type="button" id="btnWaAllRestock" class="btn btn-success btn-sm">📲 Pedido General WhatsApp</button>
       </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="field" style="margin:0;">
+          <label for="restockSourceSel">Base de Ventas</label>
+          <select id="restockSourceSel">
+            <option value="closed">Última semana cerrada</option>
+            <option value="current">Conteo en curso (semana actual)</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label for="restockCoverSel">Cobertura / Colchón de Compra</label>
+          <select id="restockCoverSel">
+            <option value="1">1 semana exacta (100% ventas)</option>
+            <option value="1.2">1 semana + 20% colchón</option>
+            <option value="1.3">1 semana + 30% colchón</option>
+            <option value="1.5">1.5 semanas (150% ventas)</option>
+            <option value="2">2 semanas (200% ventas)</option>
+          </select>
+        </div>
+      </div>
+      <div id="restockInfoBanner" class="banner banner-blue" style="margin-bottom:12px;"></div>
       <div id="restockContainer"></div>
     </div>
 
+    <!-- D. FACTURAS PROCESADAS DE LA SEMANA -->
     <div class="card">
       <div class="card-title"><span>🧾 Facturas Procesadas de la Semana</span></div>
       <div id="invoicesList"></div>
@@ -767,7 +902,7 @@
     <div class="card">
       <div class="card-title">
         <span>💵 Entradas de Caja de la Semana ($ USD)</span>
-        <button type="button" id="btnCashBeerAdj" class="btn btn-amber btn-sm owner-only">🍺 Ajuste Cerveza</button>
+        <button type="button" id="btnCashBeerAdj" class="btn btn-amber btn-sm owner-only">🍺 Ajuste Semanal de Cerveza</button>
       </div>
       <div class="grid-2">
         <div class="field">
@@ -788,7 +923,7 @@
         </div>
       </div>
       <button type="button" id="btnSaveCash" class="btn btn-success btn-full">💾 Guardar Caja Semanal</button>
-      <div id="cashSummaryLine" style="margin-top:10px;font-weight:900;color:#86efac;"></div>
+      <div id="cashSummaryLine" style="margin-top:10px;font-weight:900;color:#4ade80;"></div>
     </div>
 
     <div class="card owner-only">
@@ -828,7 +963,7 @@
   <section id="tab-envases" class="tab-panel">
     <div id="retPendingBanner" class="banner banner-red" style="display:none;"></div>
     <div class="card">
-      <div class="card-title"><span>🍾 Control de Envases y Gaveras Retornables</span></div>
+      <div class="card-title"><span>🍾 Conciliación de Envases y Gaveras Retornables</span></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -840,13 +975,14 @@
               <th>Sal.</th>
               <th>Teórico</th>
               <th>Final</th>
+              <th>Dif. ($)</th>
               <th>Estado</th>
             </tr>
           </thead>
           <tbody id="returnablesBody"></tbody>
         </table>
       </div>
-      <div id="retValuationLine" style="margin-top:10px;font-weight:800;color:#7dd3fc;"></div>
+      <div id="retValuationLine" style="margin-top:10px;font-weight:800;color:#60a5fa;"></div>
     </div>
   </section>
 
@@ -854,19 +990,27 @@
   <section id="tab-parametros" class="tab-panel owner-only">
     <div class="card">
       <div class="card-title"><span>💾 Respaldo y Recuperación (.JSON)</span></div>
-      <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);" id="lastBackupInfo">Último respaldo: Nunca</p>
+      <p style="margin:0 0 10px;font-size:0.86rem;color:var(--light-muted);" id="lastBackupInfo">Último respaldo: Nunca</p>
       <div class="row-flex">
         <button type="button" id="btnExportJson" class="btn btn-primary">⬇️ Exportar Respaldo .JSON</button>
         <label class="btn btn-amber" style="cursor:pointer;">
-          ⬆️ Importar .JSON
+          ⬆️ Restaurar .JSON
           <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
         </label>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>⚙️ Parámetros Operativos</span></div>
+      <div class="card-title"><span>⚙️ Datos del Negocio y Parámetros</span></div>
       <div class="grid-2">
+        <div class="field">
+          <label for="cfgBizName">Nombre del Negocio</label>
+          <input type="text" id="cfgBizName">
+        </div>
+        <div class="field">
+          <label for="cfgBizOwner">Propietario</label>
+          <input type="text" id="cfgBizOwner">
+        </div>
         <div class="field">
           <label for="cfgOpDays">Días Operativos / Semana</label>
           <select id="cfgOpDays">
@@ -876,19 +1020,8 @@
           </select>
         </div>
         <div class="field">
-          <label for="cfgReservePct">% Sobre de Reserva (Contingencia)</label>
+          <label for="cfgReservePct">% Sobre de Reserva</label>
           <input type="text" inputmode="decimal" id="cfgReservePct" value="10">
-        </div>
-        <div class="field">
-          <label for="cfgCarryDisc">Descuento Caja para Llevar ($)</label>
-          <input type="text" inputmode="decimal" id="cfgCarryDisc" value="1.70">
-        </div>
-        <div class="field">
-          <label for="cfgBandRange">Banda Cerveza (Piso / Techo $)</label>
-          <div class="row-nowrap">
-            <input type="text" inputmode="decimal" id="cfgBandMin" value="30.00" placeholder="30.00">
-            <input type="text" inputmode="decimal" id="cfgBandMax" value="37.00" placeholder="37.00">
-          </div>
         </div>
       </div>
       <button type="button" id="btnSaveParams" class="btn btn-success">💾 Guardar Parámetros</button>
@@ -910,7 +1043,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🕵️ Bitácora de Auditoría (Últimos 50 eventos)</span></div>
+      <div class="card-title"><span>🕵️ Bitácora de Auditoría (Últimos 60 eventos)</span></div>
       <div id="auditLogList" style="max-height:300px;overflow-y:auto;font-size:0.82rem;"></div>
     </div>
   </section>
@@ -951,8 +1084,8 @@
         <input type="text" inputmode="numeric" id="prodInitBoxes" value="0">
       </div>
       <div class="field">
-        <label for="prodMinBoxes">Stock Mínimo (Cajas)</label>
-        <input type="text" inputmode="numeric" id="prodMinBoxes" value="5">
+        <label for="prodInitUnits">Stock Inicial (Unidades)</label>
+        <input type="text" inputmode="numeric" id="prodInitUnits" value="0">
       </div>
     </div>
     <div class="row-flex" style="margin-top:12px;">
@@ -962,11 +1095,89 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: REGISTRAR ABONO A FACTURA POR PAGAR ==================== -->
+<div id="payablePayModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h2 class="modal-title">💵 Registrar Abono a Proveedor</h2>
+    <div id="payableModalInfo" class="banner banner-blue" style="margin-bottom:12px;"></div>
+    <div class="field">
+      <label for="payableAmountInput">Monto a Abonar ($ USD)</label>
+      <div class="row-nowrap">
+        <input type="text" inputmode="decimal" id="payableAmountInput" placeholder="0.00">
+        <button type="button" id="btnPayableFull" class="btn btn-amber btn-sm">Liquidar Todo</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="payableSourceSel">Fuente del Dinero</label>
+        <select id="payableSourceSel">
+          <option value="Efectivo Caja">Efectivo Caja</option>
+          <option value="Pago Móvil / Banco">Pago Móvil / Banco</option>
+          <option value="Fondo Dueño">Fondo Dueño</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="payableNoteInput">Nota / Referencia</label>
+        <input type="text" id="payableNoteInput" placeholder="Ej: Ref 4821">
+      </div>
+    </div>
+    <label class="check-row">
+      <input type="checkbox" id="payableLogVarExp">
+      <span>Registrar también este abono en <strong>Gastos Variables</strong> de esta semana (si salió de caja)</span>
+    </label>
+    <div class="row-flex" style="margin-top:12px;">
+      <button type="button" id="btnPayableCancel" class="btn" style="flex:1;">Cancelar</button>
+      <button type="button" id="btnPayableSave" class="btn btn-success" style="flex:1.4;">✅ Guardar Abono</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CARGAR SALDO ANTERIOR / FACTURA PENDIENTE ==================== -->
+<div id="manualPayableModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h2 class="modal-title">➕ Cargar Saldo Anterior / Factura Pendiente</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label for="mpSupplier">Proveedor</label>
+        <input type="text" id="mpSupplier" placeholder="Ej: Empresas Polar">
+      </div>
+      <div class="field">
+        <label for="mpInvoiceNo">N° Factura / Referencia</label>
+        <input type="text" id="mpInvoiceNo" placeholder="Ej: FAC-ANT-01">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="mpTotal">Total Factura ($ USD)</label>
+        <input type="text" inputmode="decimal" id="mpTotal" placeholder="Ej: 450.00">
+      </div>
+      <div class="field">
+        <label for="mpPaid">Ya Abonado ($ USD, opcional)</label>
+        <input type="text" inputmode="decimal" id="mpPaid" placeholder="0.00">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="mpDate">Fecha Factura</label>
+        <input type="date" id="mpDate">
+      </div>
+      <div class="field">
+        <label for="mpDueDate">Vencimiento (opcional)</label>
+        <input type="date" id="mpDueDate">
+      </div>
+    </div>
+    <div class="row-flex" style="margin-top:12px;">
+      <button type="button" id="btnMpCancel" class="btn" style="flex:1;">Cancelar</button>
+      <button type="button" id="btnMpSave" class="btn btn-primary" style="flex:1.4;">💾 Guardar Factura Pendiente</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== MODAL: REVISIÓN DE PVP POR SUBIDA DE COSTO ==================== -->
 <div id="pvpReviewModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h2 class="modal-title">📈 Revisión de PVP por Subida de Costo</h2>
-    <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
+    <p style="margin:0 0 10px;font-size:0.86rem;color:var(--light-muted);">
       El costo de factura subió frente al costo anterior. El PVP sugerido conserva tu margen anterior sobre el costo nuevo de factura.
     </p>
     <div id="pvpReviewList"></div>
@@ -1002,7 +1213,7 @@
       </div>
     </div>
     <div class="field">
-      <label>Artículos en Banda de Cerveza (preseleccionados 36 u./caja):</label>
+      <label>Artículos en Banda de Cerveza (A → Z, preseleccionados 36 u./caja):</label>
       <div id="beerBandChecks" style="max-height:190px;overflow-y:auto;"></div>
     </div>
     <div id="beerAdjPreview" class="banner banner-blue" style="margin-top:8px;"></div>
@@ -1017,7 +1228,7 @@
 <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h2 class="modal-title" id="confirmTitle">Confirmar</h2>
-    <div id="confirmBody" style="font-size:0.92rem;color:var(--muted);margin-bottom:14px;"></div>
+    <div id="confirmBody" style="font-size:0.92rem;color:var(--light-muted);margin-bottom:14px;"></div>
     <div class="row-flex">
       <button type="button" id="btnConfirmCancel" class="btn" style="flex:1;">Cancelar</button>
       <button type="button" id="btnConfirmOk" class="btn btn-primary" style="flex:1.2;">Confirmar</button>
@@ -1043,8 +1254,9 @@
   };
 
   /* ==================== SAFE STORAGE + MIGRACIÓN ==================== */
-  var STORAGE_KEY = "bodegon_ocho_usd_v6";
+  var STORAGE_KEY = "bodegon_ocho_usd_v7";
   var LEGACY_STORAGE_KEYS = [
+    "bodegon_ocho_usd_v6",
     "bodegon_ocho_usd_v5",
     "bodegon_ocho_usd_v4",
     "bodegon_ocho_usd_v3",
@@ -1063,7 +1275,7 @@
     }
   };
 
-  /* ==================== HASH PIN PURO JS ==================== */
+  /* ==================== HASH PIN PURO JS (SIN crypto.subtle) ==================== */
   function safePinHash(pin) {
     var str = "OCHO_SALT_2026::" + String(pin || "");
     var h1 = 0x811c9dc5;
@@ -1107,6 +1319,10 @@
   function normName(s) {
     return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
   }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
   function getSortedProducts() {
     return state.products.slice().sort(function (a, b) {
       return String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" });
@@ -1134,7 +1350,7 @@
     t.textContent = msg;
     t.className = "show " + (type || "");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = ""; }, 3000);
+    toastTimer = setTimeout(function () { t.className = ""; }, 3200);
   }
 
   /* ==================== MODAL CONFIRMACIÓN ==================== */
@@ -1151,7 +1367,7 @@
     confirmCallback = null;
   }
 
-  /* ==================== CATÁLOGO DEMO REALISTA A-Z ==================== */
+  /* ==================== DATOS INICIALES REALISTAS ==================== */
   function createSeedProducts() {
     return [
       { id: "p_anis", name: "Anís Cartujo 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 78.00, price: 102.00, initBoxes: 3, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
@@ -1166,38 +1382,63 @@
     ];
   }
 
+  function createSeedPayables() {
+    return [
+      {
+        id: "cxp_seed_1",
+        invoiceId: "seed_1",
+        supplier: "Empresas Polar",
+        invoiceNo: "FAC-88412",
+        date: "2026-12-21",
+        dueDate: "2027-01-04",
+        totalUsd: 540.00,
+        payments: [
+          { id: "abn_s1", date: "2026-12-26", amount: 200.00, source: "Efectivo Caja", note: "Primer abono semanal" }
+        ]
+      },
+      {
+        id: "cxp_seed_2",
+        invoiceId: "seed_2",
+        supplier: "Licorera Central",
+        invoiceNo: "LC-3094",
+        date: "2026-12-24",
+        dueDate: "2027-01-07",
+        totalUsd: 336.00,
+        payments: []
+      }
+    ];
+  }
+
   function createDefaultState() {
     var prods = createSeedProducts();
+    var wk = getCurrentWeekCode();
     return {
-      weekCode: getCurrentWeekCode(),
+      bizName: "Bodegón El Rincón del Ocho C.A.",
+      bizOwner: "Lisandro Peralta",
+      weekCode: wk,
       operatingDays: 6,
       reservePct: 10,
+      restockCoverFactor: 1,
+      restockSource: "closed",
       ownerPinHash: safePinHash("1234"),
       staffPinHash: safePinHash("0000"),
       pinFails: 0,
       pinLockUntil: 0,
-      fontSize: "normal",
+      fontSizePx: 17,
       lastBackupAt: null,
       products: prods,
       invoices: [],
+      payables: createSeedPayables(),
       losses: [],
       promos: [],
-      cash: { usd: 0, pm: 0, pos: 0, zelle: 0 },
-      fixedExpenses: [
-        { id: "fx_1", desc: "Servicios / Internet / Local", amount: 60 },
-        { id: "fx_2", desc: "Nómina Semanal", amount: 90 }
-      ],
+      fixedExpenses: [],
       variableExpenses: [],
-      beerAdj: {
-        carryBoxes: 0,
-        carryDiscount: 1.70,
-        bandMin: 30.00,
-        bandMax: 37.00
-      },
+      cash: { usd: 0, pm: 0, pos: 0, zelle: 0 },
+      beerAdj: { carryBoxes: 0, carryDiscount: 1.70, bandMin: 30.00, bandMax: 37.00 },
       beerBandProductIds: prods.filter(function (p) { return p.unitsPerBox === 36; }).map(function (p) { return p.id; }),
       returnables: [
-        { id: "ret_polar", name: "Gavera Polar 36u", unitValue: 12.00, init: 36, recv: 0, ret: 0, final: 36, counted: false },
-        { id: "ret_zulia", name: "Gavera Zulia / Reg 36u", unitValue: 12.00, init: 14, recv: 0, ret: 0, final: 14, counted: false }
+        { id: "ret_polar", name: "Gavera Polar 222ml (36u)", unitValue: 12.00, init: 36, recv: 0, ret: 0, final: 36, counted: false },
+        { id: "ret_reg", name: "Gavera Regional / Zulia 222ml (36u)", unitValue: 12.00, init: 14, recv: 0, ret: 0, final: 14, counted: false }
       ],
       history: [],
       auditLog: []
@@ -1205,24 +1446,205 @@
   }
 
   var state = createDefaultState();
-  var currentRole = null; // "owner" | "staff"
+  var currentRole = null;
   var activeTab = "tablero";
   var draftItems = [];
-  var productModalSource = "inventario";
   var pendingPvpItems = [];
+  var productModalSource = "inventario";
+  var activePayableId = null;
+  var activeCxpFilter = "PENDING";
 
   function logAudit(action, detail) {
+    if (!Array.isArray(state.auditLog)) state.auditLog = [];
     state.auditLog.unshift({
       at: new Date().toLocaleString("es-VE"),
-      role: currentRole || "sistema",
       action: action,
-      detail: detail || ""
+      detail: detail
     });
-    if (state.auditLog.length > 100) state.auditLog.length = 100;
+    if (state.auditLog.length > 200) state.auditLog.length = 200;
+  }
+
+  function computeRestockPlan(m) {
+    var lastHist = state.history.length ? state.history[0] : null;
+    var histSoldMap = (lastHist && lastHist.soldByProduct) ? lastHist.soldByProduct : null;
+    var hasClosedSales = state.products.some(function (p) {
+      var closedU = p.lastWeekSoldU != null
+        ? parseFlexNum(p.lastWeekSoldU, 0)
+        : (histSoldMap && histSoldMap[p.id] != null ? parseFlexNum(histSoldMap[p.id], 0) : 0);
+      return closedU > 0;
+    });
+    var hasCurrentSales = m.rows.some(function (r) { return r.soldU > 0; });
+
+    var sourceUsed = state.restockSource || "closed";
+    if (sourceUsed === "closed" && !hasClosedSales && hasCurrentSales) {
+      sourceUsed = "current";
+    }
+
+    var coverFactor = Math.max(0.5, parseFlexNum(state.restockCoverFactor, 1));
+    var opDays = Math.max(1, parseInt(m.opDays, 10) || 6);
+    var bySup = {};
+    var totalNeedBoxes = 0;
+    var totalEstUsd = 0;
+
+    m.rows.forEach(function (r) {
+      var p = r.product;
+      var refSoldU = 0;
+      if (sourceUsed === "closed") {
+        refSoldU = p.lastWeekSoldU != null
+          ? parseFlexNum(p.lastWeekSoldU, 0)
+          : (histSoldMap && histSoldMap[p.id] != null ? parseFlexNum(histSoldMap[p.id], 0) : 0);
+      } else {
+        refSoldU = r.soldU;
+      }
+
+      var soldBoxes = refSoldU / r.upb;
+      if (soldBoxes <= 0.001) return;
+
+      var stockU = p.finalCounted ? r.finalU : r.availU;
+      var stockBoxes = stockU / r.upb;
+      var targetBoxes = soldBoxes * coverFactor;
+      var deficitBoxes = targetBoxes - stockBoxes;
+      var need = deficitBoxes > 0.05 ? Math.ceil(deficitBoxes) : 0;
+
+      if (need > 0) {
+        var sup = p.supplier || "General";
+        if (!bySup[sup]) bySup[sup] = [];
+        var dailyRate = soldBoxes / opDays;
+        var daysCover = dailyRate > 0 ? (stockBoxes / dailyRate) : 99;
+        var estCost = need * parseFlexNum(p.cost, 0);
+        bySup[sup].push({
+          p: p,
+          upb: r.upb,
+          soldBoxes: soldBoxes,
+          stockBoxes: stockBoxes,
+          targetBoxes: targetBoxes,
+          daysCover: daysCover,
+          need: need,
+          estCost: estCost
+        });
+        totalNeedBoxes += need;
+        totalEstUsd += estCost;
+      }
+    });
+
+    Object.keys(bySup).forEach(function (sup) {
+      bySup[sup].sort(function (a, b) {
+        return String(a.p.name || "").localeCompare(String(b.p.name || ""), "es", { sensitivity: "base" });
+      });
+    });
+
+    return {
+      sourceUsed: sourceUsed,
+      hasClosedSales: hasClosedSales,
+      hasCurrentSales: hasCurrentSales,
+      closedWeekCode: lastHist ? lastHist.weekCode : null,
+      coverFactor: coverFactor,
+      bySup: bySup,
+      totalNeedBoxes: totalNeedBoxes,
+      totalEstUsd: totalEstUsd
+    };
+  }
+
+  function renderRestockAndInvoices(m) {
+    var plan = computeRestockPlan(m);
+    if ($("restockSourceSel")) $("restockSourceSel").value = state.restockSource || "closed";
+    if ($("restockCoverSel")) $("restockCoverSel").value = String(plan.coverFactor);
+
+    var infoEl = $("restockInfoBanner");
+    if (infoEl) {
+      if (!plan.hasClosedSales && !plan.hasCurrentSales) {
+        infoEl.className = "banner banner-amber";
+        infoEl.innerHTML = "ℹ️ Aún no hay ventas de una semana cerrada ni conteo final registrado. Al cerrar tu primera semana (o contar el inventario final), el sugerido calculará qué pedir comparando <strong>Ventas de la semana cerrada vs. Stock final</strong>.";
+      } else if (plan.sourceUsed === "closed") {
+        infoEl.className = "banner banner-blue";
+        infoEl.innerHTML = "📊 Calculado según ventas reales de la semana cerrada <strong>" + escHtml(plan.closedWeekCode || "anterior") + "</strong> × <strong>" + Math.round(plan.coverFactor * 100) + "%</strong> frente a tu stock final/actual." +
+          (plan.totalNeedBoxes > 0 ? " Total sugerido: <strong>" + plan.totalNeedBoxes + " cajas</strong> (Est. <strong>" + fmtUsd(plan.totalEstUsd) + "</strong>)." : "");
+      } else {
+        infoEl.className = "banner banner-amber";
+        infoEl.innerHTML = "📊 Usando ventas del <strong>conteo en curso (" + escHtml(state.weekCode) + ")</strong> × <strong>" + Math.round(plan.coverFactor * 100) + "%</strong> vs. stock final" +
+          (!plan.hasClosedSales ? " (sin semana cerrada previa)." : ".") +
+          (plan.totalNeedBoxes > 0 ? " Total sugerido: <strong>" + plan.totalNeedBoxes + " cajas</strong> (Est. <strong>" + fmtUsd(plan.totalEstUsd) + "</strong>)." : "");
+      }
+    }
+
+    var sups = Object.keys(plan.bySup).sort(function (a, b) { return a.localeCompare(b, "es"); });
+    $("restockContainer").innerHTML = sups.length
+      ? sups.map(function (sup) {
+          var supEst = plan.bySup[sup].reduce(function (s, x) { return s + x.estCost; }, 0);
+          var lines = plan.bySup[sup].map(function (x) {
+            var covBadge = x.daysCover < 2
+              ? '<span class="badge badge-red">' + x.daysCover.toFixed(1) + ' d</span>'
+              : '<span class="badge badge-amber">' + x.daysCover.toFixed(1) + ' d</span>';
+            return '<li style="margin-bottom:6px;">' +
+              '<strong>' + escHtml(x.p.name) + '</strong> ' + covBadge + '<br>' +
+              '<span style="color:var(--muted);">Vendió: <strong>' + x.soldBoxes.toFixed(1) + ' cj</strong> • Stock final: <strong>' + x.stockBoxes.toFixed(1) + ' cj</strong></span> → ' +
+              'Pedir <strong class="text-amber">' + x.need + ' cj</strong> <span style="color:var(--muted);">(' + fmtUsd(x.estCost) + ')</span>' +
+            '</li>';
+          }).join("");
+          return '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
+            '<div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">' +
+              '<div><strong>🚚 ' + escHtml(sup) + '</strong> <span style="font-size:0.82rem;color:#7dd3fc;">(Est. ' + fmtUsd(supEst) + ')</span></div>' +
+              '<div class="row-flex">' +
+                '<button type="button" class="btn btn-sm btn-primary btn-load-sup" data-sup="' + escHtml(sup) + '">Cargar Borrador</button>' +
+                '<button type="button" class="btn btn-sm btn-success btn-wa-sup" data-sup="' + escHtml(sup) + '">📲 WhatsApp</button>' +
+              '</div>' +
+            '</div>' +
+            '<ul style="margin:0;padding-left:18px;font-size:0.86rem;color:var(--light-muted);">' + lines + '</ul></div>';
+        }).join("")
+      : '<div style="font-size:0.88rem;color:#86efac;">' +
+          ((!plan.hasClosedSales && !plan.hasCurrentSales)
+            ? '📭 Cierra una semana o registra tu conteo final para ver el sugerido de compras.'
+            : '✅ Tu stock final cubre las ventas de referencia (' + Math.round(plan.coverFactor * 100) + '%) en todos los artículos.') +
+        '</div>';
+
+    $("invoicesList").innerHTML = state.invoices.length
+      ? state.invoices.map(function (inv) {
+          var det = Array.isArray(inv.items) && inv.items.length
+            ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:0.8rem;color:var(--light-muted);">' +
+                inv.items.map(function (it) {
+                  var pRef = state.products.find(function (x) { return x.id === it.productId; });
+                  var upb = it.upb || (pRef ? Math.max(1, parseInt(pRef.unitsPerBox, 10) || 1) : 1);
+                  var totU = it.totalUnits != null
+                    ? Math.max(0, Math.round(parseFlexNum(it.totalUnits, 0)))
+                    : Math.max(0, Math.round(parseFlexNum(it.boxes, 0) * upb) + Math.round(parseFlexNum(it.units, 0)));
+                  var b = Math.floor(totU / upb);
+                  var u = totU % upb;
+                  return '• ' + escHtml(it.name || (pRef ? pRef.name : 'Artículo')) + ': <strong>' + escHtml(formatBoxUnit(b, u)) + '</strong>' +
+                    (it.promoUnits ? ' <span class="badge badge-amber">+' + it.promoUnits + 'u promo</span>' : '');
+                }).join('<br>') +
+              '</div>'
+            : '';
+          return '<div class="card" style="background:#0b0f17;margin-bottom:8px;padding:10px;">' +
+            '<div class="row-flex" style="justify-content:space-between;">' +
+              '<div><strong>' + escHtml(inv.supplier) + '</strong> • #' + escHtml(inv.invoiceNo) + ' <span class="badge badge-blue">' + escHtml(inv.payType) + '</span></div>' +
+              '<div class="row-flex"><strong>' + fmtUsd(inv.totalUsd) + '</strong>' +
+                '<button type="button" class="btn btn-sm btn-danger btn-del-inv" data-id="' + escHtml(inv.id) + '">🗑️</button>' +
+              '</div></div>' + det + '</div>';
+        }).join("")
+      : '<div style="font-size:0.86rem;color:var(--muted);">No hay facturas cargadas esta semana.</div>';
   }
 
   function saveState() {
     SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function getPayablePaid(cxp) {
+    if (Array.isArray(cxp.payments)) {
+      return cxp.payments.reduce(function (s, p) { return s + parseFlexNum(p.amount, 0); }, 0);
+    }
+    return parseFlexNum(cxp.paidUsd != null ? cxp.paidUsd : cxp.paid, 0);
+  }
+
+  function getPayableTotal(cxp) {
+    return parseFlexNum(cxp.totalUsd != null ? cxp.totalUsd : cxp.total, 0);
+  }
+
+  function getPayableBalance(cxp) {
+    return Math.max(0, Number((getPayableTotal(cxp) - getPayablePaid(cxp)).toFixed(2)));
+  }
+
+  function getTotalPayablesBalance() {
+    return state.payables.reduce(function (s, cxp) { return s + getPayableBalance(cxp); }, 0);
   }
 
   function loadState() {
@@ -1246,18 +1668,46 @@
             state.beerBandProductIds = state.products.filter(function (p) { return p.unitsPerBox === 36; }).map(function (p) { return p.id; });
           }
           if (!Array.isArray(state.returnables) || !state.returnables.length) state.returnables = def.returnables;
-          state.returnables.forEach(function (rt) {
-            if (rt.unitValue == null) rt.unitValue = 12.00;
-            if (typeof rt.counted !== "boolean") rt.counted = false;
-          });
           if (!Array.isArray(state.auditLog)) state.auditLog = [];
           if (!Array.isArray(state.history)) state.history = [];
-          if (!Array.isArray(state.invoices)) state.invoices = [];
+          if (!Array.isArray(state.invoices)) state.invoices = Array.isArray(state.purchases) ? state.purchases : [];
+          if (!Array.isArray(state.payables)) state.payables = [];
           if (!Array.isArray(state.losses)) state.losses = [];
           if (!Array.isArray(state.promos)) state.promos = [];
           if (!Array.isArray(state.fixedExpenses)) state.fixedExpenses = [];
           if (!Array.isArray(state.variableExpenses)) state.variableExpenses = [];
-          if (state.reservePct == null) state.reservePct = 10;
+          if (!state.restockCoverFactor || state.restockCoverFactor <= 0) state.restockCoverFactor = 1;
+          if (state.restockSource !== "closed" && state.restockSource !== "current") state.restockSource = "closed";
+
+          var lastClosedMap = (state.history.length && state.history[0] && state.history[0].soldByProduct)
+            ? state.history[0].soldByProduct
+            : null;
+          state.products.forEach(function (p) {
+            if (p.lastWeekSoldU == null) {
+              p.lastWeekSoldU = (lastClosedMap && lastClosedMap[p.id] != null)
+                ? Math.max(0, parseFlexNum(lastClosedMap[p.id], 0))
+                : 0;
+            }
+          });
+
+          // Migrar facturas a crédito de state.invoices / state.purchases si no están en state.payables
+          var srcInvs = state.invoices.concat(Array.isArray(state.purchases) ? state.purchases : []);
+          srcInvs.forEach(function (inv) {
+            if (!inv) return;
+            var isCred = String(inv.payType || inv.paymentType || "").toUpperCase() === "CREDITO";
+            if (isCred && !state.payables.some(function (x) { return x.invoiceId && x.invoiceId === inv.id; })) {
+              state.payables.push({
+                id: sanitizeId("cxp"),
+                invoiceId: inv.id,
+                supplier: inv.supplier || "Proveedor General",
+                invoiceNo: inv.invoiceNo || "S/N",
+                date: inv.date || todayIso(),
+                dueDate: inv.dueDate || "",
+                totalUsd: parseFlexNum(inv.totalUsd != null ? inv.totalUsd : inv.total, 0),
+                payments: []
+              });
+            }
+          });
           saveState();
         }
       } catch (e) {
@@ -1296,15 +1746,17 @@
       var upb = Math.max(1, parseInt(p.unitsPerBox, 10) || 1);
       var initU = Math.max(0, (parseInt(p.initBoxes, 10) || 0) * upb + (parseInt(p.initUnits, 10) || 0));
 
-      var boughtBoxes = 0;
+      var boughtU = 0;
       for (var j = 0; j < state.invoices.length; j++) {
         var inv = state.invoices[j];
         var items = Array.isArray(inv.items) ? inv.items : [];
         for (var k = 0; k < items.length; k++) {
-          if (items[k].productId === p.id) boughtBoxes += parseFlexNum(items[k].boxes, 0);
+          if (items[k].productId === p.id) {
+            if (items[k].totalUnits != null) boughtU += Math.max(0, Math.round(parseFlexNum(items[k].totalUnits, 0)));
+            else boughtU += Math.max(0, Math.round(parseFlexNum(items[k].boxes, 0) * upb) + Math.round(parseFlexNum(items[k].units, 0)));
+          }
         }
       }
-      var boughtU = Math.round(boughtBoxes * upb);
 
       var promoU = state.promos
         .filter(function (pr) { return pr.productId === p.id; })
@@ -1363,14 +1815,8 @@
       }
 
       rows.push({
-        product: p,
-        upb: upb,
-        availU: availU,
-        finalU: finalU,
-        soldU: soldU,
-        rowSales: rowSales,
-        rowCogs: rowCogs,
-        promoRemU: curPromoRemU
+        product: p, upb: upb, initU: initU, boughtU: boughtU, availU: availU, finalU: finalU,
+        soldU: soldU, rowSales: rowSales, rowCogs: rowCogs, promoRemU: curPromoRemU
       });
     }
 
@@ -1379,11 +1825,9 @@
     var fixedExpUsd = state.fixedExpenses.reduce(function (s, e) { return s + parseFlexNum(e.amount, 0); }, 0);
     var varExpUsd = state.variableExpenses.reduce(function (s, e) { return s + parseFlexNum(e.amount, 0); }, 0);
     var totalExpenses = fixedExpUsd + varExpUsd;
-
     var cashReported = parseFlexNum(state.cash.usd, 0) + parseFlexNum(state.cash.pm, 0) +
                        parseFlexNum(state.cash.pos, 0) + parseFlexNum(state.cash.zelle, 0);
 
-    // Ajuste semanal de cerveza con bloqueo matemático de piso
     var carryBoxes = Math.max(0, parseFlexNum(state.beerAdj.carryBoxes, 0));
     var carryDisc = Math.max(0, parseFlexNum(state.beerAdj.carryDiscount, 1.70));
     var carryAdjUsd = carryBoxes * carryDisc;
@@ -1394,7 +1838,6 @@
 
     var adjustedShelfSales = Math.max(0, totalSales - effectiveBeerAdj);
     var shelfDiff = cashReported - adjustedShelfSales;
-
     var grossProfit = adjustedShelfSales - totalCogs;
     var netProfit = grossProfit - totalExpenses - lossesUsd;
     var resPct = Math.max(0, Math.min(50, parseFlexNum(state.reservePct, 10)));
@@ -1402,42 +1845,24 @@
     var freeProfit = Math.max(0, netProfit - reserveAmt);
     var grossMarginPct = adjustedShelfSales > 0 ? (grossProfit / adjustedShelfSales) * 100 : 0;
     var netMarginPct = adjustedShelfSales > 0 ? (netProfit / adjustedShelfSales) * 100 : 0;
-
     var breakevenWeekly = grossMarginPct > 1 ? ((totalExpenses + lossesUsd) / (grossMarginPct / 100)) : 0;
     var opDays = parseInt(state.operatingDays, 10) || 6;
     var breakevenDaily = breakevenWeekly / opDays;
+    var payablesBalance = getTotalPayablesBalance();
 
     return {
-      rows: rows,
-      totalSales: totalSales,
-      adjustedShelfSales: adjustedShelfSales,
-      effectiveBeerAdj: effectiveBeerAdj,
-      beerBandBoxesSold: beerBandBoxesSold,
-      beerBandSalesUsd: beerBandSalesUsd,
-      bandMin: bandMin,
-      bandMax: bandMax,
-      totalCogs: totalCogs,
-      invValueCostUsd: invValueCostUsd,
-      invValuePvpUsd: invValuePvpUsd,
-      lossesUsd: lossesUsd,
-      fixedExpUsd: fixedExpUsd,
-      varExpUsd: varExpUsd,
-      totalExpenses: totalExpenses,
-      cashReported: cashReported,
-      shelfDiff: shelfDiff,
-      grossProfit: grossProfit,
-      netProfit: netProfit,
-      reservePct: resPct,
-      reserveAmt: reserveAmt,
-      freeProfit: freeProfit,
-      grossMarginPct: grossMarginPct,
-      netMarginPct: netMarginPct,
-      breakevenWeekly: breakevenWeekly,
-      breakevenDaily: breakevenDaily,
-      opDays: opDays,
-      pendingProducts: pendingProducts,
-      pendingReturnables: pendingReturnables,
-      excessItems: excessItems
+      rows: rows, totalSales: totalSales, adjustedShelfSales: adjustedShelfSales,
+      effectiveBeerAdj: effectiveBeerAdj, beerBandBoxesSold: beerBandBoxesSold,
+      bandMin: bandMin, bandMax: bandMax, totalCogs: totalCogs,
+      invValueCostUsd: invValueCostUsd, invValuePvpUsd: invValuePvpUsd,
+      lossesUsd: lossesUsd, fixedExpUsd: fixedExpUsd, varExpUsd: varExpUsd,
+      totalExpenses: totalExpenses, cashReported: cashReported, shelfDiff: shelfDiff,
+      grossProfit: grossProfit, netProfit: netProfit, reservePct: resPct,
+      reserveAmt: reserveAmt, freeProfit: freeProfit, grossMarginPct: grossMarginPct,
+      netMarginPct: netMarginPct, breakevenWeekly: breakevenWeekly,
+      breakevenDaily: breakevenDaily, opDays: opDays,
+      pendingProducts: pendingProducts, pendingReturnables: pendingReturnables,
+      excessItems: excessItems, payablesBalance: payablesBalance
     };
   }
 
@@ -1447,9 +1872,7 @@
 
   function updatePinDots() {
     var dots = $("pinDots").children;
-    for (var i = 0; i < dots.length; i++) {
-      dots[i].classList.toggle("filled", i < pinBuffer.length);
-    }
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("filled", i < pinBuffer.length);
   }
 
   function checkPinLockout() {
@@ -1460,15 +1883,11 @@
       if (!lockTimer) {
         lockTimer = setInterval(function () {
           if (Date.now() >= state.pinLockUntil) {
-            clearInterval(lockTimer);
-            lockTimer = null;
-            state.pinLockUntil = 0;
-            state.pinFails = 0;
-            saveState();
+            clearInterval(lockTimer); lockTimer = null;
+            state.pinLockUntil = 0; state.pinFails = 0; saveState();
             $("pinMsg").textContent = "";
           } else {
-            var s = Math.ceil((state.pinLockUntil - Date.now()) / 1000);
-            $("pinMsg").textContent = "⏳ Bloqueado por seguridad (" + s + "s)";
+            $("pinMsg").textContent = "⏳ Bloqueado por seguridad (" + Math.ceil((state.pinLockUntil - Date.now()) / 1000) + "s)";
           }
         }, 500);
       }
@@ -1479,95 +1898,66 @@
 
   function tryPinLogin() {
     if (checkPinLockout()) return;
-    if (pinBuffer.length < 4) {
-      $("pinMsg").textContent = "Ingresa 4 dígitos";
-      return;
-    }
+    if (pinBuffer.length < 4) { $("pinMsg").textContent = "Ingresa 4 dígitos"; return; }
     var h = safePinHash(pinBuffer);
-    if (h === state.ownerPinHash) {
-      enterSession("owner");
-    } else if (h === state.staffPinHash) {
-      enterSession("staff");
-    } else {
+    if (h === state.ownerPinHash) enterSession("owner");
+    else if (h === state.staffPinHash) enterSession("staff");
+    else {
       state.pinFails = (state.pinFails || 0) + 1;
-      pinBuffer = "";
-      updatePinDots();
+      pinBuffer = ""; updatePinDots();
       if (state.pinFails >= 5) {
         state.pinLockUntil = Date.now() + 30000;
-        saveState();
-        checkPinLockout();
+        saveState(); checkPinLockout();
       } else {
-        saveState();
-        $("pinMsg").textContent = "❌ PIN incorrecto (" + state.pinFails + "/5)";
+        saveState(); $("pinMsg").textContent = "❌ PIN incorrecto (" + state.pinFails + "/5)";
       }
     }
   }
 
   function enterSession(role) {
     currentRole = role;
-    state.pinFails = 0;
-    state.pinLockUntil = 0;
-    pinBuffer = "";
-    updatePinDots();
-    saveState();
-
+    state.pinFails = 0; state.pinLockUntil = 0; pinBuffer = ""; updatePinDots(); saveState();
     document.body.classList.toggle("role-staff", role === "staff");
     $("roleBadge").textContent = role === "owner" ? "👑 Propietario" : "👤 Encargado";
     $("roleBadge").className = "pill " + (role === "owner" ? "pill-owner" : "pill-staff");
     $("pinOverlay").style.display = "none";
     $("appShell").style.display = "block";
-
-    // Propietario abre directamente en Pestaña 1: Tablero; Encargado en Inventario
     switchTab(role === "owner" ? "tablero" : "inventario");
     renderAll();
-    logAudit("Inicio de sesión", "Acceso como " + (role === "owner" ? "Propietario" : "Encargado"));
+    logAudit("Inicio de sesión", "Rol: " + (role === "owner" ? "Propietario" : "Encargado"));
     saveState();
   }
 
   function logoutSession() {
-    var modals = document.querySelectorAll(".modal-backdrop");
-    for (var i = 0; i < modals.length; i++) modals[i].classList.remove("open");
-    currentRole = null;
-    pinBuffer = "";
-    updatePinDots();
-    $("pinMsg").textContent = "";
+    document.querySelectorAll(".modal-backdrop").forEach(function (m) { m.classList.remove("open"); });
+    currentRole = null; pinBuffer = ""; updatePinDots(); $("pinMsg").textContent = "";
     $("appShell").style.display = "none";
     $("pinOverlay").style.display = "flex";
   }
 
-  /* ==================== NAVEGACIÓN Y TAMAÑO DE LETRA ==================== */
   function switchTab(tabId) {
-    if (currentRole === "staff" && ["tablero", "balance", "compras", "parametros"].indexOf(tabId) !== -1) {
-      tabId = "inventario";
-    }
+    if (currentRole === "staff" && ["tablero", "balance", "compras", "parametros"].indexOf(tabId) !== -1) tabId = "inventario";
     activeTab = tabId;
-    var btns = document.querySelectorAll("#tabsBar .tab-btn[data-tab]");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabId);
-    }
-    var panels = document.querySelectorAll(".tab-panel");
-    for (var j = 0; j < panels.length; j++) {
-      panels[j].classList.toggle("active", panels[j].id === "tab-" + tabId);
-    }
+    document.querySelectorAll("#tabsBar .tab-btn[data-tab]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function (p) {
+      p.classList.toggle("active", p.id === "tab-" + tabId);
+    });
     window.scrollTo(0, 0);
   }
 
-  function applyFontSize(fs) {
-    state.fontSize = fs || "normal";
-    document.documentElement.classList.remove("font-lg", "font-xl");
-    if (fs === "lg") document.documentElement.classList.add("font-lg");
-    if (fs === "xl") document.documentElement.classList.add("font-xl");
-    var btns = document.querySelectorAll(".font-btn");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].classList.toggle("active", btns[i].getAttribute("data-fs") === state.fontSize);
-    }
+  function applyFontSizePx(px) {
+    var v = Math.max(14, Math.min(23, parseInt(px, 10) || 17));
+    state.fontSizePx = v;
+    document.documentElement.style.setProperty("--font-base", v + "px");
     saveState();
   }
 
   /* ==================== RENDER 1. TABLERO ==================== */
   function renderTablero(m) {
     var needsBackup = !state.lastBackupAt || ((Date.now() - state.lastBackupAt) / 86400000 > 7);
-    $("tabBackupBanner").style.display = needsBackup ? "block" : "none";
+    $("globalBackupBanner").style.display = (currentRole === "owner" && needsBackup) ? "block" : "none";
 
     var pendTot = m.pendingProducts + m.pendingReturnables;
     if (pendTot > 0) {
@@ -1580,13 +1970,13 @@
     var hb = $("tabHealthBanner");
     if (m.netProfit > 0 && Math.abs(m.shelfDiff) <= 25) {
       hb.className = "banner banner-green";
-      hb.textContent = "🟢 Saludable: Ganancia Neta positiva (" + fmtUsd(m.netProfit) + ") y caja cuadrada con el estante.";
+      hb.textContent = "🟢 Semáforo Óptimo: Utilidad Neta positiva (" + fmtUsd(m.netProfit) + ") y caja cuadrada con el estante.";
     } else if (m.netProfit >= 0) {
       hb.className = "banner banner-amber";
-      hb.textContent = "🟡 Atención: Revisa el descuadre Estante vs. Caja (" + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + ") o el margen.";
+      hb.textContent = "🟡 Semáforo Atención: Revisa la diferencia Estante vs. Caja (" + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + ").";
     } else {
       hb.className = "banner banner-red";
-      hb.textContent = "🔴 Alerta: Utilidad Neta negativa (" + fmtUsd(m.netProfit) + "). Revisa gastos, mermas y conteos.";
+      hb.textContent = "🔴 Semáforo Alerta: Utilidad Neta negativa (" + fmtUsd(m.netProfit) + "). Revisa gastos, mermas y conteos.";
     }
 
     $("tabOpDaysSel").value = String(m.opDays);
@@ -1597,11 +1987,11 @@
     var diffCls = m.shelfDiff < -15 ? "text-red" : (m.shelfDiff > 15 ? "text-amber" : "text-green");
     $("tabKpiGrid").innerHTML =
       '<div class="kpi"><span class="kpi-lbl">Ventas de Estante</span><div class="kpi-val">' + fmtUsd(m.adjustedShelfSales) + '</div><div class="kpi-sub">Bruto ' + fmtUsd(m.totalSales) + ' − Aj. ' + fmtUsd(m.effectiveBeerAdj) + '</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Total Caja Reportada</span><div class="kpi-val text-blue">' + fmtUsd(m.cashReported) + '</div><div class="kpi-sub">Efectivo + PM + POS + Zelle</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Caja Reportada</span><div class="kpi-val text-blue">' + fmtUsd(m.cashReported) + '</div><div class="kpi-sub">Efectivo + PM + POS + Zelle</div></div>' +
       '<div class="kpi"><span class="kpi-lbl">Estante vs. Caja</span><div class="kpi-val ' + diffCls + '">' + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + '</div><div class="kpi-sub">' + (m.shelfDiff < 0 ? "Faltante en caja" : "Cuadrado / Sobrante") + '</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Utilidad Neta Semanal</span><div class="kpi-val ' + (m.netProfit >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.netProfit) + '</div><div class="kpi-sub">Margen neto: ' + m.netMarginPct.toFixed(1) + '%</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Valor Inventario (Cajas)</span><div class="kpi-val text-blue">' + fmtUsd(m.invValueCostUsd) + '</div><div class="kpi-sub">A PVP: ' + fmtUsd(m.invValuePvpUsd) + '</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Cajas de Cerveza Vendidas</span><div class="kpi-val text-amber">' + m.beerBandBoxesSold.toFixed(1) + ' cj</div><div class="kpi-sub">Banda ' + fmtUsd(m.bandMin) + '–' + fmtUsd(m.bandMax) + '</div></div>';
+      '<div class="kpi"><span class="kpi-lbl">Utilidad Neta</span><div class="kpi-val ' + (m.netProfit >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.netProfit) + '</div><div class="kpi-sub">Margen neto: ' + m.netMarginPct.toFixed(1) + '%</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Inventario Valorado (Cajas)</span><div class="kpi-val text-blue">' + fmtUsd(m.invValueCostUsd) + '</div><div class="kpi-sub">A PVP: ' + fmtUsd(m.invValuePvpUsd) + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Saldo Facturas por Pagar (CxP)</span><div class="kpi-val ' + (m.payablesBalance > 0 ? "text-red" : "text-green") + '">' + fmtUsd(m.payablesBalance) + '</div><div class="kpi-sub">Deuda total a proveedores</div></div>';
   }
 
   /* ==================== RENDER 2. BALANCE ==================== */
@@ -1609,42 +1999,38 @@
     $("balOpDaysSel").value = String(m.opDays);
     var prev = state.history.length ? state.history[0] : null;
     var compHtml = prev
-      ? 'Comparativa vs. <strong>' + escHtml(prev.weekCode) + '</strong>: Ventas ' + fmtUsd(prev.salesUsd) + ' • Ganancia Neta ' + fmtUsd(prev.netProfitUsd)
+      ? 'Comparativa vs. <strong>' + escHtml(prev.weekCode) + '</strong>: Ventas ' + fmtUsd(prev.salesUsd) + ' • Ganancia ' + fmtUsd(prev.netProfitUsd)
       : 'Aún no hay semana anterior cerrada para comparar.';
 
     var diffText = m.shelfDiff < 0
       ? '<span class="text-red">Faltante de ' + fmtUsd(Math.abs(m.shelfDiff)) + '</span>'
-      : '<span class="text-green">Sobrante / Cuadrado (+' + fmtUsd(m.shelfDiff) + ')</span>';
+      : '<span class="text-green">Cuadrado / Sobrante (+' + fmtUsd(m.shelfDiff) + ')</span>';
 
     $("balance3Steps").innerHTML =
       '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
         '<strong>Paso 1 — Estante vs. Caja:</strong><br>' +
-        'Ventas teóricas de estante: <strong>' + fmtUsd(m.totalSales) + '</strong> − Ajuste semanal de cerveza: <strong>' + fmtUsd(m.effectiveBeerAdj) + '</strong> = <strong>' + fmtUsd(m.adjustedShelfSales) + '</strong>.<br>' +
+        'Ventas de estante: <strong>' + fmtUsd(m.totalSales) + '</strong> − Ajuste semanal de cerveza: <strong>' + fmtUsd(m.effectiveBeerAdj) + '</strong> = <strong>' + fmtUsd(m.adjustedShelfSales) + '</strong>.<br>' +
         'Caja reportada: <strong class="text-blue">' + fmtUsd(m.cashReported) + '</strong> → Resultado: ' + diffText + '.' +
       '</div>' +
       '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
-        '<strong>Paso 2 — Costos, Mermas y Gastos:</strong><br>' +
-        'Costo de mercancía vendida (FIFO promos): <strong>' + fmtUsd(m.totalCogs) + '</strong> • Mermas pagadas: <strong class="text-red">' + fmtUsd(m.lossesUsd) + '</strong>.<br>' +
-        'Gastos Fijos: <strong>' + fmtUsd(m.fixedExpUsd) + '</strong> + Gastos Variables: <strong>' + fmtUsd(m.varExpUsd) + '</strong> = <strong>' + fmtUsd(m.totalExpenses) + '</strong>.' +
-      '</div>' +
-      '<div class="card" style="background:#0b0f17;margin-bottom:0;">' +
-        '<strong>Paso 3 — Ganancia Neta Real y Meta:</strong><br>' +
-        'Ganancia Neta: <strong class="' + (m.netProfit >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.netProfit) + '</strong> (Margen Bruto: <strong>' + m.grossMarginPct.toFixed(1) + '%</strong> • Margen Neto: <strong>' + m.netMarginPct.toFixed(1) + '%</strong>).<br>' +
-        'Meta Diaria (' + m.opDays + ' días): <strong class="text-amber">' + fmtUsd(m.breakevenDaily) + '/día</strong>.<br>' +
-        '<span style="font-size:0.84rem;color:var(--muted);">' + compHtml + '</span>' +
+        '<strong>Paso 2 — Reposición, Mermas y Gastos → Ganancia Real:</strong><br>' +
+        'Costo de reposición (FIFO promos): <strong>' + fmtUsd(m.totalCogs) + '</strong> • Mermas pagadas: <strong class="text-red">' + fmtUsd(m.lossesUsd) + '</strong>.<br>' +
+        'Gastos Fijos: <strong>' + fmtUsd(m.fixedExpUsd) + '</strong> + Variables: <strong>' + fmtUsd(m.varExpUsd) + '</strong> = <strong>' + fmtUsd(m.totalExpenses) + '</strong>.<br>' +
+        'Ganancia Neta Real: <strong class="' + (m.netProfit >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.netProfit) + '</strong> (Margen Bruto: ' + m.grossMarginPct.toFixed(1) + '% • Neto: ' + m.netMarginPct.toFixed(1) + '%).<br>' +
+        '<span style="font-size:0.82rem;color:var(--muted);">' + compHtml + '</span>' +
       '</div>';
 
     $("balanceEnvelopes").innerHTML =
-      '<div class="kpi"><span class="kpi-lbl">Sobre 1: Reposición (COGS)</span><div class="kpi-val text-blue">' + fmtUsd(m.totalCogs) + '</div><div class="kpi-sub">Para reponer mercancía</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Sobre 2: Gastos Operativos</span><div class="kpi-val text-amber">' + fmtUsd(m.totalExpenses + m.lossesUsd) + '</div><div class="kpi-sub">Fijos + Var + Mermas</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Sobre 1: Reposición / Proveedores</span><div class="kpi-val text-blue">' + fmtUsd(m.totalCogs) + '</div><div class="kpi-sub">CxP Pendiente: ' + fmtUsd(m.payablesBalance) + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Sobre 2: Gastos Fijos y Operativos</span><div class="kpi-val text-amber">' + fmtUsd(m.totalExpenses + m.lossesUsd) + '</div><div class="kpi-sub">Fijos + Var + Mermas</div></div>' +
       '<div class="kpi"><span class="kpi-lbl">Sobre 3: Reserva (' + m.reservePct + '%)</span><div class="kpi-val">' + fmtUsd(m.reserveAmt) + '</div><div class="kpi-sub">Fondo contingencia</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Sobre 4: Utilidad Libre</span><div class="kpi-val ' + (m.freeProfit > 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.freeProfit) + '</div><div class="kpi-sub">Disponible propietario</div></div>';
+      '<div class="kpi"><span class="kpi-lbl">Sobre 4: Utilidad del Dueño</span><div class="kpi-val ' + (m.freeProfit > 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.freeProfit) + '</div><div class="kpi-sub">Disponible propietario</div></div>';
 
     $("balanceHistoryList").innerHTML = state.history.length
       ? state.history.map(function (h) {
           return '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
             '<div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">' +
-              '<strong>📅 ' + escHtml(h.weekCode) + '</strong><span style="font-size:0.78rem;color:var(--dim);">' + escHtml(h.closedAt) + '</span>' +
+              '<strong>📅 ' + escHtml(h.weekCode) + '</strong><span style="font-size:0.78rem;color:var(--muted);">' + escHtml(h.closedAt) + '</span>' +
             '</div>' +
             '<div class="grid-4">' +
               '<div class="kpi"><span class="kpi-lbl">Ventas</span><div class="kpi-val">' + fmtUsd(h.salesUsd) + '</div></div>' +
@@ -1653,7 +2039,7 @@
               '<div class="kpi"><span class="kpi-lbl">Gan. Neta</span><div class="kpi-val ' + (h.netProfitUsd >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(h.netProfitUsd) + '</div></div>' +
             '</div></div>';
         }).join("")
-      : '<div style="font-size:0.86rem;color:var(--dim);">Aún no hay semanas cerradas en el historial.</div>';
+      : '<div style="font-size:0.86rem;color:var(--muted);">Aún no hay semanas cerradas en el historial.</div>';
   }
 
   /* ==================== RENDER 3. INVENTARIO ==================== */
@@ -1697,6 +2083,11 @@
       var upb = r.upb;
       var avB = Math.floor(r.availU / upb);
       var avU = r.availU % upb;
+      var buyB = Math.floor((r.boughtU || 0) / upb);
+      var buyU = (r.boughtU || 0) % upb;
+      var buyInfo = (r.boughtU || 0) > 0
+        ? '<div style="font-size:0.74rem;color:#4ade80;font-weight:700;">+' + escHtml(formatBoxUnit(buyB, buyU)) + ' comp.</div>'
+        : '';
 
       var valB = (unsavedMap && unsavedMap[p.id]) ? unsavedMap[p.id].b : (p.finalCounted ? p.finalBoxes : "");
       var valU = (unsavedMap && unsavedMap[p.id]) ? unsavedMap[p.id].u : (p.finalCounted ? p.finalUnits : "");
@@ -1708,27 +2099,165 @@
         ? ' <span class="badge badge-amber">🎁 ' + r.promoRemU + 'u</span>'
         : "";
 
-      return (
-        '<tr data-pid="' + escHtml(p.id) + '" class="' + (p.finalCounted ? "" : "row-pending") + '">' +
-          '<td><strong>' + escHtml(p.name) + '</strong>' + editBtn +
-          '<div style="font-size:0.74rem;color:var(--dim);">' + escHtml(p.supplier || "General") + ' • ' + upb + 'u/cj' + promoBadge + '</div></td>' +
-          '<td class="owner-only">' + fmtUsd(p.cost) + '</td>' +
-          '<td class="owner-only text-green"><strong>' + fmtUsd(p.price) + '</strong></td>' +
-          '<td class="owner-only">' + avB + ' cj / ' + avU + ' u</td>' +
-          '<td>' +
-            '<div class="row-flex" style="flex-wrap:nowrap;">' +
-              '<input type="text" inputmode="numeric" class="mini-input inp-fbox" placeholder="Cj" value="' + escHtml(valB) + '">' +
-              '<input type="text" inputmode="numeric" class="mini-input inp-funit" placeholder="Un" value="' + escHtml(valU) + '">' +
-              '<button type="button" class="btn btn-sm btn-success btn-count-save" data-pid="' + escHtml(p.id) + '">Contar</button>' +
-            '</div>' +
-          '</td>' +
-          '<td>' + (p.finalCounted ? '<span class="badge badge-green">OK</span>' : '<span class="badge badge-red">PENDIENTE</span>') + '</td>' +
-        '</tr>'
-      );
-    }).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--dim);">Sin artículos</td></tr>';
+      return '<tr class="' + (p.finalCounted ? "" : "row-pending") + '" data-pid="' + escHtml(p.id) + '">' +
+        '<td><strong>' + escHtml(p.name) + '</strong>' + editBtn + promoBadge +
+          '<div style="font-size:0.75rem;color:var(--muted);">' + escHtml(p.supplier || "General") + ' • ' + upb + ' u/cj</div></td>' +
+        '<td class="owner-only">' + fmtUsd(p.cost) + '</td>' +
+        '<td class="owner-only"><strong>' + fmtUsd(p.price) + '</strong></td>' +
+        '<td class="owner-only"><div>' + avB + ' cj / ' + avU + ' u</div>' + buyInfo + '</td>' +
+        '<td><div class="row-flex" style="flex-wrap:nowrap;align-items:flex-end;">' +
+          '<div class="mini-field"><span class="mini-lbl">Cj</span><input type="text" inputmode="numeric" class="mini-input inp-fbox" placeholder="0" value="' + escHtml(valB) + '"></div>' +
+          '<div class="mini-field"><span class="mini-lbl">Un</span><input type="text" inputmode="numeric" class="mini-input inp-funit" placeholder="0" value="' + escHtml(valU) + '"></div>' +
+          '<button type="button" class="btn btn-sm btn-success btn-count-save" data-pid="' + escHtml(p.id) + '">Contar</button>' +
+        '</div></td>' +
+        '<td>' + (p.finalCounted ? '<span class="badge badge-green">OK</span>' : '<span class="badge badge-red">PENDIENTE</span>') + '</td>' +
+      '</tr>';
+    }).join("");
   }
 
-  /* ==================== MODAL UNIFICADO PRODUCTO ==================== */
+  /* ==================== MODAL UNIFICADO DE ARTÍCULO ==================== */
+  function openProductModal(source, editId) {
+    productModalSource = source || "inventario";
+    $("prodEditId").value = editId || "";
+    if (editId) {
+      var p = state.products.find(function (x) { return x.id === editId; });
+      if (!p) return;
+      $("prodModalTitle").textContent = "✏️ Editar Artículo";
+      $("prodName").value = p.name;
+      $("prodSupplier").value = p.supplier || "";
+      $("prodUnitsPerBox").value = p.unitsPerBox;
+      $("prodCost").value = p.cost.toFixed(2);
+      $("prodPrice").value = p.price.toFixed(2);
+      $("prodInitBoxes").value = p.initBoxes || 0;
+      $("prodInitUnits").value = p.initUnits || 0;
+    } else {
+      $("prodModalTitle").textContent = "➕ Nuevo Artículo";
+      $("prodName").value = "";
+      $("prodSupplier").value = source === "compras" ? ($("purchSupplier").value || "") : "";
+      $("prodUnitsPerBox").value = "36";
+      $("prodCost").value = "";
+      $("prodPrice").value = "";
+      $("prodInitBoxes").value = "0";
+      $("prodInitUnits").value = "0";
+    }
+    $("productModal").classList.add("open");
+    setTimeout(function () { $("prodName").focus(); }, 60);
+  }
+
+  function commitProductSave(data) {
+    var editId = data.editId;
+    var savedId = editId;
+    if (editId) {
+      var p = state.products.find(function (x) { return x.id === editId; });
+      if (p) {
+        p.name = data.name; p.supplier = data.supplier; p.unitsPerBox = data.upb;
+        p.cost = data.cost; p.price = data.price;
+        p.initBoxes = data.initBoxes; p.initUnits = data.initUnits;
+        logAudit("Editar Artículo", p.name + " (Costo " + fmtUsd(p.cost) + ", PVP " + fmtUsd(p.price) + ")");
+      }
+    } else {
+      savedId = sanitizeId("prod");
+      state.products.push({
+        id: savedId, name: data.name, supplier: data.supplier, unitsPerBox: data.upb,
+        cost: data.cost, price: data.price, initBoxes: data.initBoxes, initUnits: data.initUnits,
+        finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 5, promoCarryU: 0, lastWeekSoldU: 0
+      });
+      if (data.upb === 36 && state.beerBandProductIds.indexOf(savedId) === -1) {
+        state.beerBandProductIds.push(savedId);
+      }
+      logAudit("Nuevo Artículo", data.name + " (Costo " + fmtUsd(data.cost) + ", PVP " + fmtUsd(data.price) + ")");
+    }
+    $("productModal").classList.remove("open");
+    saveState();
+    renderAll();
+
+    if (productModalSource === "compras" && savedId) {
+      $("draftProdSel").value = savedId;
+      $("draftCostMode").value = "box";
+      $("draftCostLabel").textContent = "Costo / Caja ($ USD)";
+      $("draftCost").value = data.cost.toFixed(2);
+      updateDraftLinePreview();
+      $("draftBoxes").focus();
+    }
+    showToast("✅ Artículo guardado: " + data.name, "ok");
+  }
+
+  function handleProductSaveClick() {
+    var editId = $("prodEditId").value;
+    var name = ($("prodName").value || "").trim();
+    var supplier = ($("prodSupplier").value || "").trim() || "General";
+    var upb = Math.max(1, Math.round(parseFlexNum($("prodUnitsPerBox").value, 1)));
+    var cost = Math.max(0, parseFlexNum($("prodCost").value, 0));
+    var price = Math.max(0, parseFlexNum($("prodPrice").value, 0));
+    var rawInitB = Math.max(0, Math.round(parseFlexNum($("prodInitBoxes").value, 0)));
+    var rawInitU = Math.max(0, Math.round(parseFlexNum($("prodInitUnits").value, 0)));
+    var totInitU = rawInitB * upb + rawInitU;
+    var initBoxes = Math.floor(totInitU / upb);
+    var initUnits = totInitU % upb;
+
+    if (!name) { showToast("⚠️ Ingresa el nombre del artículo", "warn"); $("prodName").focus(); return; }
+    var dup = state.products.find(function (x) { return x.id !== editId && normName(x.name) === normName(name); });
+    if (dup) { showToast("⚠️ Ya existe un artículo con ese nombre", "err"); return; }
+
+    var payload = { editId: editId, name: name, supplier: supplier, upb: upb, cost: cost, price: price, initBoxes: initBoxes, initUnits: initUnits };
+    if (price > 0 && cost > 0 && price < cost) {
+      openConfirm("⚠️ PVP menor que el Costo",
+        "El PVP/Caja (<strong>" + fmtUsd(price) + "</strong>) es menor que el Costo/Caja (<strong>" + fmtUsd(cost) + "</strong>). ¿Deseas guardarlo así?",
+        "Sí, guardar", function () { commitProductSave(payload); });
+      return;
+    }
+    commitProductSave(payload);
+  }
+
+  function populateProductSelectors() {
+    var sorted = getSortedProducts();
+    var opts = sorted.map(function (p) {
+      return '<option value="' + escHtml(p.id) + '">' + escHtml(p.name) + ' (' + p.unitsPerBox + 'u)</option>';
+    }).join("");
+    ["draftProdSel", "lossProdSel", "promoProdSel"].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      var prev = sel.value;
+      sel.innerHTML = opts;
+      if (prev && sorted.some(function (x) { return x.id === prev; })) sel.value = prev;
+    });
+    var dp = state.products.find(function (x) { return x.id === $("draftProdSel").value; });
+    if (dp && !$("draftCost").value) {
+      var upb = Math.max(1, parseInt(dp.unitsPerBox, 10) || 1);
+      $("draftCost").value = ($("draftCostMode").value === "unit" ? (dp.cost / upb) : dp.cost).toFixed(2);
+    }
+    updateDraftLinePreview();
+    updateLossPromoState();
+  }
+
+  function updateDraftLinePreview() {
+    var el = $("draftLinePreview");
+    if (!el) return;
+    var p = state.products.find(function (x) { return x.id === $("draftProdSel").value; });
+    if (!p) { el.textContent = ""; return; }
+    var upb = Math.max(1, parseInt(p.unitsPerBox, 10) || 1);
+    var rawBoxes = Math.max(0, parseFlexNum($("draftBoxes").value, 0));
+    var rawUnits = Math.max(0, Math.round(parseFlexNum($("draftUnits").value, 0)));
+    var promoUnits = Math.max(0, Math.round(parseFlexNum($("draftPromoUnits").value, 0)));
+    var totalUnits = Math.round(rawBoxes * upb) + rawUnits;
+    var normB = Math.floor(totalUnits / upb);
+    var normU = totalUnits % upb;
+    var mode = $("draftCostMode").value;
+    var rawCost = Math.max(0, parseFlexNum($("draftCost").value, 0));
+    var boxCost = mode === "unit" ? (rawCost * upb) : rawCost;
+    var unitCost = boxCost / upb;
+    var sub = (totalUnits / upb) * boxCost;
+
+    if (totalUnits <= 0) {
+      el.textContent = "📦 Presentación: " + upb + " u/cj • Costo ref.: " + fmtUsd(boxCost) + "/cj (" + fmtUsd(unitCost) + "/u)";
+      return;
+    }
+    el.textContent = "📦 Entrada: " + formatBoxUnit(normB, normU) + " (" + totalUnits + " u" +
+      (promoUnits > 0 ? " + " + promoUnits + "u promo" : "") + ") • " +
+      fmtUsd(boxCost) + "/cj (" + fmtUsd(unitCost) + "/u) • Subtotal: " + fmtUsd(sub);
+  }
+
+  /* ==================== MODAL UNIFICADO DE ARTÍCULO ==================== */
   function openProductModal(source, editId) {
     productModalSource = source || "inventario";
     $("prodEditId").value = editId || "";
@@ -1757,7 +2286,8 @@
     setTimeout(function () { $("prodName").focus(); }, 60);
   }
 
-  function commitProductSave(data, editId) {
+  function commitProductSave(data) {
+    var editId = data.editId;
     var savedId = editId;
     if (editId) {
       var p = state.products.find(function (x) { return x.id === editId; });
@@ -1776,52 +2306,48 @@
       if (data.upb === 36 && state.beerBandProductIds.indexOf(savedId) === -1) {
         state.beerBandProductIds.push(savedId);
       }
-      logAudit("Nuevo Artículo", data.name + " (" + data.upb + "u/cj, Costo " + fmtUsd(data.cost) + ", PVP " + fmtUsd(data.price) + ")");
+      logAudit("Nuevo Artículo", data.name + " (Costo " + fmtUsd(data.cost) + ", PVP " + fmtUsd(data.price) + ")");
     }
-    saveState();
     $("productModal").classList.remove("open");
+    saveState();
     renderAll();
 
     if (productModalSource === "compras" && savedId) {
       $("draftProdSel").value = savedId;
       $("draftCost").value = data.cost.toFixed(2);
-      showToast("✅ Artículo creado y seleccionado en Compras", "ok");
-    } else {
-      showToast(editId ? "✅ Artículo actualizado" : "✅ Nuevo artículo creado", "ok");
+      $("draftBoxes").focus();
     }
+    showToast("✅ Artículo guardado: " + data.name, "ok");
   }
 
   function handleProductSaveClick() {
-    var editId = $("prodEditId").value.trim();
-    var name = $("prodName").value.trim();
-    var supplier = $("prodSupplier").value.trim() || "General";
+    var editId = $("prodEditId").value;
+    var name = ($("prodName").value || "").trim();
+    var supplier = ($("prodSupplier").value || "").trim() || "General";
     var upb = Math.max(1, Math.round(parseFlexNum($("prodUnitsPerBox").value, 1)));
-    var cost = parseFlexNum($("prodCost").value, -1);
-    var price = parseFlexNum($("prodPrice").value, -1);
+    var cost = Math.max(0, parseFlexNum($("prodCost").value, 0));
+    var price = Math.max(0, parseFlexNum($("prodPrice").value, 0));
     var initBoxes = Math.max(0, Math.round(parseFlexNum($("prodInitBoxes").value, 0)));
-    var minBoxes = Math.max(0, Math.round(parseFlexNum($("prodMinBoxes").value, 5)));
+    var minBoxes = Math.max(1, Math.round(parseFlexNum($("prodMinBoxes").value, 5)));
 
-    if (!name) { showToast("⚠️ Escribe el nombre del artículo", "warn"); return; }
-    if (cost < 0 || price < 0) { showToast("⚠️ Costo y PVP deben ser válidos", "warn"); return; }
-
+    if (!name) { showToast("⚠️ Ingresa el nombre del artículo", "warn"); $("prodName").focus(); return; }
     var dup = state.products.find(function (x) { return x.id !== editId && normName(x.name) === normName(name); });
     if (dup) { showToast("⚠️ Ya existe un artículo con ese nombre", "err"); return; }
 
-    var payload = { name: name, supplier: supplier, upb: upb, cost: cost, price: price, initBoxes: initBoxes, minBoxes: minBoxes };
-    if (price < cost) {
-      openConfirm("⚠️ PVP menor al Costo",
-        "El PVP/Caja (<strong>" + fmtUsd(price) + "</strong>) es menor que el Costo/Caja (<strong>" + fmtUsd(cost) + "</strong>). ¿Guardar de todas formas?",
-        "Sí, guardar", function () { commitProductSave(payload, editId); });
-    } else {
-      commitProductSave(payload, editId);
+    var payload = { editId: editId, name: name, supplier: supplier, upb: upb, cost: cost, price: price, initBoxes: initBoxes, minBoxes: minBoxes };
+    if (price > 0 && cost > 0 && price < cost) {
+      openConfirm("⚠️ PVP menor que el Costo",
+        "El PVP/Caja (<strong>" + fmtUsd(price) + "</strong>) es menor que el Costo/Caja (<strong>" + fmtUsd(cost) + "</strong>). ¿Deseas guardarlo así?",
+        "Sí, guardar", function () { commitProductSave(payload); });
+      return;
     }
+    commitProductSave(payload);
   }
 
-  /* ==================== 4. COMPRAS + REVISIÓN PVP ==================== */
   function populateProductSelectors() {
     var sorted = getSortedProducts();
     var opts = sorted.map(function (p) {
-      return '<option value="' + escHtml(p.id) + '">' + escHtml(p.name) + ' (' + p.unitsPerBox + 'u/cj)</option>';
+      return '<option value="' + escHtml(p.id) + '">' + escHtml(p.name) + ' (' + p.unitsPerBox + 'u)</option>';
     }).join("");
     ["draftProdSel", "lossProdSel", "promoProdSel"].forEach(function (id) {
       var sel = $(id);
@@ -1830,51 +2356,190 @@
       sel.innerHTML = opts;
       if (prev && sorted.some(function (x) { return x.id === prev; })) sel.value = prev;
     });
-    var pid = $("draftProdSel").value;
-    var p = state.products.find(function (x) { return x.id === pid; });
-    if (p) $("draftCost").value = p.cost.toFixed(2);
+    var dp = state.products.find(function (x) { return x.id === $("draftProdSel").value; });
+    if (dp && !$("draftCost").value) $("draftCost").value = dp.cost.toFixed(2);
     updateLossPromoState();
+  }
+
+  /* ==================== 4A. FACTURAS POR PAGAR (SALDOS Y ABONOS) ==================== */
+  function renderPayables() {
+    var totPending = 0, totPaidAll = 0, countPending = 0;
+    var enriched = state.payables.map(function (cxp) {
+      var total = getPayableTotal(cxp);
+      var paid = getPayablePaid(cxp);
+      var bal = getPayableBalance(cxp);
+      var isPaid = bal <= 0.005;
+      totPending += bal;
+      totPaidAll += paid;
+      if (!isPaid) countPending++;
+      return { cxp: cxp, total: total, paid: paid, bal: bal, isPaid: isPaid };
+    });
+
+    $("payablesKpiGrid").innerHTML =
+      '<div class="kpi"><span class="kpi-lbl">Total Pendiente (CxP)</span><div class="kpi-val ' + (totPending > 0 ? "text-red" : "text-green") + '">' + fmtUsd(totPending) + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Facturas Pendientes</span><div class="kpi-val text-amber">' + countPending + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Total Abonado</span><div class="kpi-val text-green">' + fmtUsd(totPaidAll) + '</div></div>';
+
+    var filtered = enriched.filter(function (x) {
+      if (activeCxpFilter === "PENDING") return !x.isPaid;
+      if (activeCxpFilter === "PAID") return x.isPaid;
+      return true;
+    });
+
+    filtered.sort(function (a, b) {
+      if (a.isPaid !== b.isPaid) return a.isPaid ? 1 : -1;
+      return b.bal - a.bal;
+    });
+
+    if (!filtered.length) {
+      $("payablesList").innerHTML = '<div style="text-align:center;padding:14px;color:var(--muted);background:#0b0f17;border-radius:10px;font-size:0.88rem;">No hay facturas en esta vista.</div>';
+      return;
+    }
+
+    $("payablesList").innerHTML = filtered.map(function (item) {
+      var cxp = item.cxp;
+      var pct = item.total > 0 ? Math.min(100, Math.round((item.paid / item.total) * 100)) : 100;
+      var badge = item.isPaid
+        ? '<span class="badge badge-green">Pagada</span>'
+        : (item.paid > 0 ? '<span class="badge badge-amber">Abono parcial (' + pct + '%)</span>' : '<span class="badge badge-red">Pendiente</span>');
+      var barColor = item.isPaid ? "#22c55e" : (item.paid > 0 ? "#f59e0b" : "#ef4444");
+      var pays = Array.isArray(cxp.payments) ? cxp.payments : [];
+
+      var histHtml = '<details class="cxp-hist"><summary>📜 Historial de Abonos (' + pays.length + ')</summary>' +
+        (pays.length
+          ? pays.map(function (py) {
+              return '<div class="row-flex" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">' +
+                '<div><strong>' + fmtUsd(py.amount) + '</strong> • ' + escHtml(py.date) +
+                  ' <span class="badge badge-blue">' + escHtml(py.source || "Caja") + '</span>' +
+                  (py.note ? '<div style="color:var(--muted);">' + escHtml(py.note) + '</div>' : '') +
+                '</div>' +
+                '<button type="button" class="btn btn-sm btn-danger btn-cxp-delpay" data-cxpid="' + escHtml(cxp.id) + '" data-payid="' + escHtml(py.id) + '">Revertir</button>' +
+              '</div>';
+            }).join("")
+          : '<div style="font-size:0.8rem;color:var(--muted);padding-top:6px;">Aún no se han registrado abonos.</div>') +
+      '</details>';
+
+      return '<div class="card" style="background:#0b0f17;margin-bottom:10px;border-color:' + (item.isPaid ? "#14532d" : "#334155") + ';">' +
+        '<div class="row-flex" style="justify-content:space-between;align-items:flex-start;">' +
+          '<div>' +
+            '<div style="font-size:1rem;font-weight:900;">' + escHtml(cxp.supplier) + ' <span style="color:var(--muted);font-weight:700;">• #' + escHtml(cxp.invoiceNo) + '</span></div>' +
+            '<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Fecha: ' + escHtml(cxp.date || "—") + (cxp.dueDate ? ' • Vence: <strong style="color:#fbbf24;">' + escHtml(cxp.dueDate) + '</strong>' : '') + '</div>' +
+          '</div>' +
+          badge +
+        '</div>' +
+        '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%;background:' + barColor + ';"></div></div>' +
+        '<div class="grid-3" style="margin-top:6px;">' +
+          '<div class="kpi" style="padding:8px;"><span class="kpi-lbl">Total</span><div class="kpi-val" style="font-size:1rem;">' + fmtUsd(item.total) + '</div></div>' +
+          '<div class="kpi" style="padding:8px;"><span class="kpi-lbl">Abonado</span><div class="kpi-val text-green" style="font-size:1rem;">' + fmtUsd(item.paid) + '</div></div>' +
+          '<div class="kpi" style="padding:8px;"><span class="kpi-lbl">Saldo Pendiente</span><div class="kpi-val ' + (item.isPaid ? "text-green" : "text-red") + '" style="font-size:1.18rem;">' + fmtUsd(item.bal) + '</div></div>' +
+        '</div>' +
+        '<div class="row-flex" style="margin-top:10px;">' +
+          (!item.isPaid ? '<button type="button" class="btn btn-success btn-sm btn-cxp-openpay" data-cxpid="' + escHtml(cxp.id) + '" style="flex:1;">💵 Abonar</button>' : '') +
+          '<button type="button" class="btn btn-danger btn-sm btn-cxp-del" data-cxpid="' + escHtml(cxp.id) + '">🗑️ Eliminar</button>' +
+        '</div>' +
+        histHtml +
+      '</div>';
+    }).join("");
+  }
+
+  function openPayableModal(cxpId) {
+    var cxp = state.payables.find(function (x) { return x.id === cxpId; });
+    if (!cxp) return;
+    activePayableId = cxp.id;
+    var bal = getPayableBalance(cxp);
+    $("payableModalInfo").innerHTML = "<strong>" + escHtml(cxp.supplier) + "</strong> (#" + escHtml(cxp.invoiceNo) + ")<br>Saldo Pendiente: <strong class='text-red'>" + fmtUsd(bal) + "</strong>";
+    $("payableAmountInput").value = "";
+    $("payableNoteInput").value = "";
+    $("payableLogVarExp").checked = false;
+    $("payablePayModal").classList.add("open");
+    setTimeout(function () { $("payableAmountInput").focus(); }, 60);
+  }
+
+  function confirmPayablePayment() {
+    var cxp = state.payables.find(function (x) { return x.id === activePayableId; });
+    if (!cxp) return;
+    var bal = getPayableBalance(cxp);
+    var amt = parseFlexNum($("payableAmountInput").value, 0);
+    if (amt <= 0) { showToast("⚠️ Ingresa un monto válido mayor a 0", "warn"); return; }
+    if (amt > bal + 0.01) { showToast("⚠️ El abono supera el saldo (" + fmtUsd(bal) + ")", "err"); return; }
+    var finalAmt = Math.min(amt, bal);
+    var source = $("payableSourceSel").value;
+    var note = ($("payableNoteInput").value || "").trim();
+
+    if (!Array.isArray(cxp.payments)) cxp.payments = [];
+    cxp.payments.unshift({
+      id: sanitizeId("abn"),
+      date: todayIso(),
+      amount: Number(finalAmt.toFixed(2)),
+      source: source,
+      note: note
+    });
+
+    if ($("payableLogVarExp").checked) {
+      state.variableExpenses.push({
+        id: sanitizeId("vx"),
+        desc: "Abono CxP: " + cxp.supplier + " #" + cxp.invoiceNo,
+        amount: Number(finalAmt.toFixed(2))
+      });
+    }
+
+    logAudit("Abono CxP", cxp.supplier + " #" + cxp.invoiceNo + " +" + fmtUsd(finalAmt) + " (" + source + ")");
+    $("payablePayModal").classList.remove("open");
+    activePayableId = null;
+    saveState();
+    renderAll();
+    showToast("✅ Abono registrado correctamente", "ok");
+  }
+
+  /* ==================== 4B. COMPRAS, BORRADOR Y REVISIÓN PVP ==================== */
+  function formatBoxUnit(boxes, units) {
+    var b = Math.max(0, parseInt(boxes, 10) || 0);
+    var u = Math.max(0, parseInt(units, 10) || 0);
+    if (b > 0 && u > 0) return b + " cj / " + u + " u";
+    if (b > 0) return b + " cj";
+    return u + " u";
   }
 
   function renderDraftList() {
     if (!draftItems.length) {
-      $("draftListWrap").innerHTML = '<div style="font-size:0.84rem;color:var(--dim);">Borrador vacío. Agrega artículos arriba.</div>';
+      $("draftListWrap").innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">Borrador vacío. Agrega artículos arriba.</div>';
       return;
     }
     var total = 0;
     var html = draftItems.map(function (it, idx) {
-      var sub = it.boxes * it.cost;
+      var sub = it.equivBoxes * it.cost;
       total += sub;
-      return '<tr><td>' + escHtml(it.name) + '</td><td>' + it.boxes + ' cj</td><td>' + fmtUsd(it.cost) + '</td><td><strong>' + fmtUsd(sub) + '</strong></td>' +
+      return '<tr><td>' + escHtml(it.name) + (it.promoUnits ? ' <span class="badge badge-amber">+' + it.promoUnits + 'u promo</span>' : '') + '</td>' +
+        '<td>' + escHtml(formatBoxUnit(it.boxes, it.units)) + '</td><td>' + fmtUsd(it.cost) + '</td><td><strong>' + fmtUsd(sub) + '</strong></td>' +
         '<td><button type="button" class="btn btn-sm btn-danger btn-del-draft" data-idx="' + idx + '">✕</button></td></tr>';
     }).join("");
     $("draftListWrap").innerHTML =
-      '<div class="table-wrap"><table><thead><tr><th>Artículo</th><th>Cajas</th><th>Costo/Cj</th><th>Subtotal</th><th></th></tr></thead><tbody>' +
-      html + '</tbody></table></div><div style="text-align:right;margin-top:6px;font-weight:900;color:#7dd3fc;">Total Factura: ' + fmtUsd(total) + '</div>';
+      '<div class="table-wrap"><table><thead><tr><th>Artículo</th><th>Cant.</th><th>Costo/Cj</th><th>Subtotal</th><th></th></tr></thead><tbody>' +
+      html + '</tbody></table></div><div style="text-align:right;margin-top:6px;font-weight:900;color:#60a5fa;">Total Factura: ' + fmtUsd(total) + '</div>';
   }
 
   function saveDraftInvoice() {
     if (!draftItems.length) { showToast("⚠️ Agrega al menos un artículo al borrador", "warn"); return; }
     var supplier = ($("purchSupplier").value || "").trim() || "Proveedor General";
-    var invNo = ($("purchInvoiceNo").value || "").trim() || ("S/N-" + Date.now().toString().slice(-4));
+    var invNo = ($("purchInvoiceNo").value || "").trim() || ("FAC-" + Date.now().toString().slice(-4));
+    var invDate = $("purchDate").value || todayIso();
     var payType = $("purchPayType").value;
+    var initPay = payType === "CREDITO" ? Math.max(0, parseFlexNum($("purchInitPay").value, 0)) : 0;
+    var dueDate = payType === "CREDITO" ? ($("purchDueDate").value || "") : "";
 
     var totalUsd = 0;
     var pvpAlerts = [];
 
     draftItems.forEach(function (it) {
-      totalUsd += it.boxes * it.cost;
       var p = state.products.find(function (x) { return x.id === it.productId; });
       if (!p) return;
+      var upb = Math.max(1, parseInt(p.unitsPerBox, 10) || 1);
+      totalUsd += it.equivBoxes * it.cost;
 
       var oldCost = p.cost;
-      var prevBoughtBoxes = 0;
-      state.invoices.forEach(function (inv) {
-        (inv.items || []).forEach(function (x) { if (x.productId === p.id) prevBoughtBoxes += parseFlexNum(x.boxes, 0); });
-      });
-      var existingBoxes = Math.max(0, (parseInt(p.initBoxes, 10) || 0) + prevBoughtBoxes);
-      var newAvgCost = existingBoxes > 0
-        ? ((existingBoxes * oldCost) + (it.boxes * it.cost)) / (existingBoxes + it.boxes)
+      var existingBoxes = Math.max(0, (parseInt(p.initBoxes, 10) || 0) + ((parseInt(p.initUnits, 10) || 0) / upb));
+      var newAvgCost = (existingBoxes + it.equivBoxes) > 0
+        ? ((existingBoxes * oldCost) + (it.equivBoxes * it.cost)) / (existingBoxes + it.equivBoxes)
         : it.cost;
 
       // Solo disparar modal si subió el costo frente al anterior
@@ -1883,7 +2548,7 @@
         if (oldMargin <= 0.01 || oldMargin >= 0.90) oldMargin = 0.20;
         var suggestedPvp = it.cost / (1 - oldMargin);
         pvpAlerts.push({
-          productId: p.id, name: p.name, upb: p.unitsPerBox,
+          productId: p.id, name: p.name, upb: upb,
           oldCost: oldCost, newInvCost: it.cost, newAvgCost: newAvgCost,
           curPvp: p.price, oldMarginPct: oldMargin * 100,
           newMarginIfKeepPct: p.price > 0 ? ((p.price - it.cost) / p.price) * 100 : -100,
@@ -1891,18 +2556,41 @@
         });
       }
       p.cost = newAvgCost;
+
+      if (it.promoUnits > 0) {
+        state.promos.unshift({
+          id: sanitizeId("pro"), productId: p.id, name: p.name,
+          totalUnits: it.promoUnits, note: "Bonificación en factura #" + invNo
+        });
+      }
     });
 
+    var invId = sanitizeId("inv");
     state.invoices.unshift({
-      id: sanitizeId("inv"), date: new Date().toLocaleDateString("es-VE"),
-      supplier: supplier, invoiceNo: invNo, payType: payType, totalUsd: totalUsd, items: draftItems.slice()
+      id: invId, date: invDate, supplier: supplier, invoiceNo: invNo,
+      payType: payType, totalUsd: Number(totalUsd.toFixed(2)), items: draftItems.slice()
     });
-    logAudit("Factura Procesada", supplier + " #" + invNo + " (" + fmtUsd(totalUsd) + ")");
+
+    if (payType === "CREDITO") {
+      var pays = [];
+      if (initPay > 0) {
+        pays.push({ id: sanitizeId("abn"), date: invDate, amount: Math.min(initPay, totalUsd), source: "Efectivo Caja", note: "Abono inicial" });
+      }
+      state.payables.unshift({
+        id: sanitizeId("cxp"), invoiceId: invId, supplier: supplier,
+        invoiceNo: invNo, date: invDate, dueDate: dueDate,
+        totalUsd: Number(totalUsd.toFixed(2)), payments: pays
+      });
+    }
+
+    logAudit("Factura Procesada", supplier + " #" + invNo + " (" + payType + " " + fmtUsd(totalUsd) + ")");
     draftItems = [];
     $("purchInvoiceNo").value = "";
+    $("purchInitPay").value = "";
+    $("purchDueDate").value = "";
     saveState();
     renderAll();
-    showToast("✅ Factura procesada", "ok");
+    showToast("✅ Factura procesada" + (payType === "CREDITO" ? " y cargada en CxP" : ""), "ok");
 
     if (pvpAlerts.length > 0) {
       pvpAlerts.sort(function (a, b) { return a.name.localeCompare(b.name, "es", { sensitivity: "base" }); });
@@ -1917,25 +2605,22 @@
       var diffPct = (diffUsd / it.oldCost) * 100;
       var danger = it.curPvp <= it.newInvCost;
       var unitP = it.suggestedPvp / Math.max(1, it.upb);
-      return (
-        '<div class="card" style="background:#0b0f17;margin-bottom:8px;border-color:' + (danger ? "var(--red)" : "var(--amber)") + ';">' +
-          '<label class="check-row" style="border:none;padding:0;margin-bottom:6px;">' +
-            '<input type="checkbox" class="pvp-chk" data-idx="' + idx + '" checked>' +
-            '<strong>' + escHtml(it.name) + '</strong>' +
-          '</label>' +
-          '<div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">' +
-            'Costo: ' + fmtUsd(it.oldCost) + ' → <strong class="text-red">' + fmtUsd(it.newInvCost) + '</strong> (+' + fmtUsd(diffUsd) + ' / +' + diffPct.toFixed(1) + '%) • Prom: ' + fmtUsd(it.newAvgCost) +
-          '</div>' +
-          '<div style="font-size:0.82rem;margin-bottom:8px;' + (danger ? "color:#fca5a5;font-weight:800;" : "color:#fcd34d;") + '">' +
-            (danger ? "🚨 ALERTA: Tu PVP actual (" + fmtUsd(it.curPvp) + ") queda POR DEBAJO del costo nuevo." : "Margen anterior: " + it.oldMarginPct.toFixed(1) + "% → Si no cambias PVP baja a " + it.newMarginIfKeepPct.toFixed(1) + "%") +
-          '</div>' +
-          '<div class="field" style="margin:0;">' +
-            '<label>PVP Sugerido / Caja ($ USD) — editable</label>' +
-            '<input type="text" inputmode="decimal" class="pvp-inp" data-idx="' + idx + '" value="' + it.suggestedPvp.toFixed(2) + '">' +
-            '<div class="pvp-live" data-idx="' + idx + '" style="font-size:0.8rem;color:#86efac;margin-top:4px;">Margen: ' + it.oldMarginPct.toFixed(1) + '% • Precio/u: ' + fmtUsd(unitP) + '</div>' +
-          '</div>' +
-        '</div>'
-      );
+      return '<div class="card" style="background:#0b0f17;margin-bottom:8px;border-color:' + (danger ? "var(--red)" : "var(--amber)") + ';">' +
+        '<label class="check-row" style="border:none;padding:0;margin-bottom:6px;">' +
+          '<input type="checkbox" class="pvp-chk" data-idx="' + idx + '" checked>' +
+          '<strong>' + escHtml(it.name) + '</strong>' +
+        '</label>' +
+        '<div style="font-size:0.82rem;color:var(--light-muted);margin-bottom:6px;">' +
+          'Costo: ' + fmtUsd(it.oldCost) + ' → <strong class="text-red">' + fmtUsd(it.newInvCost) + '</strong> (+' + fmtUsd(diffUsd) + ' / +' + diffPct.toFixed(1) + '%) • Nuevo prom: ' + fmtUsd(it.newAvgCost) +
+        '</div>' +
+        '<div style="font-size:0.82rem;margin-bottom:8px;' + (danger ? "color:#f87171;font-weight:800;" : "color:#fbbf24;") + '">' +
+          (danger ? "🚨 ALERTA: Tu PVP actual (" + fmtUsd(it.curPvp) + ") queda POR DEBAJO del costo nuevo." : "Margen anterior: " + it.oldMarginPct.toFixed(1) + "% → Si mantienes PVP baja a " + it.newMarginIfKeepPct.toFixed(1) + "%") +
+        '</div>' +
+        '<div class="field" style="margin:0;">' +
+          '<label>PVP Sugerido / Caja ($ USD) — editable</label>' +
+          '<input type="text" inputmode="decimal" class="pvp-inp" data-idx="' + idx + '" value="' + it.suggestedPvp.toFixed(2) + '">' +
+          '<div class="pvp-live" data-idx="' + idx + '" style="font-size:0.8rem;color:#4ade80;margin-top:4px;">Margen: ' + it.oldMarginPct.toFixed(1) + '% • Precio/u: ' + fmtUsd(unitP) + '</div>' +
+        '</div></div>';
     }).join("");
     $("pvpReviewModal").classList.add("open");
   }
@@ -1959,51 +2644,8 @@
       }
     }
     $("pvpReviewModal").classList.remove("open");
-    saveState();
-    renderAll();
+    saveState(); renderAll();
     showToast(applied ? "✅ " + applied + " PVP actualizados" : "PVP mantenidos sin cambios", "ok");
-  }
-
-  function renderRestockAndInvoices(m) {
-    var bySup = {};
-    m.rows.forEach(function (r) {
-      var curBoxes = Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb);
-      var minB = parseInt(r.product.minBoxes, 10) || 5;
-      if (curBoxes < minB) {
-        var sup = r.product.supplier || "General";
-        if (!bySup[sup]) bySup[sup] = [];
-        bySup[sup].push({ p: r.product, curBoxes: curBoxes, need: Math.max(1, minB - curBoxes) });
-      }
-    });
-
-    var sups = Object.keys(bySup).sort(function (a, b) { return a.localeCompare(b, "es"); });
-    $("restockContainer").innerHTML = sups.length
-      ? sups.map(function (sup) {
-          var lines = bySup[sup].map(function (x) {
-            return '<li>' + escHtml(x.p.name) + ': actual <strong>' + x.curBoxes + ' cj</strong> → pedir <strong class="text-amber">' + x.need + ' cj</strong></li>';
-          }).join("");
-          return '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
-            '<div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">' +
-              '<strong>🚚 ' + escHtml(sup) + '</strong>' +
-              '<div class="row-flex">' +
-                '<button type="button" class="btn btn-sm btn-primary btn-load-sup" data-sup="' + escHtml(sup) + '">Cargar Borrador</button>' +
-                '<button type="button" class="btn btn-sm btn-success btn-wa-sup" data-sup="' + escHtml(sup) + '">📲 WhatsApp</button>' +
-              '</div>' +
-            '</div>' +
-            '<ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--muted);">' + lines + '</ul></div>';
-        }).join("")
-      : '<div style="font-size:0.86rem;color:#86efac;">✅ Todos los artículos están sobre el mínimo.</div>';
-
-    $("invoicesList").innerHTML = state.invoices.length
-      ? state.invoices.map(function (inv) {
-          return '<div class="card" style="background:#0b0f17;margin-bottom:8px;padding:10px;">' +
-            '<div class="row-flex" style="justify-content:space-between;">' +
-              '<div><strong>' + escHtml(inv.supplier) + '</strong> • #' + escHtml(inv.invoiceNo) + ' <span class="badge badge-blue">' + escHtml(inv.payType) + '</span></div>' +
-              '<div class="row-flex"><strong>' + fmtUsd(inv.totalUsd) + '</strong>' +
-                '<button type="button" class="btn btn-sm btn-danger btn-del-inv" data-id="' + escHtml(inv.id) + '">🗑️</button>' +
-              '</div></div></div>';
-        }).join("")
-      : '<div style="font-size:0.86rem;color:var(--dim);">No hay facturas cargadas esta semana.</div>';
   }
 
   /* ==================== 5. MERMAS Y PROMOS ==================== */
@@ -2079,7 +2721,7 @@
             (l.isPromo ? ' <span class="badge badge-amber">Promo $0</span>' : ' <span class="badge badge-red">' + fmtUsd(l.costUsd) + '</span>') + '</div>' +
             '<button type="button" class="btn btn-sm btn-danger btn-del-loss" data-id="' + escHtml(l.id) + '">✕</button></div>';
         }).join("")
-      : '<div style="font-size:0.84rem;color:var(--dim);">Sin mermas esta semana.</div>';
+      : '<div style="font-size:0.84rem;color:var(--muted);">Sin mermas esta semana.</div>';
 
     $("promosList").innerHTML = state.promos.length
       ? state.promos.map(function (pr) {
@@ -2087,7 +2729,7 @@
             '<div><strong>' + escHtml(pr.name) + '</strong> (+' + pr.totalUnits + 'u) — ' + escHtml(pr.note) + ' <span class="badge badge-green">$0.00</span></div>' +
             '<button type="button" class="btn btn-sm btn-danger btn-del-promo" data-id="' + escHtml(pr.id) + '">✕</button></div>';
         }).join("")
-      : '<div style="font-size:0.84rem;color:var(--dim);">Sin promociones esta semana.</div>';
+      : '<div style="font-size:0.84rem;color:var(--muted);">Sin promociones esta semana.</div>';
   }
 
   /* ==================== 6. CAJA, GASTOS Y AJUSTE CERVEZA ==================== */
@@ -2103,13 +2745,13 @@
       return '<div class="row-flex" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
         '<span>' + escHtml(e.desc) + '</span><div class="row-flex"><strong>' + fmtUsd(e.amount) + '</strong>' +
         '<button type="button" class="btn btn-sm btn-danger btn-del-fexp" data-id="' + escHtml(e.id) + '">✕</button></div></div>';
-    }).join("") || '<div style="font-size:0.84rem;color:var(--dim);">Sin gastos fijos.</div>';
+    }).join("") || '<div style="font-size:0.84rem;color:var(--muted);">Sin gastos fijos.</div>';
 
     $("varExpList").innerHTML = state.variableExpenses.map(function (e) {
       return '<div class="row-flex" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
         '<span>' + escHtml(e.desc) + '</span><div class="row-flex"><strong>' + fmtUsd(e.amount) + '</strong>' +
         '<button type="button" class="btn btn-sm btn-danger btn-del-vexp" data-id="' + escHtml(e.id) + '">✕</button></div></div>';
-    }).join("") || '<div style="font-size:0.84rem;color:var(--dim);">Sin gastos variables esta semana.</div>';
+    }).join("") || '<div style="font-size:0.84rem;color:var(--muted);">Sin gastos variables esta semana.</div>';
   }
 
   function openBeerAdjModal() {
@@ -2147,6 +2789,7 @@
     $("returnablesBody").innerHTML = state.returnables.map(function (rt) {
       var theo = (parseInt(rt.init, 10) || 0) + (parseInt(rt.recv, 10) || 0) - (parseInt(rt.ret, 10) || 0);
       var fin = parseInt(rt.final, 10) || 0;
+      var diffUsd = (fin - theo) * parseFlexNum(rt.unitValue, 12);
       totalVal += fin * parseFlexNum(rt.unitValue, 12);
       return '<tr class="' + (rt.counted ? "" : "row-pending") + '" data-rid="' + escHtml(rt.id) + '">' +
         '<td><strong>' + escHtml(rt.name) + '</strong></td>' +
@@ -2159,6 +2802,7 @@
           '<input type="text" inputmode="numeric" class="mini-input ret-inp" data-f="final" value="' + fin + '">' +
           '<button type="button" class="btn btn-sm btn-success btn-ret-count">Contar</button>' +
         '</div></td>' +
+        '<td class="' + (diffUsd < 0 ? "text-red" : "text-green") + '">' + (diffUsd >= 0 ? "+" : "") + fmtUsd(diffUsd) + '</td>' +
         '<td>' + (rt.counted ? '<span class="badge badge-green">OK</span>' : '<span class="badge badge-red">PENDIENTE</span>') + '</td>' +
       '</tr>';
     }).join("");
@@ -2167,23 +2811,24 @@
 
   /* ==================== 8. PARÁMETROS Y CIERRE SEMANAL ==================== */
   function renderParamsAndHeader() {
+    $("hdrBizName").textContent = "🍺 " + (state.bizName || "Bodegón El Rincón del Ocho C.A.");
+    $("hdrBizOwner").textContent = "Propiedad intelectual: " + (state.bizOwner || "Lisandro Peralta") + " • Operación 100% USD";
     $("weekBadge").textContent = state.weekCode;
     $("navCloseWeekBadge").textContent = state.weekCode;
+    $("cfgBizName").value = state.bizName || "";
+    $("cfgBizOwner").value = state.bizOwner || "";
     $("cfgOpDays").value = String(state.operatingDays || 6);
     $("cfgReservePct").value = String(state.reservePct != null ? state.reservePct : 10);
-    $("cfgCarryDisc").value = (state.beerAdj.carryDiscount != null ? state.beerAdj.carryDiscount : 1.70).toFixed(2);
-    $("cfgBandMin").value = (state.beerAdj.bandMin || 30).toFixed(2);
-    $("cfgBandMax").value = (state.beerAdj.bandMax || 37).toFixed(2);
 
     $("lastBackupInfo").textContent = state.lastBackupAt
       ? "Último respaldo: " + new Date(state.lastBackupAt).toLocaleString("es-VE")
       : "Último respaldo: Nunca";
 
-    $("auditLogList").innerHTML = state.auditLog.slice(0, 50).map(function (a) {
+    $("auditLogList").innerHTML = state.auditLog.slice(0, 60).map(function (a) {
       return '<div style="padding:5px 0;border-bottom:1px solid var(--border);">' +
-        '<span style="color:var(--dim);">[' + escHtml(a.at) + ']</span> ' +
+        '<span style="color:var(--muted);">[' + escHtml(a.at) + ']</span> ' +
         '<strong class="text-blue">' + escHtml(a.action) + '</strong>: ' + escHtml(a.detail) + '</div>';
-    }).join("") || '<div style="color:var(--dim);">Sin eventos registrados.</div>';
+    }).join("") || '<div style="color:var(--muted);">Sin eventos registrados.</div>';
   }
 
   function closeWeek() {
@@ -2191,24 +2836,25 @@
     var m = computeMetrics();
     if (m.pendingProducts > 0) {
       showToast("🚫 Faltan " + m.pendingProducts + " artículo(s) PENDIENTES en Inventario.", "err");
-      switchTab("inventario");
-      return;
+      switchTab("inventario"); return;
     }
     if (m.pendingReturnables > 0) {
       showToast("🚫 Faltan " + m.pendingReturnables + " envase(s) PENDIENTES en Envases.", "err");
-      switchTab("envases");
-      return;
+      switchTab("envases"); return;
     }
 
     var warnings = [];
     if (m.cashReported <= 0) warnings.push("⚠️ <strong>La Caja Reportada está en $0.00.</strong>");
-    if (m.excessItems.length > 0) warnings.push("⚠️ Hay <strong>" + m.excessItems.length + " artículo(s)</strong> con conteo final mayor al stock disponible.");
+    if (m.excessItems.length > 0) {
+      warnings.push("⚠️ <strong>Exceso físico detectado</strong> en " + m.excessItems.length + " artículo(s) (conteo final mayor al disponible teórico).");
+    }
 
     var body = (warnings.length ? '<div class="banner banner-amber">' + warnings.join("<br>") + '</div>' : "") +
       'Se cerrará la semana <strong>' + escHtml(state.weekCode) + '</strong>:<br>' +
       '• Ventas Estante: <strong>' + fmtUsd(m.adjustedShelfSales) + '</strong><br>' +
       '• Caja Reportada: <strong>' + fmtUsd(m.cashReported) + '</strong><br>' +
-      '• Utilidad Neta: <strong>' + fmtUsd(m.netProfit) + '</strong><br><br>' +
+      '• Utilidad Neta: <strong>' + fmtUsd(m.netProfit) + '</strong><br>' +
+      '• Facturas por Pagar (CxP): <strong>se conservan intactas (' + fmtUsd(m.payablesBalance) + ')</strong>.<br><br>' +
       'El conteo final pasará a inicial de <strong>' + escHtml(nextWeekCode(state.weekCode)) + '</strong>.';
 
     openConfirm("🔒 Confirmar Cierre Semanal", body, "Sí, Cerrar Semana", function () {
@@ -2217,15 +2863,22 @@
   }
 
   function executeWeekClose(m) {
+    var soldByProduct = {};
+    m.rows.forEach(function (r) {
+      soldByProduct[r.product.id] = r.soldU;
+    });
+
     state.history.unshift({
       weekCode: state.weekCode, closedAt: new Date().toLocaleString("es-VE"),
       salesUsd: m.adjustedShelfSales, cogsUsd: m.totalCogs, expensesUsd: m.totalExpenses,
       lossesUsd: m.lossesUsd, cashUsd: m.cashReported, shelfDiffUsd: m.shelfDiff,
-      netProfitUsd: m.netProfit, invValueUsd: m.invValueCostUsd
+      netProfitUsd: m.netProfit, invValueUsd: m.invValueCostUsd, cxpDebtUsd: m.payablesBalance,
+      soldByProduct: soldByProduct
     });
 
     m.rows.forEach(function (r) {
       var p = r.product;
+      p.lastWeekSoldU = r.soldU;
       p.initBoxes = Math.floor(r.finalU / r.upb);
       p.initUnits = r.finalU % r.upb;
       p.finalBoxes = 0; p.finalUnits = 0; p.finalCounted = false;
@@ -2242,11 +2895,10 @@
     state.invoices = []; state.losses = []; state.promos = []; state.variableExpenses = [];
     state.cash = { usd: 0, pm: 0, pos: 0, zelle: 0 };
     state.beerAdj.carryBoxes = 0;
+    // state.payables se conserva intacto
 
     logAudit("Cierre Semanal", "Cerrada " + oldWeek + " → Nueva " + state.weekCode);
-    saveState();
-    renderAll();
-    switchTab("balance");
+    saveState(); renderAll(); switchTab("balance");
     showToast("🔒 Semana " + oldWeek + " cerrada con éxito", "ok");
   }
 
@@ -2266,8 +2918,7 @@
   function exportJsonBackup() {
     state.lastBackupAt = Date.now();
     logAudit("Respaldo .JSON", "Exportado respaldo de " + state.weekCode);
-    saveState();
-    renderAll();
+    saveState(); renderAll();
     var blob = new Blob([JSON.stringify({ app: "BodegonElRinconDelOcho", exportedAt: new Date().toISOString(), state: state }, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -2285,6 +2936,7 @@
     renderTablero(m);
     renderBalance(m);
     renderInventory(m);
+    renderPayables();
     renderDraftList();
     renderRestockAndInvoices(m);
     renderCashAndExpenses();
@@ -2294,6 +2946,9 @@
 
   /* ==================== EVENTOS ==================== */
   function bindEvents() {
+    $("purchDate").value = todayIso();
+    $("mpDate").value = todayIso();
+
     $("pinPad").addEventListener("click", function (e) {
       var btn = e.target.closest(".pin-key");
       if (!btn || checkPinLockout()) return;
@@ -2301,17 +2956,29 @@
       if (k === "del") { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); return; }
       if (k === "ok") { tryPinLogin(); return; }
       if (pinBuffer.length < 4) {
-        pinBuffer += k;
-        updatePinDots();
+        pinBuffer += k; updatePinDots();
         if (pinBuffer.length === 4) setTimeout(tryPinLogin, 120);
       }
     });
 
-    $("btnLogout").addEventListener("click", logoutSession);
-
-    document.querySelectorAll(".font-btn").forEach(function (b) {
-      b.addEventListener("click", function () { applyFontSize(b.getAttribute("data-fs")); });
+    document.addEventListener("keydown", function (e) {
+      if ($("pinOverlay").style.display === "none") return;
+      if (checkPinLockout()) return;
+      if (/^[0-9]$/.test(e.key)) {
+        if (pinBuffer.length < 4) {
+          pinBuffer += e.key; updatePinDots();
+          if (pinBuffer.length === 4) setTimeout(tryPinLogin, 120);
+        }
+      } else if (e.key === "Backspace") {
+        pinBuffer = pinBuffer.slice(0, -1); updatePinDots();
+      } else if (e.key === "Enter") {
+        tryPinLogin();
+      }
     });
+
+    $("btnLogout").addEventListener("click", logoutSession);
+    $("btnFontMinus").addEventListener("click", function () { applyFontSizePx((state.fontSizePx || 17) - 1); });
+    $("btnFontPlus").addEventListener("click", function () { applyFontSizePx((state.fontSizePx || 17) + 1); });
 
     document.querySelectorAll("#tabsBar .tab-btn[data-tab]").forEach(function (b) {
       b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
@@ -2322,7 +2989,6 @@
     $("btnNavCloseWeek").addEventListener("click", closeWeek);
     $("btnQuickBackup").addEventListener("click", exportJsonBackup);
 
-    // Días operativos sincronizados
     ["tabOpDaysSel", "balOpDaysSel"].forEach(function (id) {
       $(id).addEventListener("change", function () {
         state.operatingDays = parseInt($(id).value, 10) || 6;
@@ -2330,31 +2996,32 @@
       });
     });
 
-    // Resúmenes WhatsApp
+    // WhatsApp Tablero y Balance
     $("btnCopyWaExec").addEventListener("click", function () {
       var m = computeMetrics();
-      var txt = "📊 *Bodegón El Rincón del Ocho — " + state.weekCode + "*\n" +
+      var txt = "📊 *" + state.bizName + " — " + state.weekCode + "*\n" +
         "Ventas de Estante: " + fmtUsd(m.adjustedShelfSales) + "\n" +
         "Caja Reportada: " + fmtUsd(m.cashReported) + "\n" +
+        "Diferencia Caja: " + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + "\n" +
+        "Utilidad Neta: " + fmtUsd(m.netProfit) + "\n" +
+        "Meta Diaria (" + m.opDays + "d): " + fmtUsd(m.breakevenDaily) + "/día\n" +
+        "Saldo Por Pagar (CxP): " + fmtUsd(m.payablesBalance);
+      copyTextFallback(txt, "📋 Resumen Ejecutivo copiado");
+    });
+
+    $("btnCopyWaBalance").addEventListener("click", function () {
+      var m = computeMetrics();
+      var txt = "📈 *Balance Semanal — " + state.weekCode + "*\n" +
+        "Estante Ajustado: " + fmtUsd(m.adjustedShelfSales) + " (Aj. Cerveza -" + fmtUsd(m.effectiveBeerAdj) + ")\n" +
+        "Caja Reportada: " + fmtUsd(m.cashReported) + " (Dif: " + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + ")\n" +
         "Sobre 1 (Reposición): " + fmtUsd(m.totalCogs) + "\n" +
         "Sobre 2 (Gastos+Mermas): " + fmtUsd(m.totalExpenses + m.lossesUsd) + "\n" +
         "Sobre 3 (Reserva " + m.reservePct + "%): " + fmtUsd(m.reserveAmt) + "\n" +
-        "Sobre 4 (Utilidad Libre): " + fmtUsd(m.freeProfit) + "\n" +
-        "Utilidad Neta: " + fmtUsd(m.netProfit);
-      copyTextFallback(txt, "📋 Resumen Ejecutivo copiado");
-    });
-    $("btnCopyWaShelf").addEventListener("click", function () {
-      var m = computeMetrics();
-      var txt = "⚖️ *Cuadre Estante vs. Caja — " + state.weekCode + "*\n" +
-        "Estante Bruto: " + fmtUsd(m.totalSales) + "\n" +
-        "Ajuste Cerveza: -" + fmtUsd(m.effectiveBeerAdj) + "\n" +
-        "Estante Ajustado: " + fmtUsd(m.adjustedShelfSales) + "\n" +
-        "Caja Reportada: " + fmtUsd(m.cashReported) + "\n" +
-        "Diferencia: " + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff);
-      copyTextFallback(txt, "📋 Cuadre Estante vs. Caja copiado");
+        "Sobre 4 (Utilidad Dueño): " + fmtUsd(m.freeProfit);
+      copyTextFallback(txt, "📋 Resumen de Balance copiado");
     });
 
-    // Inventario y Producto
+    // Inventario
     $("invSearch").addEventListener("input", function () { renderInventory(computeMetrics()); });
     $("btnInvNewProd").addEventListener("click", function () { openProductModal("inventario"); });
     $("btnPurchNewProd").addEventListener("click", function () { openProductModal("compras"); });
@@ -2370,30 +3037,149 @@
         var tr = cntBtn.closest("tr");
         var p = state.products.find(function (x) { return x.id === pid; });
         if (!p || !tr) return;
-        p.finalBoxes = Math.max(0, Math.round(parseFlexNum(tr.querySelector(".inp-fbox").value, 0)));
-        p.finalUnits = Math.max(0, Math.round(parseFlexNum(tr.querySelector(".inp-funit").value, 0)));
+        var upb = Math.max(1, parseInt(p.unitsPerBox, 10) || 1);
+        var rawB = Math.max(0, Math.round(parseFlexNum(tr.querySelector(".inp-fbox").value, 0)));
+        var rawU = Math.max(0, Math.round(parseFlexNum(tr.querySelector(".inp-funit").value, 0)));
+        var totU = rawB * upb + rawU;
+        p.finalBoxes = Math.floor(totU / upb);
+        p.finalUnits = totU % upb;
         p.finalCounted = true;
         saveState();
         refreshInventoryPreservingState();
-        showToast("✅ Conteo guardado: " + p.name, "ok");
+        showToast("✅ Conteo guardado: " + p.name + " (" + formatBoxUnit(p.finalBoxes, p.finalUnits) + ")", "ok");
       }
     });
 
-    // Compras
+    // Facturas por Pagar (CxP)
+    $("payablesFilters").addEventListener("click", function (e) {
+      var btn = e.target.closest(".filter-pill");
+      if (!btn) return;
+      activeCxpFilter = btn.getAttribute("data-cxp-filter");
+      $("payablesFilters").querySelectorAll(".filter-pill").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      renderPayables();
+    });
+
+    $("payablesList").addEventListener("click", function (e) {
+      var openBtn = e.target.closest(".btn-cxp-openpay");
+      if (openBtn) { openPayableModal(openBtn.getAttribute("data-cxpid")); return; }
+
+      var delPayBtn = e.target.closest(".btn-cxp-delpay");
+      if (delPayBtn) {
+        var cxpId = delPayBtn.getAttribute("data-cxpid");
+        var payId = delPayBtn.getAttribute("data-payid");
+        var cxp = state.payables.find(function (x) { return x.id === cxpId; });
+        if (!cxp) return;
+        openConfirm("Revertir Abono", "¿Revertir este abono y restaurar el saldo pendiente?", "Sí, revertir", function () {
+          cxp.payments = (cxp.payments || []).filter(function (x) { return x.id !== payId; });
+          logAudit("Revertir Abono CxP", cxp.supplier + " #" + cxp.invoiceNo);
+          saveState(); renderAll(); showToast("↩️ Abono revertido", "warn");
+        });
+        return;
+      }
+
+      var delCxpBtn = e.target.closest(".btn-cxp-del");
+      if (delCxpBtn) {
+        var cxpId2 = delCxpBtn.getAttribute("data-cxpid");
+        openConfirm("Eliminar Factura por Pagar", "¿Eliminar esta factura de la lista de Cuentas por Pagar?", "Eliminar", function () {
+          state.payables = state.payables.filter(function (x) { return x.id !== cxpId2; });
+          saveState(); renderAll(); showToast("🗑️ Factura eliminada de CxP", "warn");
+        });
+      }
+    });
+
+    $("btnPayableFull").addEventListener("click", function () {
+      var cxp = state.payables.find(function (x) { return x.id === activePayableId; });
+      if (cxp) $("payableAmountInput").value = getPayableBalance(cxp).toFixed(2);
+    });
+    $("btnPayableCancel").addEventListener("click", function () { $("payablePayModal").classList.remove("open"); activePayableId = null; });
+    $("btnPayableSave").addEventListener("click", confirmPayablePayment);
+
+    $("btnAddManualPayable").addEventListener("click", function () {
+      $("mpSupplier").value = ""; $("mpInvoiceNo").value = "";
+      $("mpTotal").value = ""; $("mpPaid").value = "0";
+      $("mpDate").value = todayIso(); $("mpDueDate").value = "";
+      $("manualPayableModal").classList.add("open");
+      setTimeout(function () { $("mpSupplier").focus(); }, 60);
+    });
+    $("btnMpCancel").addEventListener("click", function () { $("manualPayableModal").classList.remove("open"); });
+    $("btnMpSave").addEventListener("click", function () {
+      var sup = ($("mpSupplier").value || "").trim();
+      var invNo = ($("mpInvoiceNo").value || "").trim() || ("ANT-" + Date.now().toString().slice(-4));
+      var tot = parseFlexNum($("mpTotal").value, 0);
+      var paid = Math.max(0, parseFlexNum($("mpPaid").value, 0));
+      if (!sup || tot <= 0) { showToast("⚠️ Ingresa proveedor y total válido", "warn"); return; }
+      var pays = [];
+      if (paid > 0) pays.push({ id: sanitizeId("abn"), date: $("mpDate").value || todayIso(), amount: Math.min(paid, tot), source: "Saldo previo", note: "Abono previo" });
+      state.payables.unshift({
+        id: sanitizeId("cxp"), invoiceId: null, supplier: sup, invoiceNo: invNo,
+        date: $("mpDate").value || todayIso(), dueDate: $("mpDueDate").value || "",
+        totalUsd: Number(tot.toFixed(2)), payments: pays
+      });
+      logAudit("Cargar CxP Manual", sup + " #" + invNo + " (" + fmtUsd(tot) + ")");
+      $("manualPayableModal").classList.remove("open");
+      saveState(); renderAll(); showToast("✅ Factura pendiente agregada", "ok");
+    });
+
+    // Compras Borrador
+    $("purchPayType").addEventListener("change", function () {
+      $("purchCreditBox").style.display = $("purchPayType").value === "CREDITO" ? "grid" : "none";
+    });
     $("draftProdSel").addEventListener("change", function () {
       var p = state.products.find(function (x) { return x.id === $("draftProdSel").value; });
-      if (p) $("draftCost").value = p.cost.toFixed(2);
+      if (p) {
+        var upb = Math.max(1, parseInt(p.unitsPerBox, 10) || 1);
+        $("draftCost").value = ($("draftCostMode").value === "unit" ? (p.cost / upb) : p.cost).toFixed(2);
+      }
+      updateDraftLinePreview();
+    });
+    $("draftCostMode").addEventListener("change", function () {
+      var p = state.products.find(function (x) { return x.id === $("draftProdSel").value; });
+      var upb = p ? Math.max(1, parseInt(p.unitsPerBox, 10) || 1) : 1;
+      var curVal = parseFlexNum($("draftCost").value, 0);
+      var mode = $("draftCostMode").value;
+      $("draftCostLabel").textContent = mode === "unit" ? "Costo / Unidad ($ USD)" : "Costo / Caja ($ USD)";
+      if (curVal > 0) {
+        $("draftCost").value = (mode === "unit" ? (curVal / upb) : (curVal * upb)).toFixed(2);
+      } else if (p) {
+        $("draftCost").value = (mode === "unit" ? (p.cost / upb) : p.cost).toFixed(2);
+      }
+      updateDraftLinePreview();
+    });
+    ["draftBoxes", "draftUnits", "draftPromoUnits", "draftCost"].forEach(function (id) {
+      $(id).addEventListener("input", updateDraftLinePreview);
     });
     $("btnAddDraftItem").addEventListener("click", function () {
       var pid = $("draftProdSel").value;
       var p = state.products.find(function (x) { return x.id === pid; });
-      var boxes = parseFlexNum($("draftBoxes").value, 0);
-      var cost = parseFlexNum($("draftCost").value, 0);
-      if (!p || boxes <= 0 || cost <= 0) { showToast("⚠️ Completa cajas y costo válidos", "warn"); return; }
-      var existing = draftItems.find(function (x) { return x.productId === p.id; });
-      if (existing) { existing.boxes += boxes; existing.cost = cost; }
-      else { draftItems.push({ productId: p.id, name: p.name, boxes: boxes, cost: cost }); }
-      $("draftBoxes").value = "";
+      var upb = p ? Math.max(1, parseInt(p.unitsPerBox, 10) || 1) : 1;
+      var rawBoxes = Math.max(0, parseFlexNum($("draftBoxes").value, 0));
+      var rawUnits = Math.max(0, Math.round(parseFlexNum($("draftUnits").value, 0)));
+      var promoUnits = Math.max(0, Math.round(parseFlexNum($("draftPromoUnits").value, 0)));
+      var totalUnits = Math.round(rawBoxes * upb) + rawUnits;
+      var rawCost = parseFlexNum($("draftCost").value, 0);
+      var cost = $("draftCostMode").value === "unit" ? (rawCost * upb) : rawCost;
+      if (!p || totalUnits <= 0 || cost <= 0) { showToast("⚠️ Ingresa cajas o unidades y un costo válido", "warn"); return; }
+
+      var ex = draftItems.find(function (x) { return x.productId === p.id; });
+      if (ex) {
+        ex.totalUnits += totalUnits;
+        ex.boxes = Math.floor(ex.totalUnits / upb);
+        ex.units = ex.totalUnits % upb;
+        ex.equivBoxes = ex.totalUnits / upb;
+        ex.promoUnits = (ex.promoUnits || 0) + promoUnits;
+        ex.cost = cost;
+      } else {
+        draftItems.push({
+          productId: p.id, name: p.name, upb: upb,
+          boxes: Math.floor(totalUnits / upb), units: totalUnits % upb,
+          totalUnits: totalUnits, equivBoxes: totalUnits / upb,
+          promoUnits: promoUnits, cost: cost
+        });
+      }
+      $("draftBoxes").value = ""; $("draftUnits").value = ""; $("draftPromoUnits").value = "";
+      updateDraftLinePreview();
       renderDraftList();
     });
     $("draftListWrap").addEventListener("click", function (e) {
@@ -2424,8 +3210,20 @@
       var id = del.getAttribute("data-id");
       openConfirm("Eliminar Factura", "¿Eliminar esta factura de la semana?", "Eliminar", function () {
         state.invoices = state.invoices.filter(function (x) { return x.id !== id; });
+        logAudit("Eliminar Factura", "ID: " + id);
         saveState(); renderAll(); showToast("🗑️ Factura eliminada", "warn");
       });
+    });
+
+    $("restockSourceSel").addEventListener("change", function () {
+      state.restockSource = $("restockSourceSel").value;
+      saveState();
+      renderRestockAndInvoices(computeMetrics());
+    });
+    $("restockCoverSel").addEventListener("change", function () {
+      state.restockCoverFactor = parseFlexNum($("restockCoverSel").value, 1);
+      saveState();
+      renderRestockAndInvoices(computeMetrics());
     });
 
     $("restockContainer").addEventListener("click", function (e) {
@@ -2433,48 +3231,42 @@
       var waBtn = e.target.closest(".btn-wa-sup");
       if (!loadBtn && !waBtn) return;
       var sup = (loadBtn || waBtn).getAttribute("data-sup");
-      var m = computeMetrics();
-      var list = m.rows.filter(function (r) {
-        return (r.product.supplier || "General") === sup && Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb) < (r.product.minBoxes || 5);
-      });
+      var plan = computeRestockPlan(computeMetrics());
+      var list = plan.bySup[sup] || [];
+      if (!list.length) return;
       if (loadBtn) {
         var curSup = ($("purchSupplier").value || "").trim();
         if (draftItems.length && curSup && normName(curSup) !== normName(sup)) {
           showToast("⚠️ Estás mezclando proveedores en el borrador", "warn");
         }
         $("purchSupplier").value = sup;
-        list.forEach(function (r) {
-          var need = Math.max(1, (r.product.minBoxes || 5) - Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb));
-          var ex = draftItems.find(function (x) { return x.productId === r.product.id; });
-          if (ex) ex.boxes = need;
-          else draftItems.push({ productId: r.product.id, name: r.product.name, boxes: need, cost: r.product.cost });
+        list.forEach(function (x) {
+          var totalU = x.need * x.upb;
+          var ex = draftItems.find(function (d) { return d.productId === x.p.id; });
+          if (ex) {
+            ex.upb = x.upb; ex.boxes = x.need; ex.units = 0; ex.totalUnits = totalU; ex.equivBoxes = x.need;
+          } else {
+            draftItems.push({ productId: x.p.id, name: x.p.name, upb: x.upb, boxes: x.need, units: 0, totalUnits: totalU, equivBoxes: x.need, cost: x.p.cost });
+          }
         });
         renderDraftList();
+        $("purchSupplier").scrollIntoView({ behavior: "smooth", block: "center" });
         showToast("📋 Pedido de " + sup + " cargado al borrador", "ok");
       } else {
-        var txt = "Pedido Bodegón El Rincón del Ocho (" + sup + "):\n" + list.map(function (r) {
-          var need = Math.max(1, (r.product.minBoxes || 5) - Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb));
-          return "- " + r.product.name + ": " + need + " cajas";
+        var txt = "Pedido Bodegón El Rincón del Ocho (" + sup + "):\n" + list.map(function (x) {
+          return "- " + x.p.name + ": " + x.need + " cajas";
         }).join("\n");
         window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
       }
     });
 
     $("btnWaAllRestock").addEventListener("click", function () {
-      var m = computeMetrics();
-      var bySup = {};
-      m.rows.forEach(function (r) {
-        var cur = Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb);
-        var minB = r.product.minBoxes || 5;
-        if (cur < minB) {
-          var s = r.product.supplier || "General";
-          if (!bySup[s]) bySup[s] = [];
-          bySup[s].push("- " + r.product.name + ": " + (minB - cur) + " cj");
-        }
-      });
-      var keys = Object.keys(bySup).sort();
-      if (!keys.length) { showToast("✅ No hay faltantes para pedir", "ok"); return; }
-      var txt = "Pedido General Bodegón El Rincón del Ocho:\n\n" + keys.map(function (k) { return "*" + k + "*\n" + bySup[k].join("\n"); }).join("\n\n");
+      var plan = computeRestockPlan(computeMetrics());
+      var keys = Object.keys(plan.bySup).sort(function (a, b) { return a.localeCompare(b, "es"); });
+      if (!keys.length) { showToast("✅ Tu stock final cubre las ventas de referencia", "ok"); return; }
+      var txt = "Pedido General Bodegón El Rincón del Ocho:\n\n" + keys.map(function (k) {
+        return "*" + k + "*\n" + plan.bySup[k].map(function (x) { return "- " + x.p.name + ": " + x.need + " cj"; }).join("\n");
+      }).join("\n\n");
       window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
     });
 
@@ -2516,13 +3308,9 @@
     });
 
     // Ajuste Cerveza
-    ["btnBalBeerAdj", "btnInvBeerAdj", "btnCashBeerAdj"].forEach(function (id) {
-      $(id).addEventListener("click", openBeerAdjModal);
-    });
+    ["btnBalBeerAdj", "btnInvBeerAdj", "btnCashBeerAdj"].forEach(function (id) { $(id).addEventListener("click", openBeerAdjModal); });
     $("btnBeerCancel").addEventListener("click", function () { $("beerAdjModal").classList.remove("open"); });
-    ["beerCarryBoxes", "beerCarryDisc", "beerBandMin", "beerBandMax"].forEach(function (id) {
-      $(id).addEventListener("input", updateBeerAdjPreview);
-    });
+    ["beerCarryBoxes", "beerCarryDisc", "beerBandMin", "beerBandMax"].forEach(function (id) { $(id).addEventListener("input", updateBeerAdjPreview); });
     $("btnBeerSave").addEventListener("click", function () {
       state.beerAdj.carryBoxes = Math.max(0, Math.round(parseFlexNum($("beerCarryBoxes").value, 0)));
       state.beerAdj.carryDiscount = Math.max(0, parseFlexNum($("beerCarryDisc").value, 1.70));
@@ -2569,12 +3357,11 @@
 
     // Parámetros y Respaldos
     $("btnSaveParams").addEventListener("click", function () {
+      state.bizName = ($("cfgBizName").value || "").trim() || state.bizName;
+      state.bizOwner = ($("cfgBizOwner").value || "").trim() || state.bizOwner;
       state.operatingDays = parseInt($("cfgOpDays").value, 10) || 6;
       state.reservePct = Math.max(0, Math.min(50, parseFlexNum($("cfgReservePct").value, 10)));
-      state.beerAdj.carryDiscount = Math.max(0, parseFlexNum($("cfgCarryDisc").value, 1.70));
-      state.beerAdj.bandMin = Math.max(0, parseFlexNum($("cfgBandMin").value, 30));
-      state.beerAdj.bandMax = Math.max(state.beerAdj.bandMin, parseFlexNum($("cfgBandMax").value, 37));
-      logAudit("Parámetros", "Actualizados días operativos, reserva y banda cerveza");
+      logAudit("Parámetros", "Actualizados datos del negocio y parámetros operativos");
       saveState(); renderAll(); showToast("⚙️ Parámetros guardados", "ok");
     });
 
@@ -2588,9 +3375,10 @@
           var parsed = JSON.parse(reader.result);
           var candidate = (parsed && parsed.state && parsed.state.products) ? parsed.state : parsed;
           if (!candidate || !Array.isArray(candidate.products)) { showToast("❌ Archivo .JSON no reconocido", "err"); return; }
-          openConfirm("⬆️ Previsualización de Respaldo",
+          openConfirm("⬆️ Vista Previa de Respaldo",
             "Semana: <strong>" + escHtml(candidate.weekCode || "N/A") + "</strong><br>" +
             "Artículos: <strong>" + candidate.products.length + "</strong><br>" +
+            "Facturas por Pagar (CxP): <strong>" + (Array.isArray(candidate.payables) ? candidate.payables.length : 0) + "</strong><br>" +
             "Cierres en Historial: <strong>" + (Array.isArray(candidate.history) ? candidate.history.length : 0) + "</strong><br><br>" +
             "¿Deseas sobrescribir los datos actuales?",
             "Sí, Restaurar", function () {
@@ -2598,9 +3386,7 @@
               logAudit("Importar Respaldo", "Restaurada semana " + state.weekCode);
               saveState(); renderAll(); showToast("✅ Respaldo restaurado", "ok");
             });
-        } catch (err) {
-          showToast("❌ Error leyendo el archivo .JSON", "err");
-        }
+        } catch (err) { showToast("❌ Error leyendo el archivo .JSON", "err"); }
       };
       reader.readAsText(file);
       e.target.value = "";
@@ -2631,7 +3417,7 @@
   function bootAppSafely() {
     try {
       loadState();
-      applyFontSize(state.fontSize || "normal");
+      applyFontSizePx(state.fontSizePx || 17);
       bindEvents();
       checkPinLockout();
     } catch (err) {
