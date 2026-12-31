@@ -682,8 +682,15 @@
           <button type="button" id="btnInvNewProd" class="btn btn-primary btn-sm owner-only">➕ Nuevo Artículo</button>
         </div>
       </div>
-      <div class="field">
-        <input type="text" id="invSearch" placeholder="Buscar artículo o proveedor (A → Z)...">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="field" style="margin:0;">
+          <input type="text" id="invSearch" placeholder="Buscar artículo o proveedor (A → Z)...">
+        </div>
+        <div class="field" style="margin:0;">
+          <select id="invCategoryFilter">
+            <option value="">🏷️ Todas las Categorías</option>
+          </select>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -705,20 +712,21 @@
 
   <!-- ==================== 4. PESTAÑA COMPRAS + FACTURAS POR PAGAR ==================== -->
   <section id="tab-compras" class="tab-panel owner-only">
-    <!-- A. MÓDULO RESTAURADO: FACTURAS POR PAGAR (SALDOS Y ABONOS) -->
+    <!-- A. MÓDULO BLINDADO: FACTURAS POR PAGAR (SALDOS, ABONOS Y ARRASTRE SEMANAL) -->
     <div class="card" id="payablesCard" style="border-color:#3b82f6;">
       <div class="card-title">
         <div>
-          <span>💳 Facturas por Pagar (Saldos y Abonos — CxP)</span>
+          <span>💳 Facturas por Pagar (Saldos, Abonos y Arrastre Semanal)</span>
           <div style="font-size:0.78rem;color:var(--muted);font-weight:600;">Se arrastran automáticamente semana a semana hasta liquidarlas</div>
         </div>
-        <button type="button" id="btnAddManualPayable" class="btn btn-primary btn-sm">➕ Cargar Saldo Anterior / Factura Pendiente</button>
+        <button type="button" id="btnAddManualPayable" class="btn btn-primary btn-sm">➕ Cargar Saldo Anterior</button>
       </div>
 
       <div class="grid-3" id="payablesKpiGrid" style="margin-bottom:12px;"></div>
 
       <div class="filter-pills" id="payablesFilters">
         <button type="button" class="filter-pill active" data-cxp-filter="PENDING">🔴 Pendientes</button>
+        <button type="button" class="filter-pill" data-cxp-filter="CARRIED">🔄 Arrastradas</button>
         <button type="button" class="filter-pill" data-cxp-filter="PAID">🟢 Pagadas</button>
         <button type="button" class="filter-pill" data-cxp-filter="ALL">📋 Todas</button>
       </div>
@@ -748,18 +756,19 @@
           <label for="purchPayType">Condición de Pago</label>
           <select id="purchPayType">
             <option value="CONTADO">Contado</option>
-            <option value="CREDITO">Crédito / Por Pagar (CxP)</option>
+            <option value="CREDITO">Crédito (Saldo 100% pendiente)</option>
+            <option value="CREDITO_ABONO">Crédito con Abono Inicial</option>
           </select>
         </div>
       </div>
 
       <div id="purchCreditBox" class="grid-2" style="display:none;background:#0b0f17;padding:10px;border-radius:10px;border:1px solid var(--amber);margin-bottom:10px;">
-        <div class="field" style="margin:0;">
+        <div class="field" id="purchInitPayWrap" style="margin:0;display:none;">
           <label for="purchInitPay">Abono Inicial ($ USD)</label>
           <input type="text" inputmode="decimal" id="purchInitPay" placeholder="0.00">
         </div>
         <div class="field" style="margin:0;">
-          <label for="purchDueDate">Fecha de Vencimiento (opcional)</label>
+          <label for="purchDueDate">Plazo / Vencimiento (opcional)</label>
           <input type="date" id="purchDueDate">
         </div>
       </div>
@@ -991,6 +1000,85 @@
 
   <!-- ==================== 8. PESTAÑA PARÁMETROS ==================== -->
   <section id="tab-parametros" class="tab-panel owner-only">
+    <!-- RESTAURADO: GASTOS FIJOS SEMANALES DEL NEGOCIO -->
+    <div class="card">
+      <div class="card-title">
+        <span>💸 Gastos Fijos Semanales del Negocio</span>
+        <span id="paramFixedTotalBadge" class="badge badge-blue">Total: $0.00 / sem</span>
+      </div>
+      <input type="hidden" id="paramFixedEditId">
+      <div class="grid-2">
+        <div class="field">
+          <label for="paramFixedDesc">Concepto</label>
+          <input type="text" id="paramFixedDesc" placeholder="Ej: Alquiler, Nómina, Internet">
+        </div>
+        <div class="field">
+          <label for="paramFixedAmt">Monto Semanal ($ USD)</label>
+          <input type="text" inputmode="decimal" id="paramFixedAmt" placeholder="0.00">
+        </div>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="paramFixedActive" checked>
+        <span>Activo (incluir en Tablero, Meta Diaria y Balance)</span>
+      </label>
+      <div class="row-flex">
+        <button type="button" id="btnParamFixedSave" class="btn btn-primary" style="flex:1;">➕ Agregar Gasto Fijo</button>
+        <button type="button" id="btnParamFixedCancel" class="btn btn-sm" style="display:none;">Cancelar Edición</button>
+      </div>
+      <div id="paramFixedList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- RESTAURADO: GASTOS VARIABLES DEL NEGOCIO (MONTO FIJO O % SOBRE VENTAS) -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 Gastos Variables del Negocio</span>
+        <span id="paramVarTotalBadge" class="badge badge-amber">Est.: $0.00 / sem</span>
+      </div>
+      <input type="hidden" id="paramVarEditId">
+      <div class="field">
+        <label for="paramVarDesc">Concepto</label>
+        <input type="text" id="paramVarDesc" placeholder="Ej: Comisión Punto/Banco, Impuesto, Incentivo">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="paramVarType">Tipo de Cálculo</label>
+          <select id="paramVarType">
+            <option value="pct">Porcentaje sobre Ventas (%)</option>
+            <option value="fixed">Monto Fijo Semanal ($ USD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="paramVarVal" id="paramVarValLabel">Porcentaje (%)</label>
+          <input type="text" inputmode="decimal" id="paramVarVal" placeholder="Ej: 2.5">
+        </div>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="paramVarActive" checked>
+        <span>Activo (incluir en Tablero y Balance)</span>
+      </label>
+      <div class="row-flex">
+        <button type="button" id="btnParamVarSave" class="btn btn-amber" style="flex:1;">➕ Agregar Gasto Variable</button>
+        <button type="button" id="btnParamVarCancel" class="btn btn-sm" style="display:none;">Cancelar Edición</button>
+      </div>
+      <div id="paramVarList" style="margin-top:10px;"></div>
+      <div id="paramStructSummary" class="banner banner-blue" style="margin-top:10px;margin-bottom:0;"></div>
+    </div>
+
+    <!-- RESTAURADO: CATEGORÍAS DE ARTÍCULOS (A-Z) -->
+    <div class="card">
+      <div class="card-title">
+        <span>🏷️ Categorías de Artículos (Orden A → Z)</span>
+        <span id="paramCatCountBadge" class="badge badge-green">0 categorías</span>
+      </div>
+      <input type="hidden" id="paramCatEditOld">
+      <div class="row-nowrap" style="margin-bottom:10px;">
+        <input type="text" id="paramCatInput" placeholder="Ej: Cervezas, Rones, Whiskys...">
+        <button type="button" id="btnParamCatSave" class="btn btn-success btn-sm">➕ Agregar</button>
+        <button type="button" id="btnParamCatCancel" class="btn btn-sm" style="display:none;">Cancelar</button>
+      </div>
+      <div id="paramCatList"></div>
+    </div>
+
     <div class="card">
       <div class="card-title"><span>💾 Respaldo y Recuperación (.JSON)</span></div>
       <p style="margin:0 0 10px;font-size:0.86rem;color:var(--light-muted);" id="lastBackupInfo">Último respaldo: Nunca</p>
@@ -1061,15 +1149,9 @@
       <label for="prodName">Nombre del Artículo</label>
       <input type="text" id="prodName" placeholder="Ej: Polar Pilsen 222ml (36u)">
     </div>
-    <div class="grid-2">
-      <div class="field">
-        <label for="prodSupplier">Proveedor</label>
-        <input type="text" id="prodSupplier" placeholder="Ej: Empresas Polar">
-      </div>
-      <div class="field">
-        <label for="prodUnitsPerBox">Unidades / Caja</label>
-        <input type="text" inputmode="numeric" id="prodUnitsPerBox" value="36">
-      </div>
+    <div class="field">
+      <label for="prodCategory">Categoría</label>
+      <select id="prodCategory"></select>
     </div>
     <div class="grid-2">
       <div class="field">
@@ -1112,11 +1194,12 @@
     </div>
     <div class="grid-2">
       <div class="field">
-        <label for="payableSourceSel">Fuente del Dinero</label>
+        <label for="payableSourceSel">Método de Pago</label>
         <select id="payableSourceSel">
           <option value="Efectivo Caja">Efectivo Caja</option>
-          <option value="Pago Móvil / Banco">Pago Móvil / Banco</option>
-          <option value="Fondo Dueño">Fondo Dueño</option>
+          <option value="Transferencia">Transferencia</option>
+          <option value="Pago Móvil">Pago Móvil</option>
+          <option value="Divisas">Divisas</option>
         </select>
       </div>
       <div class="field">
@@ -1126,11 +1209,65 @@
     </div>
     <label class="check-row">
       <input type="checkbox" id="payableLogVarExp">
-      <span>Registrar también este abono en <strong>Gastos Variables</strong> de esta semana (si salió de caja)</span>
+      <span>Registrar también como egreso en <strong>Caja / Gastos Variables</strong> de esta semana</span>
     </label>
     <div class="row-flex" style="margin-top:12px;">
       <button type="button" id="btnPayableCancel" class="btn" style="flex:1;">Cancelar</button>
       <button type="button" id="btnPayableSave" class="btn btn-success" style="flex:1.4;">✅ Guardar Abono</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CARGAR SALDO ANTERIOR / FACTURA PENDIENTE ==================== -->
+<div id="manualPayableModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h2 class="modal-title">➕ Cargar Saldo Anterior</h2>
+    <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">
+      Registra una factura pendiente de semanas pasadas sin afectar tu inventario ni el costo promedio actual.
+    </p>
+    <div class="grid-2">
+      <div class="field">
+        <label for="mpSupplier">Proveedor</label>
+        <input type="text" id="mpSupplier" placeholder="Ej: Empresas Polar">
+      </div>
+      <div class="field">
+        <label for="mpInvoiceNo">N° Factura / Referencia</label>
+        <input type="text" id="mpInvoiceNo" placeholder="Ej: FAC-ANT-01">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="mpOriginWeek">Semana de Origen (YYYY-SXX)</label>
+        <input type="text" id="mpOriginWeek" placeholder="Ej: 2026-S52">
+      </div>
+      <div class="field">
+        <label for="mpDate">Fecha Factura</label>
+        <input type="date" id="mpDate">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="mpTotal">Monto Original ($ USD)</label>
+        <input type="text" inputmode="decimal" id="mpTotal" placeholder="Ej: 450.00">
+      </div>
+      <div class="field">
+        <label for="mpPaid">Monto Ya Abonado ($ USD)</label>
+        <input type="text" inputmode="decimal" id="mpPaid" placeholder="0.00">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="mpDueDate">Vencimiento (opcional)</label>
+        <input type="date" id="mpDueDate">
+      </div>
+      <div class="field">
+        <label for="mpNote">Nota (opcional)</label>
+        <input type="text" id="mpNote" placeholder="Ej: Saldo arrastrado semana pasada">
+      </div>
+    </div>
+    <div class="row-flex" style="margin-top:12px;">
+      <button type="button" id="btnMpCancel" class="btn" style="flex:1;">Cancelar</button>
+      <button type="button" id="btnMpSave" class="btn btn-primary" style="flex:1.4;">💾 Guardar Saldo Anterior</button>
     </div>
   </div>
 </div>
@@ -1371,17 +1508,31 @@
   }
 
   /* ==================== DATOS INICIALES REALISTAS ==================== */
+  function createDefaultCategories() {
+    return [
+      "Cervezas",
+      "Hielo y Snacks",
+      "Licores y Anís",
+      "Otros",
+      "Refrescos y Mezcladores",
+      "Rones",
+      "Vinos y Espumantes",
+      "Vodka y Ginebra",
+      "Whiskys"
+    ];
+  }
+
   function createSeedProducts() {
     return [
-      { id: "p_anis", name: "Anís Cartujo 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 78.00, price: 102.00, initBoxes: 3, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
-      { id: "p_buch12", name: "Buchanans 12 Años 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 336.00, price: 420.00, initBoxes: 1, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 1, promoCarryU: 0 },
-      { id: "p_cacique", name: "Cacique 500 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 132.00, price: 168.00, initBoxes: 2, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
-      { id: "p_plight", name: "Polar Light 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 14, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 8, promoCarryU: 0 },
-      { id: "p_ppilsen", name: "Polar Pilsen 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 16, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 10, promoCarryU: 0 },
-      { id: "p_reglight", name: "Regional Light 222ml (36u)", supplier: "Cervecería Regional", unitsPerBox: 36, cost: 26.00, price: 33.00, initBoxes: 6, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 4, promoCarryU: 0 },
-      { id: "p_stlinaje", name: "Santa Teresa Linaje 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 168.00, price: 210.00, initBoxes: 2, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
-      { id: "p_solera", name: "Solera Verde 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 28.50, price: 36.00, initBoxes: 6, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 4, promoCarryU: 0 },
-      { id: "p_zulia", name: "Zulia 222ml (36u)", supplier: "Cervecería Regional", unitsPerBox: 36, cost: 26.50, price: 33.50, initBoxes: 8, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 5, promoCarryU: 0 }
+      { id: "p_anis", name: "Anís Cartujo 0.75L", category: "Licores y Anís", supplier: "Licorera Central", unitsPerBox: 12, cost: 78.00, price: 102.00, initBoxes: 3, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
+      { id: "p_buch12", name: "Buchanans 12 Años 0.75L", category: "Whiskys", supplier: "Licorera Central", unitsPerBox: 12, cost: 336.00, price: 420.00, initBoxes: 1, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 1, promoCarryU: 0 },
+      { id: "p_cacique", name: "Cacique 500 0.75L", category: "Rones", supplier: "Licorera Central", unitsPerBox: 12, cost: 132.00, price: 168.00, initBoxes: 2, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
+      { id: "p_plight", name: "Polar Light 222ml (36u)", category: "Cervezas", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 14, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 8, promoCarryU: 0 },
+      { id: "p_ppilsen", name: "Polar Pilsen 222ml (36u)", category: "Cervezas", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 16, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 10, promoCarryU: 0 },
+      { id: "p_reglight", name: "Regional Light 222ml (36u)", category: "Cervezas", supplier: "Cervecería Regional", unitsPerBox: 36, cost: 26.00, price: 33.00, initBoxes: 6, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 4, promoCarryU: 0 },
+      { id: "p_stlinaje", name: "Santa Teresa Linaje 0.75L", category: "Rones", supplier: "Licorera Central", unitsPerBox: 12, cost: 168.00, price: 210.00, initBoxes: 2, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
+      { id: "p_solera", name: "Solera Verde 222ml (36u)", category: "Cervezas", supplier: "Empresas Polar", unitsPerBox: 36, cost: 28.50, price: 36.00, initBoxes: 6, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 4, promoCarryU: 0 },
+      { id: "p_zulia", name: "Zulia 222ml (36u)", category: "Cervezas", supplier: "Cervecería Regional", unitsPerBox: 36, cost: 26.50, price: 33.50, initBoxes: 8, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 5, promoCarryU: 0 }
     ];
   }
 
@@ -1435,7 +1586,9 @@
       payables: createSeedPayables(),
       losses: [],
       promos: [],
+      categories: createDefaultCategories(),
       fixedExpenses: [],
+      paramVarExpenses: [],
       variableExpenses: [],
       cash: { usd: 0, pm: 0, pos: 0, zelle: 0 },
       beerAdj: { carryBoxes: 0, carryDiscount: 1.70, bandMin: 30.00, bandMax: 37.00 },
@@ -1651,6 +1804,124 @@
     return state.payables.reduce(function (s, cxp) { return s + getPayableBalance(cxp); }, 0);
   }
 
+  /* ==================== SINCRONIZACIÓN Y ARRASTRE BLINDADO DE CXP ==================== */
+  function normalizePayableRecord(raw, fallbackWeek, forceCarried) {
+    var total = Number(parseFlexNum(raw.totalUsd != null ? raw.totalUsd : raw.total, 0).toFixed(2));
+    var pays = Array.isArray(raw.payments) ? raw.payments.map(function (py) {
+      return {
+        id: py.id || sanitizeId("abn"),
+        date: py.date || todayIso(),
+        weekCode: py.weekCode || raw.originWeek || fallbackWeek || state.weekCode,
+        amount: Number(Math.max(0, parseFlexNum(py.amount, 0)).toFixed(2)),
+        method: py.method || py.source || "Efectivo Caja",
+        source: py.source || py.method || "Efectivo Caja",
+        note: py.note || ""
+      };
+    }) : [];
+
+    // Si venía con campo paid numérico sin array de payments, preservarlo como abono previo
+    if (!pays.length && parseFlexNum(raw.paidUsd != null ? raw.paidUsd : raw.paid, 0) > 0) {
+      var prevPaid = Number(Math.min(total, parseFlexNum(raw.paidUsd != null ? raw.paidUsd : raw.paid, 0)).toFixed(2));
+      pays.push({
+        id: sanitizeId("abn"),
+        date: raw.date || todayIso(),
+        weekCode: raw.originWeek || fallbackWeek || state.weekCode,
+        amount: prevPaid,
+        method: "Saldo previo",
+        source: "Saldo previo",
+        note: "Abono migrado"
+      });
+    }
+
+    var paid = Number(pays.reduce(function (s, p) { return s + parseFlexNum(p.amount, 0); }, 0).toFixed(2));
+    var balance = Math.max(0, Number((total - paid).toFixed(2)));
+    var originWeek = raw.originWeek || fallbackWeek || state.weekCode;
+    var isCarried = Boolean(forceCarried || raw.carriedOver || (originWeek && originWeek !== state.weekCode && balance > 0.005));
+
+    return {
+      id: raw.id || sanitizeId("cxp"),
+      invoiceId: raw.invoiceId || null,
+      supplier: raw.supplier || "Proveedor General",
+      invoiceNo: raw.invoiceNo || "S/N",
+      date: raw.date || todayIso(),
+      dueDate: raw.dueDate || "",
+      originWeek: originWeek,
+      total: total,
+      totalUsd: total,
+      payments: pays,
+      paid: paid,
+      balance: balance,
+      carriedOver: isCarried,
+      note: raw.note || ""
+    };
+  }
+
+  function syncAndCarryOverPayables() {
+    if (!Array.isArray(state.payables)) state.payables = [];
+    var seenInvIds = {};
+    var seenKeys = {};
+
+    // 1. Normalizar registros existentes en state.payables
+    state.payables = state.payables.map(function (cxp) {
+      var norm = normalizePayableRecord(cxp, cxp.originWeek || state.weekCode, cxp.carriedOver);
+      if (norm.invoiceId) seenInvIds[norm.invoiceId] = true;
+      seenKeys[normName(norm.supplier) + "|" + normName(norm.invoiceNo) + "|" + norm.total.toFixed(2)] = true;
+      return norm;
+    });
+
+    function tryRescueCredit(item, weekHint, isFromPast) {
+      if (!item || typeof item !== "object") return;
+      var pType = String(item.payType || item.paymentType || "").toUpperCase();
+      var isCred = pType === "CREDITO" || pType === "CREDITO_ABONO" || item.isCredit === true || item.totalUsd != null || item.total != null;
+      if (item.payType && pType === "CONTADO") return;
+      if (!isCred) return;
+
+      var invId = item.invoiceId || item.id || null;
+      var tot = Number(parseFlexNum(item.totalUsd != null ? item.totalUsd : item.total, 0).toFixed(2));
+      if (tot <= 0.005) return;
+
+      var key = normName(item.supplier || "Proveedor General") + "|" + normName(item.invoiceNo || "S/N") + "|" + tot.toFixed(2);
+      if ((invId && seenInvIds[invId]) || seenKeys[key]) return;
+
+      var norm = normalizePayableRecord(item, weekHint || item.originWeek || state.weekCode, isFromPast);
+      if (norm.balance <= 0.005 && isFromPast) return;
+
+      if (norm.invoiceId) seenInvIds[norm.invoiceId] = true;
+      seenKeys[key] = true;
+      state.payables.push(norm);
+    }
+
+    // 2. Rescatar posibles claves legadas (state.cxp, state.creditPurchases)
+    if (Array.isArray(state.cxp)) {
+      state.cxp.forEach(function (x) { tryRescueCredit(x, x.originWeek, true); });
+    }
+    if (Array.isArray(state.creditPurchases)) {
+      state.creditPurchases.forEach(function (x) { tryRescueCredit(x, x.originWeek, true); });
+    }
+
+    // 3. Rescatar compras a crédito de la semana en curso (state.invoices / state.purchases)
+    var curInvs = (Array.isArray(state.invoices) ? state.invoices : []).concat(Array.isArray(state.purchases) ? state.purchases : []);
+    curInvs.forEach(function (inv) {
+      var pt = String(inv.payType || inv.paymentType || "").toUpperCase();
+      if (pt === "CREDITO" || pt === "CREDITO_ABONO") {
+        tryRescueCredit(Object.assign({}, inv, { invoiceId: inv.id }), state.weekCode, false);
+      }
+    });
+
+    // 4. Rescatar facturas a crédito que hubieran quedado en semanas cerradas (state.history / state.closedWeeks)
+    var pastLists = (Array.isArray(state.history) ? state.history : []).concat(Array.isArray(state.closedWeeks) ? state.closedWeeks : []);
+    pastLists.forEach(function (h) {
+      if (!h) return;
+      var hInvs = (Array.isArray(h.invoices) ? h.invoices : []).concat(Array.isArray(h.purchases) ? h.purchases : []);
+      hInvs.forEach(function (inv) {
+        var pt = String(inv.payType || inv.paymentType || "").toUpperCase();
+        if (pt === "CREDITO" || pt === "CREDITO_ABONO") {
+          tryRescueCredit(Object.assign({}, inv, { invoiceId: inv.id }), h.weekCode || "Anterior", true);
+        }
+      });
+    });
+  }
+
   function loadState() {
     var raw = SafeStorage.get(STORAGE_KEY);
     if (!raw) {
@@ -1678,7 +1949,15 @@
           if (!Array.isArray(state.payables)) state.payables = [];
           if (!Array.isArray(state.losses)) state.losses = [];
           if (!Array.isArray(state.promos)) state.promos = [];
+          if (!Array.isArray(state.categories) || !state.categories.length) state.categories = createDefaultCategories();
+          if (state.categories.indexOf("Otros") === -1) state.categories.push("Otros");
           if (!Array.isArray(state.fixedExpenses)) state.fixedExpenses = [];
+          state.fixedExpenses.forEach(function (e) { if (e.active == null) e.active = true; });
+          if (!Array.isArray(state.paramVarExpenses)) state.paramVarExpenses = [];
+          state.paramVarExpenses.forEach(function (e) {
+            if (e.active == null) e.active = true;
+            if (e.type !== "pct" && e.type !== "fixed") e.type = "fixed";
+          });
           if (!Array.isArray(state.variableExpenses)) state.variableExpenses = [];
           if (!state.restockCoverFactor || state.restockCoverFactor <= 0) state.restockCoverFactor = 1;
           if (state.restockSource !== "closed" && state.restockSource !== "current") state.restockSource = "closed";
@@ -1687,6 +1966,8 @@
             ? state.history[0].soldByProduct
             : null;
           state.products.forEach(function (p) {
+            if (!p.category) p.category = (parseInt(p.unitsPerBox, 10) === 36) ? "Cervezas" : "Otros";
+            if (state.categories.indexOf(p.category) === -1) state.categories.push(p.category);
             if (p.lastWeekSoldU == null) {
               p.lastWeekSoldU = (lastClosedMap && lastClosedMap[p.id] != null)
                 ? Math.max(0, parseFlexNum(lastClosedMap[p.id], 0))
@@ -1710,21 +1991,157 @@
                 totalUsd: parseFlexNum(inv.totalUsd != null ? inv.totalUsd : inv.total, 0),
                 payments: []
               });
-            }
-          });
+          // Sincronizar y rescatar facturas por pagar de semana actual, claves legadas e historial
+          syncAndCarryOverPayables();
 
           // Reparar automáticamente hashes de PIN incompatibles de versiones anteriores (sin borrar datos)
-          var hashRx = /^[0-9a-f]{1,8}-[0-9a-f]{1,8}$/;
-          var forceResetUrl = (window.location.search || "").indexOf("resetpin=1") !== -1;
-          if (forceResetUrl || state.pinHashVersion !== "ocho_js_v1" || !hashRx.test(String(state.ownerPinHash || "")) || !hashRx.test(String(state.staffPinHash || ""))) {
-            state.ownerPinHash = safePinHash("1234");
-            state.staffPinHash = safePinHash("0000");
-            state.pinHashVersion = "ocho_js_v1";
-            state.pinFails = 0;
-            state.pinLockUntil = 0;
-            if (forceResetUrl && window.history && window.history.replaceState) {
-              try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
-            }
+  /* ==================== 4A. FACTURAS POR PAGAR (SALDOS, ABONOS Y ARRASTRE) ==================== */
+  function renderPayables() {
+    var totCarriedPending = 0, totCurrentPending = 0, totPendingAll = 0;
+    var enriched = state.payables.map(function (cxp) {
+      var total = getPayableTotal(cxp);
+      var paid = getPayablePaid(cxp);
+      var bal = getPayableBalance(cxp);
+      cxp.paid = Number(paid.toFixed(2));
+      cxp.balance = bal;
+      var isPaid = bal <= 0.005;
+      var isCarried = Boolean(cxp.carriedOver || (cxp.originWeek && cxp.originWeek !== state.weekCode));
+      if (!isPaid) {
+        totPendingAll += bal;
+        if (isCarried) totCarriedPending += bal;
+        else totCurrentPending += bal;
+      }
+      return { cxp: cxp, total: total, paid: paid, bal: bal, isPaid: isPaid, isCarried: isCarried };
+    });
+
+    $("payablesKpiGrid").innerHTML =
+      '<div class="kpi"><span class="kpi-lbl">🔄 Saldo Arrastrado (Sem. Anteriores)</span><div class="kpi-val text-amber">' + fmtUsd(totCarriedPending) + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">🆕 Créditos Semana Actual</span><div class="kpi-val text-blue">' + fmtUsd(totCurrentPending) + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">💳 Total Pendiente por Pagar</span><div class="kpi-val ' + (totPendingAll > 0 ? "text-red" : "text-green") + '" style="font-size:1.45rem;">' + fmtUsd(totPendingAll) + '</div></div>';
+
+    var filtered = enriched.filter(function (x) {
+      if (activeCxpFilter === "PENDING") return !x.isPaid;
+      if (activeCxpFilter === "CARRIED") return !x.isPaid && x.isCarried;
+      if (activeCxpFilter === "PAID") return x.isPaid;
+      return true;
+    });
+
+    filtered.sort(function (a, b) {
+      if (a.isPaid !== b.isPaid) return a.isPaid ? 1 : -1;
+      if (a.isCarried !== b.isCarried) return a.isCarried ? -1 : 1;
+      return b.bal - a.bal;
+    });
+
+    if (!filtered.length) {
+      $("payablesList").innerHTML = '<div style="text-align:center;padding:14px;color:var(--muted);background:#0b0f17;border-radius:10px;font-size:0.88rem;">No hay facturas en esta vista.</div>';
+      return;
+    }
+
+    $("payablesList").innerHTML = filtered.map(function (item) {
+      var cxp = item.cxp;
+      var pct = item.total > 0 ? Math.min(100, Math.round((item.paid / item.total) * 100)) : 100;
+      var badge = item.isPaid
+        ? '<span class="badge badge-green">Pagada</span>'
+        : (item.paid > 0 ? '<span class="badge badge-amber">Abono parcial (' + pct + '%)</span>' : '<span class="badge badge-red">Pendiente</span>');
+      var originBadge = item.isCarried
+        ? '<span class="badge badge-amber">🔄 Arrastre Sem. ' + escHtml(cxp.originWeek || "Anterior") + '</span>'
+        : '<span class="badge badge-blue">📅 Semana actual (' + escHtml(cxp.originWeek || state.weekCode) + ')</span>';
+      var barColor = item.isPaid ? "#22c55e" : (item.paid > 0 ? "#f59e0b" : "#ef4444");
+      var pays = Array.isArray(cxp.payments) ? cxp.payments : [];
+
+      var histHtml = '<details class="cxp-hist"><summary>📜 Ver Historial de Abonos (' + pays.length + ')</summary>' +
+        (pays.length
+          ? pays.map(function (py) {
+              var mLabel = py.method || py.source || "Efectivo Caja";
+              return '<div class="row-flex" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">' +
+                '<div><strong>' + fmtUsd(py.amount) + '</strong> • ' + escHtml(py.date) +
+                  (py.weekCode ? ' <span class="badge badge-amber">' + escHtml(py.weekCode) + '</span>' : '') +
+                  ' <span class="badge badge-blue">' + escHtml(mLabel) + '</span>' +
+                  (py.note ? '<div style="color:var(--muted);">' + escHtml(py.note) + '</div>' : '') +
+                '</div>' +
+                '<button type="button" class="btn btn-sm btn-danger btn-cxp-delpay" data-cxpid="' + escHtml(cxp.id) + '" data-payid="' + escHtml(py.id) + '">Anular</button>' +
+              '</div>';
+            }).join("")
+          : '<div style="font-size:0.8rem;color:var(--muted);padding-top:6px;">Aún no se han registrado abonos.</div>') +
+      '</details>';
+
+      return '<div class="card" style="background:#0b0f17;margin-bottom:10px;border-color:' + (item.isPaid ? "#14532d" : (item.isCarried ? "#d97706" : "#334155")) + ';">' +
+        '<div class="row-flex" style="justify-content:space-between;align-items:flex-start;">' +
+          '<div>' +
+            '<div style="font-size:1rem;font-weight:900;">' + escHtml(cxp.supplier) + ' <span style="color:var(--muted);font-weight:700;">• #' + escHtml(cxp.invoiceNo) + '</span></div>' +
+            '<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + originBadge + ' ' + badge + '</div>' +
+            '<div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Fecha: ' + escHtml(cxp.date || "—") +
+              (cxp.dueDate ? ' • Vence: <strong style="color:#fbbf24;">' + escHtml(cxp.dueDate) + '</strong>' : '') +
+              (cxp.note ? ' • ' + escHtml(cxp.note) : '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%;background:' + barColor + ';"></div></div>' +
+        '<div class="grid-3" style="margin-top:6px;">' +
+          '<div class="kpi" style="padding:8px;"><span class="kpi-lbl">Total Factura</span><div class="kpi-val" style="font-size:1.08rem;">' + fmtUsd(item.total) + '</div></div>' +
+          '<div class="kpi" style="padding:8px;"><span class="kpi-lbl">Abonado</span><div class="kpi-val text-green" style="font-size:1.08rem;">' + fmtUsd(item.paid) + '</div></div>' +
+          '<div class="kpi" style="padding:8px;"><span class="kpi-lbl">Saldo Pendiente</span><div class="kpi-val ' + (item.isPaid ? "text-green" : "text-red") + '" style="font-size:1.25rem;">' + fmtUsd(item.bal) + '</div></div>' +
+        '</div>' +
+        '<div class="row-flex" style="margin-top:10px;">' +
+          (!item.isPaid ? '<button type="button" class="btn btn-success btn-sm btn-cxp-openpay" data-cxpid="' + escHtml(cxp.id) + '" style="flex:1;">💵 Abonar</button>' : '') +
+          '<button type="button" class="btn btn-danger btn-sm btn-cxp-del" data-cxpid="' + escHtml(cxp.id) + '">🗑️ Eliminar</button>' +
+        '</div>' +
+        histHtml +
+      '</div>';
+    }).join("");
+  }
+
+  function openPayableModal(cxpId) {
+    var cxp = state.payables.find(function (x) { return x.id === cxpId; });
+    if (!cxp) return;
+    activePayableId = cxp.id;
+    var bal = getPayableBalance(cxp);
+    $("payableModalInfo").innerHTML = "<strong>" + escHtml(cxp.supplier) + "</strong> (#" + escHtml(cxp.invoiceNo) + ") • Origen: " + escHtml(cxp.originWeek || state.weekCode) + "<br>Saldo Pendiente: <strong class='text-red'>" + fmtUsd(bal) + "</strong>";
+    $("payableAmountInput").value = "";
+    $("payableNoteInput").value = "";
+    $("payableLogVarExp").checked = false;
+    $("payablePayModal").classList.add("open");
+    setTimeout(function () { $("payableAmountInput").focus(); }, 60);
+  }
+
+  function confirmPayablePayment() {
+    var cxp = state.payables.find(function (x) { return x.id === activePayableId; });
+    if (!cxp) return;
+    var bal = getPayableBalance(cxp);
+    var amt = parseFlexNum($("payableAmountInput").value, 0);
+    if (amt <= 0) { showToast("⚠️ Ingresa un monto válido mayor a 0", "warn"); return; }
+    if (amt > bal + 0.01) { showToast("⚠️ El abono supera el saldo (" + fmtUsd(bal) + ")", "err"); return; }
+    var finalAmt = Number(Math.min(amt, bal).toFixed(2));
+    var method = $("payableSourceSel").value;
+    var note = ($("payableNoteInput").value || "").trim();
+
+    if (!Array.isArray(cxp.payments)) cxp.payments = [];
+    cxp.payments.unshift({
+      id: sanitizeId("abn"),
+      date: todayIso(),
+      weekCode: state.weekCode,
+      amount: finalAmt,
+      method: method,
+      source: method,
+      note: note
+    });
+    cxp.paid = Number(getPayablePaid(cxp).toFixed(2));
+    cxp.balance = getPayableBalance(cxp);
+
+    if ($("payableLogVarExp").checked) {
+      state.variableExpenses.push({
+        id: sanitizeId("vx"),
+        desc: "Abono CxP: " + cxp.supplier + " #" + cxp.invoiceNo + " (" + method + ")",
+        amount: finalAmt
+      });
+    }
+
+    logAudit("Abono CxP", cxp.supplier + " #" + cxp.invoiceNo + " +" + fmtUsd(finalAmt) + " (" + method + ")");
+    $("payablePayModal").classList.remove("open");
+    activePayableId = null;
+    saveState();
+    renderAll();
+    showToast("✅ Abono registrado. Saldo: " + fmtUsd(cxp.balance), "ok");
+  }
           }
           saveState();
         }
@@ -1840,9 +2257,10 @@
 
     var pendingReturnables = state.returnables.filter(function (rt) { return !rt.counted; }).length;
     var lossesUsd = state.losses.reduce(function (s, l) { return s + parseFlexNum(l.costUsd, 0); }, 0);
-    var fixedExpUsd = state.fixedExpenses.reduce(function (s, e) { return s + parseFlexNum(e.amount, 0); }, 0);
+    var fixedExpUsd = state.fixedExpenses
+      .filter(function (e) { return e.active !== false; })
+      .reduce(function (s, e) { return s + parseFlexNum(e.amount, 0); }, 0);
     var varExpUsd = state.variableExpenses.reduce(function (s, e) { return s + parseFlexNum(e.amount, 0); }, 0);
-    var totalExpenses = fixedExpUsd + varExpUsd;
     var cashReported = parseFlexNum(state.cash.usd, 0) + parseFlexNum(state.cash.pm, 0) +
                        parseFlexNum(state.cash.pos, 0) + parseFlexNum(state.cash.zelle, 0);
 
@@ -1855,6 +2273,13 @@
     var effectiveBeerAdj = beerBandBoxesSold > 0 ? Math.min(carryAdjUsd, maxFloorDrop) : carryAdjUsd;
 
     var adjustedShelfSales = Math.max(0, totalSales - effectiveBeerAdj);
+    var paramVarExpUsd = state.paramVarExpenses
+      .filter(function (e) { return e.active !== false; })
+      .reduce(function (s, e) {
+        var val = Math.max(0, parseFlexNum(e.value, 0));
+        return s + (e.type === "pct" ? (adjustedShelfSales * val / 100) : val);
+      }, 0);
+    var totalExpenses = fixedExpUsd + paramVarExpUsd + varExpUsd;
     var shelfDiff = cashReported - adjustedShelfSales;
     var grossProfit = adjustedShelfSales - totalCogs;
     var netProfit = grossProfit - totalExpenses - lossesUsd;
@@ -1873,7 +2298,7 @@
       effectiveBeerAdj: effectiveBeerAdj, beerBandBoxesSold: beerBandBoxesSold,
       bandMin: bandMin, bandMax: bandMax, totalCogs: totalCogs,
       invValueCostUsd: invValueCostUsd, invValuePvpUsd: invValuePvpUsd,
-      lossesUsd: lossesUsd, fixedExpUsd: fixedExpUsd, varExpUsd: varExpUsd,
+      lossesUsd: lossesUsd, fixedExpUsd: fixedExpUsd, paramVarExpUsd: paramVarExpUsd, varExpUsd: varExpUsd,
       totalExpenses: totalExpenses, cashReported: cashReported, shelfDiff: shelfDiff,
       grossProfit: grossProfit, netProfit: netProfit, reservePct: resPct,
       reserveAmt: reserveAmt, freeProfit: freeProfit, grossMarginPct: grossMarginPct,
@@ -2033,7 +2458,7 @@
       '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
         '<strong>Paso 2 — Reposición, Mermas y Gastos → Ganancia Real:</strong><br>' +
         'Costo de reposición (FIFO promos): <strong>' + fmtUsd(m.totalCogs) + '</strong> • Mermas pagadas: <strong class="text-red">' + fmtUsd(m.lossesUsd) + '</strong>.<br>' +
-        'Gastos Fijos: <strong>' + fmtUsd(m.fixedExpUsd) + '</strong> + Variables: <strong>' + fmtUsd(m.varExpUsd) + '</strong> = <strong>' + fmtUsd(m.totalExpenses) + '</strong>.<br>' +
+        'Gastos Fijos: <strong>' + fmtUsd(m.fixedExpUsd) + '</strong> + Var. Negocio: <strong>' + fmtUsd(m.paramVarExpUsd) + '</strong> + Var. Caja: <strong>' + fmtUsd(m.varExpUsd) + '</strong> = <strong>' + fmtUsd(m.totalExpenses) + '</strong>.<br>' +
         'Ganancia Neta Real: <strong class="' + (m.netProfit >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.netProfit) + '</strong> (Margen Bruto: ' + m.grossMarginPct.toFixed(1) + '% • Neto: ' + m.netMarginPct.toFixed(1) + '%).<br>' +
         '<span style="font-size:0.82rem;color:var(--muted);">' + compHtml + '</span>' +
       '</div>';
@@ -2090,9 +2515,11 @@
     }
 
     var q = ($("invSearch").value || "").trim().toLowerCase();
+    var catF = $("invCategoryFilter") ? $("invCategoryFilter").value : "";
     var sorted = getSortedProducts().filter(function (p) {
+      if (catF && (p.category || "Otros") !== catF) return false;
       if (!q) return true;
-      return (p.name + " " + (p.supplier || "")).toLowerCase().indexOf(q) !== -1;
+      return (p.name + " " + (p.supplier || "") + " " + (p.category || "")).toLowerCase().indexOf(q) !== -1;
     });
 
     var isOwner = currentRole === "owner";
@@ -2119,7 +2546,7 @@
 
       return '<tr class="' + (p.finalCounted ? "" : "row-pending") + '" data-pid="' + escHtml(p.id) + '">' +
         '<td><strong>' + escHtml(p.name) + '</strong>' + editBtn + promoBadge +
-          '<div style="font-size:0.75rem;color:var(--muted);">' + escHtml(p.supplier || "General") + ' • ' + upb + ' u/cj</div></td>' +
+          '<div style="font-size:0.75rem;color:var(--muted);">🏷️ ' + escHtml(p.category || "Otros") + ' • ' + escHtml(p.supplier || "General") + ' • ' + upb + ' u/cj</div></td>' +
         '<td class="owner-only">' + fmtUsd(p.cost) + '</td>' +
         '<td class="owner-only"><strong>' + fmtUsd(p.price) + '</strong></td>' +
         '<td class="owner-only"><div>' + avB + ' cj / ' + avU + ' u</div>' + buyInfo + '</td>' +
@@ -2134,14 +2561,42 @@
   }
 
   /* ==================== MODAL UNIFICADO DE ARTÍCULO ==================== */
+  function getSortedCategories() {
+    var list = Array.isArray(state.categories) && state.categories.length ? state.categories.slice() : createDefaultCategories();
+    if (list.indexOf("Otros") === -1) list.push("Otros");
+    return list.sort(function (a, b) { return String(a).localeCompare(String(b), "es", { sensitivity: "base" }); });
+  }
+
+  function populateCategorySelectors() {
+    var cats = getSortedCategories();
+    var invSel = $("invCategoryFilter");
+    if (invSel) {
+      var prevInv = invSel.value;
+      invSel.innerHTML = '<option value="">🏷️ Todas las Categorías</option>' + cats.map(function (c) {
+        return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>';
+      }).join("");
+      if (prevInv && cats.indexOf(prevInv) !== -1) invSel.value = prevInv;
+    }
+    var prodSel = $("prodCategory");
+    if (prodSel) {
+      var prevProd = prodSel.value;
+      prodSel.innerHTML = cats.map(function (c) {
+        return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>';
+      }).join("");
+      if (prevProd && cats.indexOf(prevProd) !== -1) prodSel.value = prevProd;
+    }
+  }
+
   function openProductModal(source, editId) {
     productModalSource = source || "inventario";
+    populateCategorySelectors();
     $("prodEditId").value = editId || "";
     if (editId) {
       var p = state.products.find(function (x) { return x.id === editId; });
       if (!p) return;
       $("prodModalTitle").textContent = "✏️ Editar Artículo";
       $("prodName").value = p.name;
+      $("prodCategory").value = p.category || "Otros";
       $("prodSupplier").value = p.supplier || "";
       $("prodUnitsPerBox").value = p.unitsPerBox;
       $("prodCost").value = p.cost.toFixed(2);
@@ -2151,12 +2606,40 @@
     } else {
       $("prodModalTitle").textContent = "➕ Nuevo Artículo";
       $("prodName").value = "";
+      $("prodCategory").value = "Cervezas";
       $("prodSupplier").value = source === "compras" ? ($("purchSupplier").value || "") : "";
       $("prodUnitsPerBox").value = "36";
       $("prodCost").value = "";
       $("prodPrice").value = "";
       $("prodInitBoxes").value = "0";
       $("prodInitUnits").value = "0";
+    }
+    $("productModal").classList.add("open");
+    setTimeout(function () { $("prodName").focus(); }, 60);
+  }
+
+  function commitProductSave(data) {
+    var editId = data.editId;
+    var savedId = editId;
+    if (editId) {
+      var p = state.products.find(function (x) { return x.id === editId; });
+      if (p) {
+        p.name = data.name; p.category = data.category; p.supplier = data.supplier; p.unitsPerBox = data.upb;
+        p.cost = data.cost; p.price = data.price;
+        p.initBoxes = data.initBoxes; p.initUnits = data.initUnits;
+        logAudit("Editar Artículo", p.name + " [" + p.category + "] (Costo " + fmtUsd(p.cost) + ", PVP " + fmtUsd(p.price) + ")");
+      }
+    } else {
+      savedId = sanitizeId("prod");
+      state.products.push({
+        id: savedId, name: data.name, category: data.category, supplier: data.supplier, unitsPerBox: data.upb,
+        cost: data.cost, price: data.price, initBoxes: data.initBoxes, initUnits: data.initUnits,
+        finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 5, promoCarryU: 0, lastWeekSoldU: 0
+      });
+      if (data.upb === 36 && state.beerBandProductIds.indexOf(savedId) === -1) {
+        state.beerBandProductIds.push(savedId);
+      }
+      logAudit("Nuevo Artículo", data.name + " [" + data.category + "] (Costo " + fmtUsd(data.cost) + ", PVP " + fmtUsd(data.price) + ")");
     }
     $("productModal").classList.add("open");
     setTimeout(function () { $("prodName").focus(); }, 60);
@@ -2203,6 +2686,7 @@
   function handleProductSaveClick() {
     var editId = $("prodEditId").value;
     var name = ($("prodName").value || "").trim();
+    var category = ($("prodCategory") && $("prodCategory").value) ? $("prodCategory").value : "Otros";
     var supplier = ($("prodSupplier").value || "").trim() || "General";
     var upb = Math.max(1, Math.round(parseFlexNum($("prodUnitsPerBox").value, 1)));
     var cost = Math.max(0, parseFlexNum($("prodCost").value, 0));
@@ -2217,8 +2701,7 @@
     var dup = state.products.find(function (x) { return x.id !== editId && normName(x.name) === normName(name); });
     if (dup) { showToast("⚠️ Ya existe un artículo con ese nombre", "err"); return; }
 
-    var payload = { editId: editId, name: name, supplier: supplier, upb: upb, cost: cost, price: price, initBoxes: initBoxes, initUnits: initUnits };
-    if (price > 0 && cost > 0 && price < cost) {
+    var payload = { editId: editId, name: name, category: category, supplier: supplier, upb: upb, cost: cost, price: price, initBoxes: initBoxes, initUnits: initUnits };
       openConfirm("⚠️ PVP menor que el Costo",
         "El PVP/Caja (<strong>" + fmtUsd(price) + "</strong>) es menor que el Costo/Caja (<strong>" + fmtUsd(cost) + "</strong>). ¿Deseas guardarlo así?",
         "Sí, guardar", function () { commitProductSave(payload); });
@@ -2438,9 +2921,9 @@
     var invNo = ($("purchInvoiceNo").value || "").trim() || ("FAC-" + Date.now().toString().slice(-4));
     var invDate = $("purchDate").value || todayIso();
     var payType = $("purchPayType").value;
-    var initPay = payType === "CREDITO" ? Math.max(0, parseFlexNum($("purchInitPay").value, 0)) : 0;
-    var dueDate = payType === "CREDITO" ? ($("purchDueDate").value || "") : "";
-
+    var isCredit = payType === "CREDITO" || payType === "CREDITO_ABONO";
+    var initPay = payType === "CREDITO_ABONO" ? Math.max(0, parseFlexNum($("purchInitPay").value, 0)) : 0;
+    var dueDate = isCredit ? ($("purchDueDate").value || "") : "";
     var totalUsd = 0;
     var pvpAlerts = [];
 
@@ -2480,52 +2963,52 @@
     });
 
     var invId = sanitizeId("inv");
+    var totalRounded = Number(totalUsd.toFixed(2));
     state.invoices.unshift({
       id: invId, date: invDate, supplier: supplier, invoiceNo: invNo,
-      payType: payType, totalUsd: Number(totalUsd.toFixed(2)), items: draftItems.slice()
+      payType: payType, totalUsd: totalRounded, items: draftItems.slice()
     });
 
-    if (payType === "CREDITO") {
+    if (isCredit) {
       var pays = [];
-      if (initPay > 0) {
-        pays.push({ id: sanitizeId("abn"), date: invDate, amount: Math.min(initPay, totalUsd), source: "Efectivo Caja", note: "Abono inicial" });
+      var initApplied = Number(Math.min(initPay, totalRounded).toFixed(2));
+      if (initApplied > 0) {
+        pays.push({
+          id: sanitizeId("abn"),
+          date: invDate,
+          weekCode: state.weekCode,
+          amount: initApplied,
+          method: "Efectivo Caja",
+          source: "Efectivo Caja",
+          note: "Abono inicial en factura"
+        });
       }
       state.payables.unshift({
-        id: sanitizeId("cxp"), invoiceId: invId, supplier: supplier,
-        invoiceNo: invNo, date: invDate, dueDate: dueDate,
-        totalUsd: Number(totalUsd.toFixed(2)), payments: pays
+        id: sanitizeId("cxp"),
+        invoiceId: invId,
+        supplier: supplier,
+        invoiceNo: invNo,
+        date: invDate,
+        dueDate: dueDate,
+        originWeek: state.weekCode,
+        total: totalRounded,
+        totalUsd: totalRounded,
+        payments: pays,
+        paid: initApplied,
+        balance: Math.max(0, Number((totalRounded - initApplied).toFixed(2))),
+        carriedOver: false,
+        note: ""
       });
     }
 
-    logAudit("Factura Procesada", supplier + " #" + invNo + " (" + payType + " " + fmtUsd(totalUsd) + ")");
+    logAudit("Factura Procesada", supplier + " #" + invNo + " (" + payType + " " + fmtUsd(totalRounded) + ")");
     draftItems = [];
     $("purchInvoiceNo").value = "";
     $("purchInitPay").value = "";
     $("purchDueDate").value = "";
     saveState();
     renderAll();
-    showToast("✅ Factura procesada" + (payType === "CREDITO" ? " y cargada en CxP" : ""), "ok");
-
-    if (pvpAlerts.length > 0) {
-      pvpAlerts.sort(function (a, b) { return a.name.localeCompare(b.name, "es", { sensitivity: "base" }); });
-      openPvpReviewModal(pvpAlerts);
-    }
-  }
-
-  function openPvpReviewModal(items) {
-    pendingPvpItems = items;
-    $("pvpReviewList").innerHTML = items.map(function (it, idx) {
-      var diffUsd = it.newInvCost - it.oldCost;
-      var diffPct = (diffUsd / it.oldCost) * 100;
-      var danger = it.curPvp <= it.newInvCost;
-      var unitP = it.suggestedPvp / Math.max(1, it.upb);
-      return '<div class="card" style="background:#0b0f17;margin-bottom:8px;border-color:' + (danger ? "var(--red)" : "var(--amber)") + ';">' +
-        '<label class="check-row" style="border:none;padding:0;margin-bottom:6px;">' +
-          '<input type="checkbox" class="pvp-chk" data-idx="' + idx + '" checked>' +
-          '<strong>' + escHtml(it.name) + '</strong>' +
-        '</label>' +
-        '<div style="font-size:0.82rem;color:var(--light-muted);margin-bottom:6px;">' +
-          'Costo: ' + fmtUsd(it.oldCost) + ' → <strong class="text-red">' + fmtUsd(it.newInvCost) + '</strong> (+' + fmtUsd(diffUsd) + ' / +' + diffPct.toFixed(1) + '%) • Nuevo prom: ' + fmtUsd(it.newAvgCost) +
+    showToast("✅ Factura procesada" + (isCredit ? " y registrada en Facturas por Pagar" : ""), "ok");
         '</div>' +
         '<div style="font-size:0.82rem;margin-bottom:8px;' + (danger ? "color:#f87171;font-weight:800;" : "color:#fbbf24;") + '">' +
           (danger ? "🚨 ALERTA: Tu PVP actual (" + fmtUsd(it.curPvp) + ") queda POR DEBAJO del costo nuevo." : "Margen anterior: " + it.oldMarginPct.toFixed(1) + "% → Si mantienes PVP baja a " + it.newMarginIfKeepPct.toFixed(1) + "%") +
@@ -2724,6 +3207,59 @@
   }
 
   /* ==================== 8. PARÁMETROS Y CIERRE SEMANAL ==================== */
+  function renderParamExpensesAndCategories(m) {
+    // 1. Gastos Fijos Semanales
+    $("paramFixedTotalBadge").textContent = "Total: " + fmtUsd(m.fixedExpUsd) + " / sem";
+    $("paramFixedList").innerHTML = state.fixedExpenses.length
+      ? state.fixedExpenses.map(function (e) {
+          var isAct = e.active !== false;
+          return '<div class="row-flex" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.86rem;opacity:' + (isAct ? "1" : "0.55") + ';">' +
+            '<div><strong>' + escHtml(e.desc) + '</strong> ' + (isAct ? '<span class="badge badge-green">Activo</span>' : '<span class="badge badge-amber">Inactivo</span>') + '</div>' +
+            '<div class="row-flex">' +
+              '<strong>' + fmtUsd(e.amount) + '</strong>' +
+              '<button type="button" class="btn btn-sm btn-primary btn-pfixed-edit" data-id="' + escHtml(e.id) + '">✏️</button>' +
+              '<button type="button" class="btn btn-sm btn-danger btn-pfixed-del" data-id="' + escHtml(e.id) + '">🗑️</button>' +
+            '</div></div>';
+        }).join("")
+      : '<div style="font-size:0.84rem;color:var(--muted);">No hay gastos fijos configurados.</div>';
+
+    // 2. Gastos Variables del Negocio
+    $("paramVarTotalBadge").textContent = "Est.: " + fmtUsd(m.paramVarExpUsd) + " / sem";
+    $("paramVarList").innerHTML = state.paramVarExpenses.length
+      ? state.paramVarExpenses.map(function (e) {
+          var isAct = e.active !== false;
+          var val = Math.max(0, parseFlexNum(e.value, 0));
+          var calcUsd = e.type === "pct" ? (m.adjustedShelfSales * val / 100) : val;
+          var ruleTxt = e.type === "pct" ? (val.toFixed(2) + "% de ventas") : (fmtUsd(val) + " fijo/sem");
+          return '<div class="row-flex" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.86rem;opacity:' + (isAct ? "1" : "0.55") + ';">' +
+            '<div><strong>' + escHtml(e.desc) + '</strong> ' + (isAct ? '<span class="badge badge-green">Activo</span>' : '<span class="badge badge-amber">Inactivo</span>') +
+              '<div style="font-size:0.76rem;color:var(--muted);">' + escHtml(ruleTxt) + ' → Calc. actual: <strong>' + fmtUsd(calcUsd) + '</strong></div>' +
+            '</div>' +
+            '<div class="row-flex">' +
+              '<button type="button" class="btn btn-sm btn-primary btn-pvar-edit" data-id="' + escHtml(e.id) + '">✏️</button>' +
+              '<button type="button" class="btn btn-sm btn-danger btn-pvar-del" data-id="' + escHtml(e.id) + '">🗑️</button>' +
+            '</div></div>';
+        }).join("")
+      : '<div style="font-size:0.84rem;color:var(--muted);">No hay gastos variables del negocio configurados.</div>';
+
+    $("paramStructSummary").innerHTML =
+      "📌 Total Gastos Estructurales (Fijos + Variables del Negocio): <strong>" + fmtUsd(m.fixedExpUsd + m.paramVarExpUsd) + " / sem</strong>";
+
+    // 3. Categorías de Artículos (A-Z)
+    var cats = getSortedCategories();
+    $("paramCatCountBadge").textContent = cats.length + " categorías";
+    $("paramCatList").innerHTML = cats.map(function (c) {
+      var cnt = state.products.filter(function (p) { return (p.category || "Otros") === c; }).length;
+      var isOtros = normName(c) === "otros";
+      return '<div class="row-flex" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
+        '<div><strong>🏷️ ' + escHtml(c) + '</strong> <span class="badge badge-blue">' + cnt + ' art.</span></div>' +
+        '<div class="row-flex">' +
+          (!isOtros ? '<button type="button" class="btn btn-sm btn-primary btn-pcat-edit" data-cat="' + escHtml(c) + '">✏️</button>' : '') +
+          (!isOtros ? '<button type="button" class="btn btn-sm btn-danger btn-pcat-del" data-cat="' + escHtml(c) + '">🗑️</button>' : '<span style="font-size:0.75rem;color:var(--muted);">Base</span>') +
+        '</div></div>';
+    }).join("");
+  }
+
   function renderParamsAndHeader() {
     $("hdrBizName").textContent = "🍺 " + (state.bizName || "Bodegón El Rincón del Ocho C.A.");
     $("hdrBizOwner").textContent = "Propiedad intelectual: " + (state.bizOwner || "Lisandro Peralta") + " • Operación 100% USD";
@@ -2777,6 +3313,19 @@
   }
 
   function executeWeekClose(m) {
+    // 1. BLINDAJE CXP: Antes de vaciar state.invoices, asegurar que ninguna factura a crédito quede fuera de state.payables
+    syncAndCarryOverPayables();
+
+    // Marcar todos los saldos pendientes > 0.005 como arrastrados para la nueva semana (NUNCA limpiar state.payables)
+    state.payables.forEach(function (cxp) {
+      cxp.paid = Number(getPayablePaid(cxp).toFixed(2));
+      cxp.balance = getPayableBalance(cxp);
+      if (cxp.balance > 0.005) {
+        cxp.carriedOver = true;
+      }
+    });
+    var snapPayablesBalance = getTotalPayablesBalance();
+
     var soldByProduct = {};
     m.rows.forEach(function (r) {
       soldByProduct[r.product.id] = r.soldU;
@@ -2786,7 +3335,7 @@
       weekCode: state.weekCode, closedAt: new Date().toLocaleString("es-VE"),
       salesUsd: m.adjustedShelfSales, cogsUsd: m.totalCogs, expensesUsd: m.totalExpenses,
       lossesUsd: m.lossesUsd, cashUsd: m.cashReported, shelfDiffUsd: m.shelfDiff,
-      netProfitUsd: m.netProfit, invValueUsd: m.invValueCostUsd, cxpDebtUsd: m.payablesBalance,
+      netProfitUsd: m.netProfit, invValueUsd: m.invValueCostUsd, cxpDebtUsd: snapPayablesBalance,
       soldByProduct: soldByProduct
     });
 
@@ -2809,11 +3358,11 @@
     state.invoices = []; state.losses = []; state.promos = []; state.variableExpenses = [];
     state.cash = { usd: 0, pm: 0, pos: 0, zelle: 0 };
     state.beerAdj.carryBoxes = 0;
-    // state.payables se conserva intacto
+    // state.payables se conserva 100% íntegro con todos sus abonos y saldos arrastrados
 
-    logAudit("Cierre Semanal", "Cerrada " + oldWeek + " → Nueva " + state.weekCode);
+    logAudit("Cierre Semanal", "Cerrada " + oldWeek + " → Nueva " + state.weekCode + " (CxP arrastrado: " + fmtUsd(snapPayablesBalance) + ")");
     saveState(); renderAll(); switchTab("balance");
-    showToast("🔒 Semana " + oldWeek + " cerrada con éxito", "ok");
+    showToast("🔒 Semana " + oldWeek + " cerrada. Saldos CxP arrastrados: " + fmtUsd(snapPayablesBalance), "ok");
   }
 
   /* ==================== COPIAR WHATSAPP Y RESPALDO ==================== */
@@ -2846,6 +3395,7 @@
   function renderAll() {
     var m = computeMetrics();
     renderParamsAndHeader();
+    populateCategorySelectors();
     populateProductSelectors();
     renderTablero(m);
     renderBalance(m);
@@ -2856,6 +3406,7 @@
     renderCashAndExpenses();
     renderLossesAndPromos();
     renderReturnables(m);
+    renderParamExpensesAndCategories(m);
   }
 
   /* ==================== EVENTOS ==================== */
@@ -2959,6 +3510,7 @@
 
     // Inventario
     $("invSearch").addEventListener("input", function () { renderInventory(computeMetrics()); });
+    $("invCategoryFilter").addEventListener("change", function () { renderInventory(computeMetrics()); });
     $("btnInvNewProd").addEventListener("click", function () { openProductModal("inventario"); });
     $("btnPurchNewProd").addEventListener("click", function () { openProductModal("compras"); });
     $("btnProdCancel").addEventListener("click", function () { $("productModal").classList.remove("open"); });
@@ -3034,10 +3586,62 @@
 
     $("btnAddManualPayable").addEventListener("click", function () {
       $("mpSupplier").value = ""; $("mpInvoiceNo").value = "";
+      $("mpOriginWeek").value = "";
       $("mpTotal").value = ""; $("mpPaid").value = "0";
       $("mpDate").value = todayIso(); $("mpDueDate").value = "";
+      $("mpNote").value = "";
       $("manualPayableModal").classList.add("open");
       setTimeout(function () { $("mpSupplier").focus(); }, 60);
+    });
+    $("btnMpCancel").addEventListener("click", function () { $("manualPayableModal").classList.remove("open"); });
+    $("btnMpSave").addEventListener("click", function () {
+      var sup = ($("mpSupplier").value || "").trim();
+      var invNo = ($("mpInvoiceNo").value || "").trim() || ("ANT-" + Date.now().toString().slice(-4));
+      var originWk = ($("mpOriginWeek").value || "").trim() || "Anterior";
+      var tot = Number(parseFlexNum($("mpTotal").value, 0).toFixed(2));
+      var paid = Number(Math.max(0, parseFlexNum($("mpPaid").value, 0)).toFixed(2));
+      var note = ($("mpNote").value || "").trim();
+      if (!sup || tot <= 0) { showToast("⚠️ Ingresa proveedor y monto original válido", "warn"); return; }
+      var appliedPaid = Number(Math.min(paid, tot).toFixed(2));
+      var pays = [];
+      if (appliedPaid > 0) {
+        pays.push({
+          id: sanitizeId("abn"),
+          date: $("mpDate").value || todayIso(),
+          weekCode: originWk,
+          amount: appliedPaid,
+          method: "Saldo previo",
+          source: "Saldo previo",
+          note: "Abono previo cargado"
+        });
+      }
+      state.payables.unshift({
+        id: sanitizeId("cxp"),
+        invoiceId: null,
+        supplier: sup,
+        invoiceNo: invNo,
+        date: $("mpDate").value || todayIso(),
+        dueDate: $("mpDueDate").value || "",
+        originWeek: originWk,
+        total: tot,
+        totalUsd: tot,
+        payments: pays,
+        paid: appliedPaid,
+        balance: Math.max(0, Number((tot - appliedPaid).toFixed(2))),
+        carriedOver: true,
+        note: note
+      });
+      logAudit("Cargar Saldo Anterior CxP", sup + " #" + invNo + " (" + fmtUsd(tot) + ", origen " + originWk + ")");
+      $("manualPayableModal").classList.remove("open");
+      saveState(); renderAll(); showToast("✅ Saldo anterior cargado en Facturas por Pagar", "ok");
+    });
+
+    // Compras Borrador
+    $("purchPayType").addEventListener("change", function () {
+      var v = $("purchPayType").value;
+      var isCred = v === "CREDITO" || v === "CREDITO_ABONO";
+      $("purchCreditBox").style.display = isCred ? "grid" : "none";
+      $("purchInitPayWrap").style.display = v === "CREDITO_ABONO" ? "block" : "none";
     });
     $("btnMpCancel").addEventListener("click", function () { $("manualPayableModal").classList.remove("open"); });
     $("btnMpSave").addEventListener("click", function () {
@@ -3135,160 +3739,160 @@
       var val = parseFlexNum(e.target.value, 0);
       var live = $("pvpReviewList").querySelector('.pvp-live[data-idx="' + idx + '"]');
       if (it && live && val > 0) {
-        var mg = ((val - it.newInvCost) / val) * 100;
-        live.textContent = "Margen: " + mg.toFixed(1) + "% • Precio/u: " + fmtUsd(val / Math.max(1, it.upb));
-      }
-    });
-
-    $("invoicesList").addEventListener("click", function (e) {
-      var del = e.target.closest(".btn-del-inv");
-      if (!del) return;
-      var id = del.getAttribute("data-id");
-      openConfirm("Eliminar Factura", "¿Eliminar esta factura de la semana?", "Eliminar", function () {
-        state.invoices = state.invoices.filter(function (x) { return x.id !== id; });
-        logAudit("Eliminar Factura", "ID: " + id);
-        saveState(); renderAll(); showToast("🗑️ Factura eliminada", "warn");
-      });
-    });
-
-    $("restockSourceSel").addEventListener("change", function () {
-      state.restockSource = $("restockSourceSel").value;
-      saveState();
-      renderRestockAndInvoices(computeMetrics());
-    });
-    $("restockCoverSel").addEventListener("change", function () {
-      state.restockCoverFactor = parseFlexNum($("restockCoverSel").value, 1);
-      saveState();
-      renderRestockAndInvoices(computeMetrics());
-    });
-
-    $("restockContainer").addEventListener("click", function (e) {
-      var loadBtn = e.target.closest(".btn-load-sup");
-      var waBtn = e.target.closest(".btn-wa-sup");
-      if (!loadBtn && !waBtn) return;
-      var sup = (loadBtn || waBtn).getAttribute("data-sup");
-      var plan = computeRestockPlan(computeMetrics());
-      var list = plan.bySup[sup] || [];
-      if (!list.length) return;
-      if (loadBtn) {
-        var curSup = ($("purchSupplier").value || "").trim();
-        if (draftItems.length && curSup && normName(curSup) !== normName(sup)) {
-          showToast("⚠️ Estás mezclando proveedores en el borrador", "warn");
-        }
-        $("purchSupplier").value = sup;
-        list.forEach(function (x) {
-          var totalU = x.need * x.upb;
-          var ex = draftItems.find(function (d) { return d.productId === x.p.id; });
-          if (ex) {
-            ex.upb = x.upb; ex.boxes = x.need; ex.units = 0; ex.totalUnits = totalU; ex.equivBoxes = x.need;
-          } else {
-            draftItems.push({ productId: x.p.id, name: x.p.name, upb: x.upb, boxes: x.need, units: 0, totalUnits: totalU, equivBoxes: x.need, cost: x.p.cost });
-          }
-        });
-        renderDraftList();
-        $("purchSupplier").scrollIntoView({ behavior: "smooth", block: "center" });
-        showToast("📋 Pedido de " + sup + " cargado al borrador", "ok");
+    // Parámetros: Gastos Fijos Semanales (Crear / Editar / Eliminar)
+    function resetParamFixedForm() {
+      $("paramFixedEditId").value = "";
+      $("paramFixedDesc").value = "";
+      $("paramFixedAmt").value = "";
+      $("paramFixedActive").checked = true;
+      $("btnParamFixedSave").textContent = "➕ Agregar Gasto Fijo";
+      $("btnParamFixedCancel").style.display = "none";
+    }
+    $("btnParamFixedCancel").addEventListener("click", resetParamFixedForm);
+    $("btnParamFixedSave").addEventListener("click", function () {
+      var editId = $("paramFixedEditId").value;
+      var desc = ($("paramFixedDesc").value || "").trim();
+      var amt = parseFlexNum($("paramFixedAmt").value, 0);
+      var act = $("paramFixedActive").checked;
+      if (!desc || amt <= 0) { showToast("⚠️ Ingresa concepto y monto válido", "warn"); return; }
+      if (editId) {
+        var ex = state.fixedExpenses.find(function (x) { return x.id === editId; });
+        if (ex) { ex.desc = desc; ex.amount = amt; ex.active = act; logAudit("Editar Gasto Fijo", desc + " (" + fmtUsd(amt) + ")"); }
       } else {
-        var txt = "Pedido Bodegón El Rincón del Ocho (" + sup + "):\n" + list.map(function (x) {
-          return "- " + x.p.name + ": " + x.need + " cajas";
-        }).join("\n");
-        window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+        state.fixedExpenses.push({ id: sanitizeId("fx"), desc: desc, amount: amt, active: act });
+        logAudit("Nuevo Gasto Fijo", desc + " (" + fmtUsd(amt) + ")");
+      }
+      resetParamFixedForm(); saveState(); renderAll(); showToast("✅ Gasto fijo guardado", "ok");
+    });
+    $("paramFixedList").addEventListener("click", function (e) {
+      var ed = e.target.closest(".btn-pfixed-edit");
+      if (ed) {
+        var ex = state.fixedExpenses.find(function (x) { return x.id === ed.getAttribute("data-id"); });
+        if (!ex) return;
+        $("paramFixedEditId").value = ex.id;
+        $("paramFixedDesc").value = ex.desc;
+        $("paramFixedAmt").value = parseFlexNum(ex.amount, 0).toFixed(2);
+        $("paramFixedActive").checked = ex.active !== false;
+        $("btnParamFixedSave").textContent = "💾 Guardar Cambios";
+        $("btnParamFixedCancel").style.display = "inline-flex";
+        $("paramFixedDesc").focus();
+        return;
+      }
+      var del = e.target.closest(".btn-pfixed-del");
+      if (del) {
+        var id = del.getAttribute("data-id");
+        state.fixedExpenses = state.fixedExpenses.filter(function (x) { return x.id !== id; });
+        if ($("paramFixedEditId").value === id) resetParamFixedForm();
+        saveState(); renderAll(); showToast("🗑️ Gasto fijo eliminado", "warn");
       }
     });
 
-    $("btnWaAllRestock").addEventListener("click", function () {
-      var plan = computeRestockPlan(computeMetrics());
-      var keys = Object.keys(plan.bySup).sort(function (a, b) { return a.localeCompare(b, "es"); });
-      if (!keys.length) { showToast("✅ Tu stock final cubre las ventas de referencia", "ok"); return; }
-      var txt = "Pedido General Bodegón El Rincón del Ocho:\n\n" + keys.map(function (k) {
-        return "*" + k + "*\n" + plan.bySup[k].map(function (x) { return "- " + x.p.name + ": " + x.need + " cj"; }).join("\n");
-      }).join("\n\n");
-      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    // Parámetros: Gastos Variables del Negocio (Monto Fijo o % sobre Ventas)
+    function resetParamVarForm() {
+      $("paramVarEditId").value = "";
+      $("paramVarDesc").value = "";
+      $("paramVarType").value = "pct";
+      $("paramVarValLabel").textContent = "Porcentaje (%)";
+      $("paramVarVal").value = "";
+      $("paramVarActive").checked = true;
+      $("btnParamVarSave").textContent = "➕ Agregar Gasto Variable";
+      $("btnParamVarCancel").style.display = "none";
+    }
+    $("paramVarType").addEventListener("change", function () {
+      $("paramVarValLabel").textContent = $("paramVarType").value === "pct" ? "Porcentaje (%)" : "Monto Semanal ($ USD)";
+    });
+    $("btnParamVarCancel").addEventListener("click", resetParamVarForm);
+    $("btnParamVarSave").addEventListener("click", function () {
+      var editId = $("paramVarEditId").value;
+      var desc = ($("paramVarDesc").value || "").trim();
+      var type = $("paramVarType").value === "fixed" ? "fixed" : "pct";
+      var val = parseFlexNum($("paramVarVal").value, 0);
+      var act = $("paramVarActive").checked;
+      if (!desc || val <= 0) { showToast("⚠️ Ingresa concepto y valor válido", "warn"); return; }
+      if (editId) {
+        var ex = state.paramVarExpenses.find(function (x) { return x.id === editId; });
+        if (ex) { ex.desc = desc; ex.type = type; ex.value = val; ex.active = act; logAudit("Editar Gasto Variable", desc); }
+      } else {
+        state.paramVarExpenses.push({ id: sanitizeId("pvx"), desc: desc, type: type, value: val, active: act });
+        logAudit("Nuevo Gasto Variable", desc);
+      }
+      resetParamVarForm(); saveState(); renderAll(); showToast("✅ Gasto variable guardado", "ok");
+    });
+    $("paramVarList").addEventListener("click", function (e) {
+      var ed = e.target.closest(".btn-pvar-edit");
+      if (ed) {
+        var ex = state.paramVarExpenses.find(function (x) { return x.id === ed.getAttribute("data-id"); });
+        if (!ex) return;
+        $("paramVarEditId").value = ex.id;
+        $("paramVarDesc").value = ex.desc;
+        $("paramVarType").value = ex.type === "fixed" ? "fixed" : "pct";
+        $("paramVarValLabel").textContent = ex.type === "fixed" ? "Monto Semanal ($ USD)" : "Porcentaje (%)";
+        $("paramVarVal").value = parseFlexNum(ex.value, 0).toFixed(2);
+        $("paramVarActive").checked = ex.active !== false;
+        $("btnParamVarSave").textContent = "💾 Guardar Cambios";
+        $("btnParamVarCancel").style.display = "inline-flex";
+        $("paramVarDesc").focus();
+        return;
+      }
+      var del = e.target.closest(".btn-pvar-del");
+      if (del) {
+        var id = del.getAttribute("data-id");
+        state.paramVarExpenses = state.paramVarExpenses.filter(function (x) { return x.id !== id; });
+        if ($("paramVarEditId").value === id) resetParamVarForm();
+        saveState(); renderAll(); showToast("🗑️ Gasto variable eliminado", "warn");
+      }
     });
 
-    // Caja y Gastos
-    $("btnSaveCash").addEventListener("click", function () {
-      state.cash.usd = Math.max(0, parseFlexNum($("cashUsd").value, 0));
-      state.cash.pm = Math.max(0, parseFlexNum($("cashPm").value, 0));
-      state.cash.pos = Math.max(0, parseFlexNum($("cashPos").value, 0));
-      state.cash.zelle = Math.max(0, parseFlexNum($("cashZelle").value, 0));
-      saveState(); renderAll(); showToast("💾 Caja semanal guardada", "ok");
+    // Parámetros: Categorías de Artículos (Crear / Renombrar / Eliminar)
+    function resetParamCatForm() {
+      $("paramCatEditOld").value = "";
+      $("paramCatInput").value = "";
+      $("btnParamCatSave").textContent = "➕ Agregar";
+      $("btnParamCatCancel").style.display = "none";
+    }
+    $("btnParamCatCancel").addEventListener("click", resetParamCatForm);
+    $("btnParamCatSave").addEventListener("click", function () {
+      var oldName = $("paramCatEditOld").value;
+      var newName = ($("paramCatInput").value || "").trim();
+      if (!newName) { showToast("⚠️ Escribe el nombre de la categoría", "warn"); return; }
+      var dup = state.categories.some(function (c) { return normName(c) === normName(newName) && normName(c) !== normName(oldName); });
+      if (dup) { showToast("⚠️ Ya existe esa categoría", "err"); return; }
+      if (oldName) {
+        state.categories = state.categories.map(function (c) { return c === oldName ? newName : c; });
+        state.products.forEach(function (p) { if ((p.category || "Otros") === oldName) p.category = newName; });
+        logAudit("Renombrar Categoría", oldName + " → " + newName);
+      } else {
+        state.categories.push(newName);
+        logAudit("Nueva Categoría", newName);
+      }
+      resetParamCatForm(); saveState(); renderAll(); showToast("✅ Categoría guardada", "ok");
     });
-    $("btnAddFixedExp").addEventListener("click", function () {
-      var desc = ($("fixedExpDesc").value || "").trim();
-      var amt = parseFlexNum($("fixedExpAmt").value, 0);
-      if (!desc || amt <= 0) { showToast("⚠️ Ingresa concepto y monto", "warn"); return; }
-      state.fixedExpenses.push({ id: sanitizeId("fx"), desc: desc, amount: amt });
-      $("fixedExpDesc").value = ""; $("fixedExpAmt").value = "";
-      saveState(); renderAll(); showToast("✅ Gasto fijo agregado", "ok");
-    });
-    $("btnAddVarExp").addEventListener("click", function () {
-      var desc = ($("varExpDesc").value || "").trim();
-      var amt = parseFlexNum($("varExpAmt").value, 0);
-      if (!desc || amt <= 0) { showToast("⚠️ Ingresa concepto y monto", "warn"); return; }
-      state.variableExpenses.push({ id: sanitizeId("vx"), desc: desc, amount: amt });
-      $("varExpDesc").value = ""; $("varExpAmt").value = "";
-      saveState(); renderAll(); showToast("✅ Gasto variable agregado", "ok");
-    });
-    $("fixedExpList").addEventListener("click", function (e) {
-      var b = e.target.closest(".btn-del-fexp");
-      if (!b) return;
-      state.fixedExpenses = state.fixedExpenses.filter(function (x) { return x.id !== b.getAttribute("data-id"); });
-      saveState(); renderAll();
-    });
-    $("varExpList").addEventListener("click", function (e) {
-      var b = e.target.closest(".btn-del-vexp");
-      if (!b) return;
-      state.variableExpenses = state.variableExpenses.filter(function (x) { return x.id !== b.getAttribute("data-id"); });
-      saveState(); renderAll();
-    });
-
-    // Ajuste Cerveza
-    ["btnBalBeerAdj", "btnInvBeerAdj", "btnCashBeerAdj"].forEach(function (id) { $(id).addEventListener("click", openBeerAdjModal); });
-    $("btnBeerCancel").addEventListener("click", function () { $("beerAdjModal").classList.remove("open"); });
-    ["beerCarryBoxes", "beerCarryDisc", "beerBandMin", "beerBandMax"].forEach(function (id) { $(id).addEventListener("input", updateBeerAdjPreview); });
-    $("btnBeerSave").addEventListener("click", function () {
-      state.beerAdj.carryBoxes = Math.max(0, Math.round(parseFlexNum($("beerCarryBoxes").value, 0)));
-      state.beerAdj.carryDiscount = Math.max(0, parseFlexNum($("beerCarryDisc").value, 1.70));
-      state.beerAdj.bandMin = Math.max(0, parseFlexNum($("beerBandMin").value, 30));
-      state.beerAdj.bandMax = Math.max(state.beerAdj.bandMin, parseFlexNum($("beerBandMax").value, 37));
-      var chks = $("beerBandChecks").querySelectorAll(".beer-band-chk:checked");
-      state.beerBandProductIds = [];
-      for (var i = 0; i < chks.length; i++) state.beerBandProductIds.push(chks[i].value);
-      $("beerAdjModal").classList.remove("open");
-      logAudit("Ajuste Cerveza", state.beerAdj.carryBoxes + " cj llevar • Banda " + fmtUsd(state.beerAdj.bandMin) + "-" + fmtUsd(state.beerAdj.bandMax));
-      saveState(); renderAll(); showToast("🍺 Ajuste de cerveza guardado", "ok");
-    });
-
-    // Mermas y Promos
-    $("lossProdSel").addEventListener("change", updateLossPromoState);
-    $("btnAddLoss").addEventListener("click", handleAddLoss);
-    $("btnAddPromo").addEventListener("click", handleAddPromo);
-    $("lossesList").addEventListener("click", function (e) {
-      var b = e.target.closest(".btn-del-loss");
-      if (!b) return;
-      state.losses = state.losses.filter(function (x) { return x.id !== b.getAttribute("data-id"); });
-      saveState(); renderAll();
-    });
-    $("promosList").addEventListener("click", function (e) {
-      var b = e.target.closest(".btn-del-promo");
-      if (!b) return;
-      state.promos = state.promos.filter(function (x) { return x.id !== b.getAttribute("data-id"); });
-      saveState(); renderAll();
-    });
-
-    // Envases
-    $("returnablesBody").addEventListener("click", function (e) {
-      var btn = e.target.closest(".btn-ret-count");
-      if (!btn) return;
-      var tr = btn.closest("tr");
-      var rt = state.returnables.find(function (x) { return x.id === tr.getAttribute("data-rid"); });
-      if (!rt) return;
-      rt.recv = Math.max(0, Math.round(parseFlexNum(tr.querySelector('[data-f="recv"]').value, 0)));
-      rt.ret = Math.max(0, Math.round(parseFlexNum(tr.querySelector('[data-f="ret"]').value, 0)));
-      rt.final = Math.max(0, Math.round(parseFlexNum(tr.querySelector('[data-f="final"]').value, 0)));
-      rt.counted = true;
-      saveState(); renderAll(); showToast("✅ Envase contado: " + rt.name, "ok");
+    $("paramCatList").addEventListener("click", function (e) {
+      var ed = e.target.closest(".btn-pcat-edit");
+      if (ed) {
+        var cat = ed.getAttribute("data-cat");
+        $("paramCatEditOld").value = cat;
+        $("paramCatInput").value = cat;
+        $("btnParamCatSave").textContent = "💾 Renombrar";
+        $("btnParamCatCancel").style.display = "inline-flex";
+        $("paramCatInput").focus();
+        return;
+      }
+      var del = e.target.closest(".btn-pcat-del");
+      if (del) {
+        var cat2 = del.getAttribute("data-cat");
+        var cnt = state.products.filter(function (p) { return (p.category || "Otros") === cat2; }).length;
+        openConfirm("Eliminar Categoría",
+          "¿Eliminar la categoría <strong>" + escHtml(cat2) + "</strong>?" +
+          (cnt > 0 ? "<br><br>Los <strong>" + cnt + " artículo(s)</strong> asociados se reasignarán automáticamente a <strong>Otros</strong>." : ""),
+          "Sí, Eliminar", function () {
+            state.categories = state.categories.filter(function (c) { return c !== cat2; });
+            state.products.forEach(function (p) { if ((p.category || "Otros") === cat2) p.category = "Otros"; });
+            if ($("paramCatEditOld").value === cat2) resetParamCatForm();
+            logAudit("Eliminar Categoría", cat2 + (cnt > 0 ? " (" + cnt + " art. → Otros)" : ""));
+            saveState(); renderAll(); showToast("🗑️ Categoría eliminada", "warn");
+          });
+      }
     });
 
     // Parámetros y Respaldos
@@ -3319,6 +3923,7 @@
             "¿Deseas sobrescribir los datos actuales?",
             "Sí, Restaurar", function () {
               state = Object.assign(createDefaultState(), candidate);
+              syncAndCarryOverPayables();
               logAudit("Importar Respaldo", "Restaurada semana " + state.weekCode);
               saveState(); renderAll(); showToast("✅ Respaldo restaurado", "ok");
             });
