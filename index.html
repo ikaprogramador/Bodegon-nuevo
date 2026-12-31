@@ -888,6 +888,11 @@
   function escHtml(s) {
     return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+  function sortProductsAZ(list) {
+    return (Array.isArray(list) ? list.slice() : []).sort((a, b) =>
+      String((a && a.name) || "").localeCompare(String((b && b.name) || ""), "es", { sensitivity: "base", numeric: true })
+    );
+  }
 
   function normalizeState(raw) {
     const def = createDefaultState();
@@ -1177,12 +1182,12 @@
 
     // 3. Inventario
     const q = (document.getElementById("invSearch").value || "").toLowerCase().trim();
-    const listProds = state.products.filter(p => {
+    const listProds = sortProductsAZ(state.products.filter(p => {
       const isPend = num(p.cost, 0) <= 0 || num(p.price, 0) <= 0;
       if (filterPendingOnly && !isPend) return false;
       if (q && !(p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))) return false;
       return true;
-    });
+    }));
     document.getElementById("btnFilterPending").textContent = filterPendingOnly ? "✅ Mostrar Todos" : `⏳ Pendientes (${t.pendingProdsCount})`;
     document.getElementById("invTbody").innerHTML = listProds.length ? listProds.map(p => {
       const upb = Math.max(1, num(p.unitsPerBox, 1));
@@ -1200,7 +1205,7 @@
       </tr>`;
     }).join("") : `<tr><td colspan="7" class="muted">Sin productos para mostrar.</td></tr>`;
 
-    const lowProds = state.products.filter(p => num(p.boxes, 0) <= num(p.minBoxes, 0));
+    const lowProds = sortProductsAZ(state.products.filter(p => num(p.boxes, 0) <= num(p.minBoxes, 0)));
     document.getElementById("suggestedOrdersBox").innerHTML = lowProds.length ? lowProds.map(p => {
       const req = Math.max(1, num(p.minBoxes, 2) * 2 - num(p.boxes, 0));
       return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b;gap:8px;">
@@ -1245,7 +1250,7 @@
     // 5. Mermas
     const mSel = document.getElementById("mermaProdSel");
     const prevM = mSel.value;
-    mSel.innerHTML = state.products.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.boxes}cj ${p.units}u)</option>`).join("") || '<option value="">Sin productos</option>';
+    mSel.innerHTML = sortProductsAZ(state.products).map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.boxes}cj ${p.units}u)</option>`).join("") || '<option value="">Sin productos</option>';
     if (prevM) mSel.value = prevM;
 
     document.getElementById("mermasList").innerHTML = state.mermas.length ? state.mermas.map((m, idx) => `
@@ -1324,7 +1329,7 @@
     }
     const grandTotal = items.reduce((s, it) => s + calcDraftLine(it).subtotal, 0);
     const prodOptions = '<option value="">-- Artículo nuevo / libre --</option>' +
-      state.products.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.unitsPerBox}u/cj)</option>`).join("");
+      sortProductsAZ(state.products).map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.unitsPerBox}u/cj)</option>`).join("");
 
     box.innerHTML = items.map((it, idx) => {
       const c = calcDraftLine(it);
@@ -1722,7 +1727,7 @@
 
     // Compras: Borrador
     function addDraftRow(isBonus) {
-      const first = state.products[0];
+      const first = sortProductsAZ(state.products)[0];
       state.draftItems.push({
         productId: first ? first.id : "",
         name: first ? first.name : (isBonus ? "Bonificación" : "Nuevo artículo"),
