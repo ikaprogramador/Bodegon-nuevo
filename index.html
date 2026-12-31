@@ -198,7 +198,7 @@
 <div id="pinScreen">
   <div class="pin-card">
     <h1 class="pin-title">🍺 Bodegón El Rincón del Ocho C.A.</h1>
-    <div class="pin-sub">Gestión Integral 100% USD</div>
+    <div class="pin-sub">Gestión Operativa Integral</div>
     <div class="pin-dots" id="pinDots">
       <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
@@ -1635,15 +1635,24 @@
   });
 
   function doExportJson() {
-    state.lastBackupAt = new Date().toISOString();
-    saveState();
-    const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
-    a.click();
-    renderHeader(); if (currentRole === "owner") renderParametros();
-    toast("Respaldo JSON descargado");
+    const prodsCount = (state.products || []).length;
+    const histCount = (state.history || []).length;
+    const invCount = (state.invoices || []).length;
+    const cxpPending = (state.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
+    const summary = `¿Descargar respaldo JSON de "${state.bizName}" (${state.weekCode})? Artículos: ${prodsCount} · Facturas semana: ${invCount} · Cierres: ${histCount} · CxP pendiente: ${fmtUsd(cxpPending)}.`;
+
+    openConfirm("Exportar Respaldo JSON", summary, () => {
+      state.lastBackupAt = new Date().toISOString();
+      saveState();
+      const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+      a.click();
+      renderHeader();
+      if (currentRole === "owner") renderParametros();
+      toast("Respaldo JSON descargado");
+    });
   }
 
   document.getElementById("btnQuickBackup").addEventListener("click", doExportJson);
@@ -1658,16 +1667,30 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || "{}"));
-        state = Object.assign(createDefaultState(), parsed);
-        if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
-        if (!state.ownerPinHash) state.ownerPinHash = hashPin("1234");
-        if (!state.staffPinHash) state.staffPinHash = hashPin("0000");
-        normalizePayablesFromState(state);
-        ensureCategoriesSynced();
-        applyFontScale();
-        saveState();
-        if (currentRole) renderAll();
-        toast("Respaldo JSON importado y CxP sincronizadas");
+        const previewState = Object.assign(createDefaultState(), parsed);
+        normalizePayablesFromState(previewState);
+
+        const biz = previewState.bizName || "Bodegón";
+        const wk = previewState.weekCode || "Sin código";
+        const prodCount = (previewState.products || []).length;
+        const histCount = (previewState.history || []).length;
+        const invCount = (previewState.invoices || []).length;
+        const cxpCount = (previewState.payables || []).length;
+        const cxpTotal = (previewState.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
+
+        const msg = `Archivo: ${file.name} | Negocio: ${biz} (${wk}) | Artículos: ${prodCount} | Facturas: ${invCount} | Historial: ${histCount} sem. | CxP detectadas: ${cxpCount} (${fmtUsd(cxpTotal)}). ¿Deseas reemplazar los datos actuales con este respaldo?`;
+
+        openConfirm("Confirmar Importación JSON", msg, () => {
+          state = previewState;
+          if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
+          if (!state.ownerPinHash) state.ownerPinHash = hashPin("1234");
+          if (!state.staffPinHash) state.staffPinHash = hashPin("0000");
+          ensureCategoriesSynced();
+          applyFontScale();
+          saveState();
+          if (currentRole) renderAll();
+          toast("Respaldo JSON importado y CxP sincronizadas");
+        });
       } catch (err) {
         toast("Error al leer el archivo JSON");
       }
