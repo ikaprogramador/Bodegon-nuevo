@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" style="background:#0b0f17;color:#f8fafc;color-scheme:dark;">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>Bodegón El Rincón del Ocho C.A. — Gestión Integral USD</title>
 <style>
   :root {
@@ -28,6 +28,7 @@
     font-size: 16px;
     line-height: 1.45;
     min-height: 100vh;
+    overflow-x: hidden;
   }
   .hidden { display: none !important; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 14px; }
@@ -51,7 +52,7 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.55);
   }
   .pin-title { margin: 0; font-size: 22px; text-align: center; font-weight: 800; }
-  .pin-sub { margin: 4px 0 14px; text-align: center; color: var(--muted); font-size: 13px; }
+  .pin-sub { margin: 6px 0 14px; text-align: center; color: var(--muted); font-size: 13px; }
   .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 12px 0 16px; }
   .pin-dot {
     width: 16px; height: 16px; border-radius: 50%;
@@ -63,6 +64,7 @@
     padding: 15px 10px; font-size: 22px; font-weight: 700;
     border-radius: 12px; border: 1px solid var(--border);
     background: var(--card-2); color: var(--text); cursor: pointer;
+    touch-action: manipulation;
   }
   .pin-btn:active { transform: scale(0.97); background: #23314a; }
   .pin-btn.clear { background: #2a1519; border-color: #7f1d1d; color: #fca5a5; }
@@ -171,13 +173,13 @@
   }
 </style>
 </head>
-<body>
+<body style="background:#0b0f17;color:#f8fafc;">
 
 <!-- PANTALLA PIN -->
 <div id="pinScreen">
   <div class="pin-card">
     <h1 class="pin-title">🍺 Bodegón El Rincón del Ocho C.A.</h1>
-    <div class="pin-sub">Gestión Integral 100% USD • Lisandro Peralta</div>
+    <div class="pin-sub">Gestión Integral 100% USD<br>Lisandro Peralta</div>
     <div class="pin-dots" id="pinDots">
       <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
@@ -227,7 +229,7 @@
     <button type="button" class="nav-btn" data-tab="mermas">5. 💔 Mermas y Promos</button>
     <button type="button" class="nav-btn" data-tab="caja">6. 💵 Caja y Envases</button>
     <button type="button" class="nav-btn owner-only" data-tab="parametros">7. ⚙️ Parámetros</button>
-    <button type="button" class="nav-btn owner-only danger-nav" data-tab="cierre">🔒 Cierre Semanal</button>
+    <button type="button" class="nav-btn owner-only danger-nav" data-tab="cierre">8. 🔒 Cierre Semanal</button>
   </div>
 
   <!-- 1. TABLERO -->
@@ -482,6 +484,26 @@
         <div id="catList"></div>
       </div>
     </div>
+
+    <div class="card">
+      <h3 class="card-title">💾 Respaldo y Lectura (Tamaño de Letra + JSON)</h3>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label>Tamaño de letra en pantalla</label>
+          <select id="cfgFontScale">
+            <option value="0.92">Pequeña (92%)</option>
+            <option value="1">Normal (100%)</option>
+            <option value="1.15">Grande (115% — Baja visión)</option>
+            <option value="1.3">Extra Grande (130%)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn primary" id="btnExportJsonCfg">💾 Exportar JSON</button>
+          <button type="button" class="btn warn" id="btnImportJsonCfg">📥 Importar / Recuperar JSON</button>
+        </div>
+      </div>
+      <div class="muted" id="cfgBackupStatus">Exporta un respaldo completo o importa tu archivo .JSON para restaurar inventario, historial y facturas por pagar.</div>
+    </div>
   </section>
 
   <!-- 8. CIERRE SEMANAL -->
@@ -504,7 +526,7 @@
     <input type="number" step="0.01" id="cxpPayAmt" style="margin-bottom:8px;">
     <label>Nota / Referencia</label>
     <input type="text" id="cxpPayNote" placeholder="Ej: Transferencia, Efectivo..." style="margin-bottom:12px;">
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button type="button" class="btn" id="btnCxpFull">Liquidar Todo</button>
       <button type="button" class="btn success" id="btnCxpConfirm">✅ Guardar Abono</button>
       <button type="button" class="btn" id="btnCxpCancel">Cancelar</button>
@@ -548,6 +570,18 @@
   </div>
 </div>
 
+<!-- MODAL CONFIRMACIÓN (reemplaza confirm() nativo) -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box" style="max-width:400px;">
+    <h3 style="margin:0 0 8px;" id="confirmTitle">Confirmar acción</h3>
+    <div id="confirmText" class="muted" style="margin-bottom:14px;"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn" id="btnConfirmCancel">Cancelar</button>
+      <button type="button" class="btn danger" id="btnConfirmOk">Confirmar</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -562,7 +596,24 @@
     "Tequilas y Agaves", "Vinos", "Vodkas y Ginebras", "Whiskies", "Otros"
   ];
 
-  // FNV-1a salted hash for PIN verification
+  // Safe localStorage wrapper with in-memory fallback
+  const memoryStorage = {};
+  const SafeStorage = {
+    get(key) {
+      try { return window.localStorage.getItem(key); }
+      catch (e) { return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null; }
+    },
+    set(key, val) {
+      try { window.localStorage.setItem(key, val); }
+      catch (e) { memoryStorage[key] = val; }
+    },
+    remove(key) {
+      try { window.localStorage.removeItem(key); }
+      catch (e) { delete memoryStorage[key]; }
+    }
+  };
+
+  // FNV-1a salted PIN hash
   function hashPin(pin) {
     let h = 2166136261;
     const s = "bodegon_salt_v12:" + String(pin);
@@ -582,6 +633,7 @@
       waccPct: 24,
       operatingDays: 6,
       suggestCoverageDays: 7,
+      fontScale: 1.15,
       lastBackupAt: "",
       lastClosedAt: "",
       ownerPinHash: hashPin("1234"),
@@ -611,7 +663,7 @@
     };
   }
 
-  // Filters out legacy demo/seed entries such as Licorería Central
+  // Filters out legacy demo/seed entries (such as Licorería Central)
   function isSeedDemoPayable(obj) {
     if (!obj) return true;
     const id = String(obj.id || "").toLowerCase();
@@ -710,26 +762,36 @@
   let activeTab = "tablero";
   let showAllDashProducts = false;
   let activeCxpId = null;
+  let pendingConfirmCallback = null;
 
   function toast(msg) {
     const el = document.getElementById("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
+  function openConfirm(title, text, onOk) {
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmText").textContent = text;
+    pendingConfirmCallback = onOk;
+    document.getElementById("confirmModal").classList.add("open");
+  }
+
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    catch (e) { toast("Aviso: no se pudo guardar en almacenamiento local"); }
+    SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
   }
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = SafeStorage.get(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        state = Object.assign(createDefaultState(), parsed);
+        if (parsed && typeof parsed === "object") {
+          state = Object.assign(createDefaultState(), parsed);
+        }
       }
     } catch (e) {
       state = createDefaultState();
@@ -740,6 +802,8 @@
     }
     normalizePayablesFromState(state);
     ensureCategoriesSynced();
+    const scale = Number(state.fontScale || 1.15);
+    document.documentElement.style.fontSize = (16 * scale) + "px";
   }
 
   function ensureCategoriesSynced() {
@@ -771,6 +835,17 @@
       .reduce((s, l) => s + Number(l.units || 0), 0);
   }
 
+  // FIFO loss/promo valuation helper
+  function getFifoUnitCost(prod) {
+    const upb = getProductUnitsPerBox(prod);
+    const invs = Array.isArray(state.invoices) ? state.invoices : [];
+    for (let i = 0; i < invs.length; i++) {
+      const match = (invs[i].items || []).find(it => it.productId === prod.id && Number(it.boxCost || 0) > 0);
+      if (match) return Number(match.boxCost) / upb;
+    }
+    return Number(prod.cost || 0) / upb;
+  }
+
   function computeMetrics() {
     const products = state.products || [];
     let salesUsd = 0, cogsUsd = 0;
@@ -795,8 +870,8 @@
 
     const lossesUsd = (state.losses || []).reduce((s, l) => {
       const p = products.find(x => x.id === l.productId);
-      const upb = p ? getProductUnitsPerBox(p) : 1;
-      return s + Number(l.units || 0) * (Number(p ? p.cost : 0) / upb);
+      if (!p) return s;
+      return s + Number(l.units || 0) * getFifoUnitCost(p);
     }, 0);
 
     let fixedUsd = 0, varUsd = 0;
@@ -816,11 +891,73 @@
     return { salesUsd, cogsUsd, grossProfit, fixedUsd, varUsd, expensesUsd, lossesUsd, netProfit, cashReportedUsd, cxpPendingUsd, catSales, prodSales };
   }
 
+  function copyTextSafe(text, okMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    } catch (e) {
+      fallbackCopy(text, okMsg);
+    }
+  }
+
+  function fallbackCopy(text, okMsg) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(okMsg);
+    } catch (e) {
+      toast("No se pudo copiar automáticamente");
+    }
+  }
+
+  // PIN helpers
   function renderPinDots() {
     document.querySelectorAll("#pinDots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
   }
 
+  function unlockPinPadVisuals() {
+    SafeStorage.remove("pinLockUntil");
+    SafeStorage.remove("bodegon_lock_until");
+    SafeStorage.remove("lockUntil");
+    document.querySelectorAll("#pinScreen button, #pinPad button, [data-digit]").forEach(btn => {
+      btn.disabled = false;
+      btn.removeAttribute("disabled");
+      btn.style.pointerEvents = "auto";
+      btn.style.opacity = "1";
+    });
+    const msg = document.getElementById("pinMsg");
+    if (msg && /bloquead/i.test(msg.textContent || "")) {
+      msg.textContent = "";
+    }
+  }
+
+  function appendPinDigit(digit) {
+    unlockPinPadVisuals();
+    const clean = String(digit || "").replace(/\D/g, "").slice(0, 1);
+    if (!clean) return;
+    if (pinBuffer.length < 4) {
+      pinBuffer += clean;
+      renderPinDots();
+    }
+  }
+
+  function backspacePinDigit() {
+    unlockPinPadVisuals();
+    pinBuffer = pinBuffer.slice(0, -1);
+    renderPinDots();
+  }
+
   function tryPinLogin() {
+    unlockPinPadVisuals();
     const msg = document.getElementById("pinMsg");
     const h = hashPin(pinBuffer);
     if (h === state.ownerPinHash) {
@@ -828,9 +965,25 @@
     } else if (h === state.staffPinHash) {
       currentRole = "staff"; activeTab = "inventario"; pinBuffer = ""; msg.textContent = ""; enterApp();
     } else {
+      msg.style.color = "var(--red)";
       msg.textContent = "PIN incorrecto. Verifica e intenta de nuevo.";
       pinBuffer = ""; renderPinDots();
     }
+  }
+
+  function handleResetPinAction(fromQuery) {
+    state.ownerPinHash = hashPin("1234");
+    state.staffPinHash = hashPin("0000");
+    saveState();
+    pinBuffer = "";
+    renderPinDots();
+    unlockPinPadVisuals();
+    const msg = document.getElementById("pinMsg");
+    msg.style.color = "var(--green)";
+    msg.textContent = fromQuery
+      ? "PIN restablecido por enlace (?resetpin=1). Ingresa 1234."
+      : "PIN restablecido a 1234 / 0000 sin borrar datos.";
+    toast("PIN restablecido");
   }
 
   function enterApp() {
@@ -838,7 +991,6 @@
     document.getElementById("appShell").classList.remove("hidden");
     document.querySelectorAll(".owner-only").forEach(el => el.classList.toggle("hidden", currentRole !== "owner"));
     switchTab(activeTab);
-    renderAll();
   }
 
   function switchTab(tab) {
@@ -849,6 +1001,7 @@
     renderAll();
   }
 
+  // Renders
   function renderHeader() {
     document.getElementById("hdrBizName").textContent = state.bizName || "Bodegón El Rincón del Ocho C.A.";
     document.getElementById("activeWeekLabel").textContent = state.weekCode || "—";
@@ -860,6 +1013,7 @@
   function renderTablero() {
     const m = computeMetrics();
     const days = Math.max(1, Number(state.operatingDays || 6));
+    document.getElementById("dashOpDaysSel").value = String(days);
     const marginPct = m.salesUsd > 0 ? (m.grossProfit / m.salesUsd) * 100 : 0;
     const breakevenWeekly = marginPct > 0 ? (m.expensesUsd + m.lossesUsd) / (marginPct / 100) : 0;
     const dailyGoal = breakevenWeekly / days;
@@ -1048,11 +1202,14 @@
     document.getElementById("cfgWeekCode").value = state.weekCode || "";
     document.getElementById("cfgCapital").value = state.capitalInvested || 6000;
     document.getElementById("cfgWacc").value = state.waccPct || 24;
-    const recs = state.recurringExpenses || [];
-    document.getElementById("recList").innerHTML = recs.length ? recs.map(r => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;"><span><strong>${r.desc}</strong> (${r.mode === "pct" ? r.value + "% ventas" : fmtUsd(r.value) + "/sem"})</span><button type="button" class="btn sm danger" onclick="window.__delRec('${r.id}')">🗑️</button></div>
-    `).join("") : '<div class="muted">Sin gastos fijos/variables configurados.</div>';
-    ensureCategoriesSynced();
+    const scale = Number(state.fontScale || 1.15);
+    document.getElementById("cfgFontScale").value = String(scale);
+    document.documentElement.style.fontSize = (16 * scale) + "px";
+    const bkpText = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString("es-VE") : "Sin respaldo registrado";
+    document.getElementById("cfgBackupStatus").textContent = `Último respaldo: ${bkpText} • Artículos: ${(state.products || []).length} • CxP: ${(state.payables || []).length}`;
+    document.getElementById("recList").innerHTML = (state.recurringExpenses || []).length
+      ? state.recurringExpenses.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;"><span><strong>${r.desc}</strong> (${r.mode === "pct" ? r.value + "% ventas" : fmtUsd(r.value) + "/sem"})</span><button type="button" class="btn sm danger" onclick="window.__delRec('${r.id}')">🗑️</button></div>`).join("")
+      : '<div class="muted">Sin gastos fijos/variables configurados.</div>';
     document.getElementById("catList").innerHTML = state.categories.map(c => `<span class="badge" style="background:#1e293b;color:#e2e8f0;margin:3px;">${c}</span>`).join("");
   }
 
@@ -1075,6 +1232,22 @@
     renderInventario(); renderMermas(); renderCaja();
   }
 
+  function exportJsonBackup() {
+    state.lastBackupAt = new Date().toISOString();
+    saveState();
+    const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    renderHeader();
+    if (currentRole === "owner") renderParametros();
+    toast("Respaldo JSON descargado");
+  }
+
+  // Global helpers for inline handlers
   window.__setCount = (id, field, val) => {
     const p = (state.products || []).find(x => x.id === id);
     if (!p) return;
@@ -1117,23 +1290,48 @@
   window.__delDraftItem = (idx) => { state.draftInvoice.items.splice(idx, 1); saveState(); renderPayablesAndCompras(); };
   window.__delRec = (id) => { state.recurringExpenses = (state.recurringExpenses || []).filter(r => r.id !== id); saveState(); renderParametros(); };
 
+  // Event delegation + direct listeners for PIN keypad
+  const pinPadEl = document.getElementById("pinPad");
+  if (pinPadEl) {
+    pinPadEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset && Object.prototype.hasOwnProperty.call(btn.dataset, "digit")) appendPinDigit(btn.dataset.digit);
+      else if (btn.id === "pinClearBtn") backspacePinDigit();
+      else if (btn.id === "pinEnterBtn") tryPinLogin();
+    });
+  }
   document.querySelectorAll("#pinPad .pin-btn[data-digit]").forEach(btn => {
-    btn.addEventListener("click", () => { if (pinBuffer.length < 4) { pinBuffer += btn.dataset.digit; renderPinDots(); } });
+    btn.addEventListener("click", (e) => { e.stopPropagation(); appendPinDigit(btn.dataset.digit); });
   });
-  document.getElementById("pinClearBtn").addEventListener("click", () => { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); });
-  document.getElementById("pinEnterBtn").addEventListener("click", tryPinLogin);
+  document.getElementById("pinClearBtn").addEventListener("click", (e) => { e.stopPropagation(); backspacePinDigit(); });
+  document.getElementById("pinEnterBtn").addEventListener("click", (e) => { e.stopPropagation(); tryPinLogin(); });
+
+  document.addEventListener("keydown", (e) => {
+    const pinScreen = document.getElementById("pinScreen");
+    if (!pinScreen || pinScreen.classList.contains("hidden")) return;
+    if (e.key >= "0" && e.key <= "9") { e.preventDefault(); appendPinDigit(e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); backspacePinDigit(); }
+    else if (e.key === "Enter") { e.preventDefault(); tryPinLogin(); }
+  });
+
   document.getElementById("pinResetBtn").addEventListener("click", () => {
-    state.ownerPinHash = hashPin("1234");
-    state.staffPinHash = hashPin("0000");
-    saveState(); pinBuffer = ""; renderPinDots();
-    const msg = document.getElementById("pinMsg");
-    msg.style.color = "var(--green)";
-    msg.textContent = "PIN restablecido a 1234 / 0000 sin borrar datos.";
-    toast("PIN restablecido");
+    openConfirm("Restablecer PIN inicial", "¿Restablecer PIN inicial (Propietario 1234 / Encargado 0000) sin borrar tus datos?", () => handleResetPinAction(false));
+  });
+
+  document.getElementById("btnConfirmCancel").addEventListener("click", () => {
+    pendingConfirmCallback = null;
+    document.getElementById("confirmModal").classList.remove("open");
+  });
+  document.getElementById("btnConfirmOk").addEventListener("click", () => {
+    const fn = pendingConfirmCallback;
+    pendingConfirmCallback = null;
+    document.getElementById("confirmModal").classList.remove("open");
+    if (typeof fn === "function") fn();
   });
 
   document.getElementById("btnLockApp").addEventListener("click", () => {
-    currentRole = null; pinBuffer = ""; renderPinDots();
+    currentRole = null; pinBuffer = ""; renderPinDots(); unlockPinPadVisuals();
     document.getElementById("appShell").classList.add("hidden");
     document.getElementById("pinScreen").classList.remove("hidden");
   });
@@ -1146,22 +1344,13 @@
     renderTablero();
   });
 
-  function copyWa(txt, label) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = txt; document.body.appendChild(ta); ta.select();
-      document.execCommand("copy"); document.body.removeChild(ta);
-      toast(label);
-    } catch (e) { toast("No se pudo copiar"); }
-  }
-
   document.getElementById("btnCopyWaExec").addEventListener("click", () => {
     const m = computeMetrics();
-    copyWa(`📊 *${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)}\nGastos: ${fmtUsd(m.expensesUsd)}\nCxP Pendiente: ${fmtUsd(m.cxpPendingUsd)}\nUtilidad Neta: ${fmtUsd(m.netProfit)}`, "Resumen ejecutivo copiado");
+    copyTextSafe(`📊 *${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)}\nGastos: ${fmtUsd(m.expensesUsd)}\nCxP Pendiente: ${fmtUsd(m.cxpPendingUsd)}\nUtilidad Neta: ${fmtUsd(m.netProfit)}`, "Resumen ejecutivo copiado");
   });
   document.getElementById("btnCopyWaBalance").addEventListener("click", () => {
     const m = computeMetrics();
-    copyWa(`📈 *Balance ${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)} | Costo: ${fmtUsd(m.cogsUsd)}\nCaja Reportada: ${fmtUsd(m.cashReportedUsd)}\nCxP: ${fmtUsd(m.cxpPendingUsd)} | Neta: ${fmtUsd(m.netProfit)}`, "Balance copiado");
+    copyTextSafe(`📈 *Balance ${state.bizName}* (${state.weekCode})\nVentas: ${fmtUsd(m.salesUsd)} | Costo: ${fmtUsd(m.cogsUsd)}\nCaja Reportada: ${fmtUsd(m.cashReportedUsd)}\nCxP: ${fmtUsd(m.cxpPendingUsd)} | Neta: ${fmtUsd(m.netProfit)}`, "Balance copiado");
   });
 
   document.getElementById("invSearch").addEventListener("input", renderInventario);
@@ -1312,42 +1501,47 @@
   });
 
   document.getElementById("btnExecuteClose").addEventListener("click", () => {
-    const m = computeMetrics();
-    const itemsSold = (state.products || []).map(p => {
-      const upb = getProductUnitsPerBox(p);
-      const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
-      const boughtU = getPurchasedUnits(p.id);
-      const lossU = getLossUnits(p.id);
-      const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : initU + boughtU;
-      return { productId: p.id, name: p.name, soldU: Math.max(0, initU + boughtU - lossU - finalU) };
+    openConfirm("Ejecutar Cierre Semanal", "¿Archivar la semana actual, guardar ventas por artículo y arrastrar los saldos pendientes de Facturas por Pagar?", () => {
+      const m = computeMetrics();
+      const itemsSold = (state.products || []).map(p => {
+        const upb = getProductUnitsPerBox(p);
+        const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
+        const boughtU = getPurchasedUnits(p.id);
+        const lossU = getLossUnits(p.id);
+        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : initU + boughtU;
+        return { productId: p.id, name: p.name, soldU: Math.max(0, initU + boughtU - lossU - finalU) };
+      });
+      const pendingPayables = (state.payables || []).filter(p => getPayableBalance(p) > 0.005).map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
+      state.history.push({
+        id: "hist_" + Date.now(), weekCode: state.weekCode, closedAt: new Date().toISOString().slice(0, 10),
+        salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.expensesUsd, lossesUsd: m.lossesUsd,
+        cashReportedUsd: m.cashReportedUsd, netProfitUsd: m.netProfit, cxpPendingUsd: m.cxpPendingUsd,
+        payablesSnapshot: pendingPayables, itemsSold
+      });
+      state.products.forEach(p => {
+        const upb = getProductUnitsPerBox(p);
+        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : (Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id));
+        p.initBoxes = Math.floor(finalU / upb); p.initUnits = finalU % upb; p.finalCounted = false; p.finalBoxes = 0; p.finalUnits = 0;
+      });
+      state.invoices = []; state.losses = []; state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
+      state.payables = pendingPayables; state.lastClosedAt = new Date().toISOString();
+      saveState(); renderAll(); toast("Cierre semanal completado y saldos arrastrados");
     });
-    const pendingPayables = (state.payables || []).filter(p => getPayableBalance(p) > 0.005).map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
-    state.history.push({
-      id: "hist_" + Date.now(), weekCode: state.weekCode, closedAt: new Date().toISOString().slice(0, 10),
-      salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.expensesUsd, lossesUsd: m.lossesUsd,
-      cashReportedUsd: m.cashReportedUsd, netProfitUsd: m.netProfit, cxpPendingUsd: m.cxpPendingUsd,
-      payablesSnapshot: pendingPayables, itemsSold
-    });
-    state.products.forEach(p => {
-      const upb = getProductUnitsPerBox(p);
-      const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : (Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id));
-      p.initBoxes = Math.floor(finalU / upb); p.initUnits = finalU % upb; p.finalCounted = false; p.finalBoxes = 0; p.finalUnits = 0;
-    });
-    state.invoices = []; state.losses = []; state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
-    state.payables = pendingPayables; state.lastClosedAt = new Date().toISOString();
-    saveState(); renderAll(); toast("Cierre semanal completado y saldos arrastrados");
   });
 
-  document.getElementById("btnQuickBackup").addEventListener("click", () => {
-    state.lastBackupAt = new Date().toISOString(); saveState();
-    const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
-    a.click(); renderHeader(); toast("Respaldo JSON descargado");
+  document.getElementById("btnQuickBackup").addEventListener("click", exportJsonBackup);
+  document.getElementById("btnExportJsonCfg").addEventListener("click", exportJsonBackup);
+
+  document.getElementById("cfgFontScale").addEventListener("change", e => {
+    const scale = Number(e.target.value || 1);
+    state.fontScale = scale;
+    document.documentElement.style.fontSize = (16 * scale) + "px";
+    saveState();
+    toast(`Tamaño de letra ajustado a ${Math.round(scale * 100)}%`);
   });
 
   document.getElementById("btnImportJsonTop").addEventListener("click", () => document.getElementById("jsonFileInput").click());
+  document.getElementById("btnImportJsonCfg").addEventListener("click", () => document.getElementById("jsonFileInput").click());
   document.getElementById("jsonFileInput").addEventListener("change", e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -1355,19 +1549,35 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || "{}"));
-        state = Object.assign(createDefaultState(), parsed);
+        const fresh = createDefaultState();
+        state = Object.assign(fresh, parsed);
         if (!state.ownerPinHash) state.ownerPinHash = hashPin("1234");
         if (!state.staffPinHash) state.staffPinHash = hashPin("0000");
-        normalizePayablesFromState(state); ensureCategoriesSynced(); saveState(); renderAll();
+        normalizePayablesFromState(state);
+        ensureCategoriesSynced();
+        const scale = Number(state.fontScale || 1.15);
+        document.documentElement.style.fontSize = (16 * scale) + "px";
+        saveState();
+        if (currentRole) renderAll();
         toast("Respaldo JSON importado y CxP sincronizadas");
-      } catch (err) { toast("Error al leer el archivo JSON"); }
+      } catch (err) {
+        toast("Error al leer el archivo JSON");
+      }
       e.target.value = "";
     };
     reader.readAsText(file);
   });
 
   loadState();
+  unlockPinPadVisuals();
   renderPinDots();
+
+  try {
+    const params = new URLSearchParams(window.location.search || "");
+    if (params.get("resetpin") === "1") {
+      handleResetPinAction(true);
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
