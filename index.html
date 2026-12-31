@@ -562,6 +562,9 @@
       <div><strong>👑 Propietario (PIN inicial 1234):</strong> Acceso completo (Tablero, Balance, Compras/CxP, Parámetros y Cierre).</div>
       <div style="margin-top:4px;"><strong>👤 Encargado (PIN inicial 0000):</strong> Conteo ciego, Mermas, Caja y Envases.</div>
     </div>
+    <button type="button" id="btnResetPinEmergency" class="btn btn-sm btn-amber btn-full" style="margin-top:12px;">
+      🔓 ¿Bloqueado? Restablecer PIN inicial (1234 / 0000)
+    </button>
   </div>
 </div>
 
@@ -1420,6 +1423,7 @@
       reservePct: 10,
       restockCoverFactor: 1,
       restockSource: "closed",
+      pinHashVersion: "ocho_js_v1",
       ownerPinHash: safePinHash("1234"),
       staffPinHash: safePinHash("0000"),
       pinFails: 0,
@@ -1708,6 +1712,20 @@
               });
             }
           });
+
+          // Reparar automáticamente hashes de PIN incompatibles de versiones anteriores (sin borrar datos)
+          var hashRx = /^[0-9a-f]{1,8}-[0-9a-f]{1,8}$/;
+          var forceResetUrl = (window.location.search || "").indexOf("resetpin=1") !== -1;
+          if (forceResetUrl || state.pinHashVersion !== "ocho_js_v1" || !hashRx.test(String(state.ownerPinHash || "")) || !hashRx.test(String(state.staffPinHash || ""))) {
+            state.ownerPinHash = safePinHash("1234");
+            state.staffPinHash = safePinHash("0000");
+            state.pinHashVersion = "ocho_js_v1";
+            state.pinFails = 0;
+            state.pinLockUntil = 0;
+            if (forceResetUrl && window.history && window.history.replaceState) {
+              try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+            }
+          }
           saveState();
         }
       } catch (e) {
@@ -2255,110 +2273,6 @@
     el.textContent = "📦 Entrada: " + formatBoxUnit(normB, normU) + " (" + totalUnits + " u" +
       (promoUnits > 0 ? " + " + promoUnits + "u promo" : "") + ") • " +
       fmtUsd(boxCost) + "/cj (" + fmtUsd(unitCost) + "/u) • Subtotal: " + fmtUsd(sub);
-  }
-
-  /* ==================== MODAL UNIFICADO DE ARTÍCULO ==================== */
-  function openProductModal(source, editId) {
-    productModalSource = source || "inventario";
-    $("prodEditId").value = editId || "";
-    if (editId) {
-      var p = state.products.find(function (x) { return x.id === editId; });
-      if (!p) return;
-      $("prodModalTitle").textContent = "✏️ Editar Artículo";
-      $("prodName").value = p.name;
-      $("prodSupplier").value = p.supplier || "";
-      $("prodUnitsPerBox").value = p.unitsPerBox;
-      $("prodCost").value = p.cost.toFixed(2);
-      $("prodPrice").value = p.price.toFixed(2);
-      $("prodInitBoxes").value = p.initBoxes;
-      $("prodMinBoxes").value = p.minBoxes || 5;
-    } else {
-      $("prodModalTitle").textContent = "➕ Nuevo Artículo";
-      $("prodName").value = "";
-      $("prodSupplier").value = source === "compras" ? ($("purchSupplier").value || "") : "";
-      $("prodUnitsPerBox").value = "36";
-      $("prodCost").value = "";
-      $("prodPrice").value = "";
-      $("prodInitBoxes").value = "0";
-      $("prodMinBoxes").value = "5";
-    }
-    $("productModal").classList.add("open");
-    setTimeout(function () { $("prodName").focus(); }, 60);
-  }
-
-  function commitProductSave(data) {
-    var editId = data.editId;
-    var savedId = editId;
-    if (editId) {
-      var p = state.products.find(function (x) { return x.id === editId; });
-      if (p) {
-        p.name = data.name; p.supplier = data.supplier; p.unitsPerBox = data.upb;
-        p.cost = data.cost; p.price = data.price; p.initBoxes = data.initBoxes; p.minBoxes = data.minBoxes;
-        logAudit("Editar Artículo", p.name + " (Costo " + fmtUsd(p.cost) + ", PVP " + fmtUsd(p.price) + ")");
-      }
-    } else {
-      savedId = sanitizeId("prod");
-      state.products.push({
-        id: savedId, name: data.name, supplier: data.supplier, unitsPerBox: data.upb,
-        cost: data.cost, price: data.price, initBoxes: data.initBoxes, initUnits: 0,
-        finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: data.minBoxes, promoCarryU: 0
-      });
-      if (data.upb === 36 && state.beerBandProductIds.indexOf(savedId) === -1) {
-        state.beerBandProductIds.push(savedId);
-      }
-      logAudit("Nuevo Artículo", data.name + " (Costo " + fmtUsd(data.cost) + ", PVP " + fmtUsd(data.price) + ")");
-    }
-    $("productModal").classList.remove("open");
-    saveState();
-    renderAll();
-
-    if (productModalSource === "compras" && savedId) {
-      $("draftProdSel").value = savedId;
-      $("draftCost").value = data.cost.toFixed(2);
-      $("draftBoxes").focus();
-    }
-    showToast("✅ Artículo guardado: " + data.name, "ok");
-  }
-
-  function handleProductSaveClick() {
-    var editId = $("prodEditId").value;
-    var name = ($("prodName").value || "").trim();
-    var supplier = ($("prodSupplier").value || "").trim() || "General";
-    var upb = Math.max(1, Math.round(parseFlexNum($("prodUnitsPerBox").value, 1)));
-    var cost = Math.max(0, parseFlexNum($("prodCost").value, 0));
-    var price = Math.max(0, parseFlexNum($("prodPrice").value, 0));
-    var initBoxes = Math.max(0, Math.round(parseFlexNum($("prodInitBoxes").value, 0)));
-    var minBoxes = Math.max(1, Math.round(parseFlexNum($("prodMinBoxes").value, 5)));
-
-    if (!name) { showToast("⚠️ Ingresa el nombre del artículo", "warn"); $("prodName").focus(); return; }
-    var dup = state.products.find(function (x) { return x.id !== editId && normName(x.name) === normName(name); });
-    if (dup) { showToast("⚠️ Ya existe un artículo con ese nombre", "err"); return; }
-
-    var payload = { editId: editId, name: name, supplier: supplier, upb: upb, cost: cost, price: price, initBoxes: initBoxes, minBoxes: minBoxes };
-    if (price > 0 && cost > 0 && price < cost) {
-      openConfirm("⚠️ PVP menor que el Costo",
-        "El PVP/Caja (<strong>" + fmtUsd(price) + "</strong>) es menor que el Costo/Caja (<strong>" + fmtUsd(cost) + "</strong>). ¿Deseas guardarlo así?",
-        "Sí, guardar", function () { commitProductSave(payload); });
-      return;
-    }
-    commitProductSave(payload);
-  }
-
-  function populateProductSelectors() {
-    var sorted = getSortedProducts();
-    var opts = sorted.map(function (p) {
-      return '<option value="' + escHtml(p.id) + '">' + escHtml(p.name) + ' (' + p.unitsPerBox + 'u)</option>';
-    }).join("");
-    ["draftProdSel", "lossProdSel", "promoProdSel"].forEach(function (id) {
-      var sel = $(id);
-      if (!sel) return;
-      var prev = sel.value;
-      sel.innerHTML = opts;
-      if (prev && sorted.some(function (x) { return x.id === prev; })) sel.value = prev;
-    });
-    var dp = state.products.find(function (x) { return x.id === $("draftProdSel").value; });
-    if (dp && !$("draftCost").value) $("draftCost").value = dp.cost.toFixed(2);
-    updateLossPromoState();
   }
 
   /* ==================== 4A. FACTURAS POR PAGAR (SALDOS Y ABONOS) ==================== */
@@ -2961,6 +2875,28 @@
       }
     });
 
+    $("btnResetPinEmergency").addEventListener("click", function () {
+      openConfirm(
+        "🔓 Restablecer PINs a Valores Iniciales",
+        "Esto desbloqueará el acceso y devolverá los PINs a:<br>• <strong>Propietario:</strong> <code>1234</code><br>• <strong>Encargado:</strong> <code>0000</code><br><br>✅ <strong>NO borra</strong> tu inventario, facturas, cuentas por pagar ni historial.",
+        "Sí, Desbloquear Ahora",
+        function () {
+          if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+          state.ownerPinHash = safePinHash("1234");
+          state.staffPinHash = safePinHash("0000");
+          state.pinHashVersion = "ocho_js_v1";
+          state.pinFails = 0;
+          state.pinLockUntil = 0;
+          pinBuffer = "";
+          updatePinDots();
+          $("pinMsg").textContent = "✅ Desbloqueado. Ingresa 1234";
+          logAudit("Desbloqueo PIN", "PINs restablecidos a 1234 / 0000 sin pérdida de datos");
+          saveState();
+          showToast("🔓 PIN restablecido a 1234 / 0000", "ok");
+        }
+      );
+    });
+
     document.addEventListener("keydown", function (e) {
       if ($("pinOverlay").style.display === "none") return;
       if (checkPinLockout()) return;
@@ -3400,6 +3336,7 @@
       if (!oPin && !sPin) { showToast("⚠️ Escribe al menos un PIN nuevo", "warn"); return; }
       if (oPin) state.ownerPinHash = safePinHash(oPin);
       if (sPin) state.staffPinHash = safePinHash(sPin);
+      state.pinHashVersion = "ocho_js_v1";
       $("newOwnerPin").value = ""; $("newStaffPin").value = "";
       logAudit("Cambio de PIN", "PINs de acceso actualizados");
       saveState(); showToast("🔐 PINs actualizados", "ok");
