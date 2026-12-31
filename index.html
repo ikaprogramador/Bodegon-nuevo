@@ -1778,7 +1778,7 @@
       });
       const catalog = (state.products || []).map(p => ({ id: p.id, name: p.name, unitsPerBox: getProductUnitsPerBox(p) }));
       const prompt = `Eres un asistente contable para una licorería. Extrae los datos de esta factura en formato JSON estricto con la estructura: {"supplier":"","invNum":"","items":[{"productId":"","name":"","boxes":0,"units":0,"boxCost":0}]}. Intenta asociar cada ítem con el productId más cercano de este catálogo: ${JSON.stringify(catalog)}. Devuelve SOLO JSON válido sin texto adicional.`;
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
