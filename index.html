@@ -81,7 +81,7 @@
   .auth-name { font-weight: 700; color: #cbd5e1; }
   .auth-ver { margin-top: 3px; font-weight: 800; color: var(--accent); letter-spacing: 0.3px; }
 
-  /* Cabecera y Navegación */
+  /* Cabecera y Navegación (Ajuste quirúrgico: cuadros más gruesos y letras más grandes) */
   .topbar {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 10px; background: var(--card); border: 1px solid var(--border);
@@ -91,27 +91,48 @@
   .brand-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   .nav-bar {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
   }
   .nav-btn {
     width: 100%;
-    padding: 11px 14px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
+    padding: 13px 16px;
+    min-height: 50px;
+    border-radius: 12px;
+    border: 2px solid #3b4c6b;
     background: var(--card);
-    color: var(--text);
+    color: #f8fafc;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 1.02rem;
+    letter-spacing: 0.2px;
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
-  .nav-btn.active { background: #0c4a6e; border-color: var(--accent); color: #e0f2fe; }
-  .nav-btn.danger-nav { background: #2b1318; border-color: #991b1b; color: #fecaca; }
-  .nav-btn.danger-nav.active { background: #7f1d1d; border-color: var(--red); color: #fff; }
+  .nav-btn:active { transform: scale(0.985); }
+  .nav-btn.active {
+    background: #0c4a6e;
+    border: 2px solid #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.28);
+  }
+  .nav-btn.danger-nav {
+    background: #2b1318;
+    border: 2px solid #b91c1c;
+    color: #fecaca;
+  }
+  .nav-btn.danger-nav.active {
+    background: #7f1d1d;
+    border: 2px solid #f87171;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(248, 113, 113, 0.3);
+  }
 
   /* Tarjetas, Grids y KPIs */
   .card {
@@ -158,6 +179,7 @@
     border: 1px solid #334155; background: var(--bg); color: var(--text);
     font-size: 14px; font-family: inherit;
   }
+  input[type="checkbox"] { width: auto; accent-color: var(--amber); transform: scale(1.15); }
   input:focus, select:focus { outline: none; border-color: var(--accent); }
   label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 
@@ -287,8 +309,8 @@
     <button type="button" class="nav-btn" data-tab="inventario">3. 📦 Inventario</button>
     <button type="button" class="nav-btn" data-tab="compras">4. 🛒 Compras / CxP</button>
     <button type="button" class="nav-btn" data-tab="mermas">5. 📉 Mermas</button>
-    <button type="button" class="nav-btn" data-tab="caja">6. 💰 Caja</button>
-    <button type="button" class="nav-btn" data-tab="gastos">7. 🧾 Gastos</button>
+    <button type="button" class="nav-btn" data-tab="caja">6. 💵 Caja</button>
+    <button type="button" class="nav-btn" data-tab="gastos">7. 💸 Gastos</button>
     <button type="button" class="nav-btn owner-only" data-tab="parametros">8. ⚙️ Parámetros</button>
     <button type="button" class="nav-btn danger-nav" data-tab="cierre">9. 📅 Cierre Semanal</button>
   </nav>
@@ -308,7 +330,7 @@
       </div>
       <div class="kpi-grid" id="tableroKpis"></div>
       <div class="card-sub" style="margin-bottom:0;">
-        <h3 class="card-title" style="margin-bottom:8px;">🧠 Resumen Financiero y Alertas en Vivo</h3>
+        <h3 class="card-title" style="margin-bottom:8px;">🧠 Análisis Financiero Inteligente en Vivo</h3>
         <div id="smartAnalysisBox"></div>
       </div>
     </div>
@@ -341,7 +363,7 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">3. 📦 Inventario y Catálogo</h2>
+          <h2 class="card-title">3. 📦 Inventario y Catálogo (A-Z)</h2>
           <div class="muted">Control Cajas + Unidades, Último Costo, PVP Referencial, Margen Individual y ⏳ Pendiente</div>
         </div>
         <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -352,14 +374,14 @@
 
       <div class="grid-3 no-print" style="margin-bottom:12px;">
         <div>
-          <label>🔍 Buscar por nombre o categoría</label>
+          <label>🔍 Buscar por nombre o categoría (A-Z)</label>
           <input type="text" id="invSearch" placeholder="Polar, Ron, Vodka, Hielo...">
         </div>
         <div style="display:flex;align-items:flex-end;">
           <button type="button" class="btn warn" id="btnFilterPending" style="width:100%;">⏳ Filtrar Pendientes</button>
         </div>
         <div style="display:flex;align-items:flex-end;">
-          <button type="button" class="btn primary" id="btnNewProduct" style="width:100%;">+ Nuevo Producto</button>
+          <button type="button" class="btn primary" id="btnNewProduct" style="width:100%;">➕ Nuevo Artículo</button>
         </div>
       </div>
 
@@ -382,7 +404,7 @@
     </div>
 
     <div class="card">
-      <h3 class="card-title" style="margin-bottom:8px;">📋 Sugerido de Compras (Stock Bajo Mínimo)</h3>
+      <h3 class="card-title" style="margin-bottom:8px;">📋 Sugerido de Compras (Stock Bajo Mínimo — A-Z)</h3>
       <div id="suggestedOrdersBox" class="muted"></div>
     </div>
   </section>
@@ -431,9 +453,10 @@
           </select>
         </div>
         <div><label>Abono Inicial (USD)</label><input type="number" step="0.01" min="0" id="draftInitialPaid" value="0"></div>
-        <div style="display:flex;gap:6px;align-items:flex-end;">
-          <button type="button" class="btn primary sm" id="btnAddDraftLine" style="flex:1;">+ Renglón</button>
+        <div style="display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn primary sm" id="btnAddDraftLine" style="flex:1;">+ Añadir línea</button>
           <button type="button" class="btn success sm" id="btnAddBonusLine" style="flex:1;">+ Bono $0</button>
+          <button type="button" class="btn purple sm" id="btnCreateProdFromCompras" style="width:100%;">➕ Crear Artículo Nuevo</button>
         </div>
       </div>
 
@@ -460,7 +483,7 @@
         </div>
       </div>
       <div class="grid-3 no-print" style="margin-bottom:10px;">
-        <div><label>Producto</label><select id="mermaProdSel"></select></div>
+        <div><label>Producto (A-Z)</label><select id="mermaProdSel"></select></div>
         <div><label>Cajas</label><input type="number" min="0" id="mermaBoxes" value="0"></div>
         <div><label>Unidades</label><input type="number" min="0" id="mermaUnits" value="1"></div>
         <div>
@@ -485,7 +508,7 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">6. 💰 Caja y Ventas Diarias</h2>
+          <h2 class="card-title">6. 💵 Caja y Ventas Diarias</h2>
           <div class="muted">Cuadre diario por método de pago en USD y Bs a tasa BCV</div>
         </div>
         <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -524,7 +547,7 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">7. 🧾 Gastos Operativos</h2>
+          <h2 class="card-title">7. 💸 Gastos Operativos</h2>
           <div class="muted">Registro por categoría en USD o Bs (conversión automática con tasa BCV)</div>
         </div>
         <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -675,37 +698,72 @@
   </div>
 </div>
 
-<!-- MODAL PRODUCTO (CREAR / EDITAR) -->
-<div class="modal-backdrop" id="prodModal">
-  <div class="modal-box" style="max-width:560px;">
+<!-- MODAL CREAR / EDITAR ARTÍCULO (#newProductModal) -->
+<div class="modal-backdrop" id="newProductModal">
+  <div class="modal-box" style="max-width:580px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3 id="prodModalTitle" style="margin:0;">Nuevo Producto</h3>
-      <button type="button" class="btn sm danger" id="btnCloseProdModal">✕</button>
+      <h3 id="prodModalTitle" style="margin:0;">➕ Nuevo Artículo</h3>
+      <button type="button" class="btn sm danger" id="btnCloseProdModal" aria-label="Cerrar">✕</button>
     </div>
     <input type="hidden" id="pmId">
-    <div class="grid-2" style="margin-bottom:12px;">
-      <div><label>Nombre</label><input type="text" id="pmName" placeholder="Ej: Cerveza Polar Pilsen"></div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label>Nombre del artículo *</label>
+        <input type="text" id="pmName" placeholder="Ej: Cerveza Polar Pilsen">
+      </div>
       <div>
         <label>Categoría</label>
         <select id="pmCat">
-          <option value="Cervezas">Cervezas</option>
-          <option value="Rones">Rones</option>
-          <option value="Vodkas">Vodkas</option>
-          <option value="Whiskies">Whiskies</option>
-          <option value="Otros Licores">Otros Licores</option>
-          <option value="Hielo/Mezcladores">Hielo/Mezcladores</option>
+          <option value="Cerveza">Cerveza</option>
+          <option value="Ron">Ron</option>
+          <option value="Whisky">Whisky</option>
+          <option value="Vodka">Vodka</option>
+          <option value="Anís">Anís</option>
+          <option value="Hielo">Hielo</option>
+          <option value="Refrescos">Refrescos</option>
+          <option value="Otros">Otros</option>
         </select>
       </div>
-      <div><label>Cajas en Stock</label><input type="number" min="0" id="pmBoxes" value="0"></div>
-      <div><label>Unidades Sueltas</label><input type="number" min="0" id="pmUnits" value="0"></div>
-      <div><label>Unidades por Caja</label><input type="number" min="1" id="pmUpb" value="12"></div>
-      <div><label>Stock Mínimo (Cajas)</label><input type="number" min="0" id="pmMin" value="2"></div>
-      <div><label>Último Costo / Caja (USD)</label><input type="number" step="0.01" min="0" id="pmCost" value="0"></div>
-      <div><label>PVP Referencial / Caja (USD)</label><input type="number" step="0.01" min="0" id="pmPrice" value="0"></div>
+      <div>
+        <label>Unidades por Caja</label>
+        <input type="number" min="1" id="pmUpb" value="24">
+      </div>
+      <div>
+        <label>Stock Mínimo (Cajas)</label>
+        <input type="number" min="0" id="pmMin" value="2">
+      </div>
+      <div>
+        <label>Costo Referencial / Caja (USD)</label>
+        <input type="number" step="0.01" min="0" id="pmCost" value="0">
+      </div>
+      <div>
+        <label>PVP Referencial / Caja (USD)</label>
+        <input type="number" step="0.01" min="0" id="pmPrice" value="0">
+      </div>
+      <div>
+        <label>Stock Inicial — Cajas</label>
+        <input type="number" min="0" id="pmBoxes" value="0">
+      </div>
+      <div>
+        <label>Stock Inicial — Unidades</label>
+        <input type="number" min="0" id="pmUnits" value="0">
+      </div>
     </div>
+
+    <div id="pmMarginPreview" class="alert-box alert-green" style="margin-bottom:10px;">
+      Margen individual estimado: —
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;">
+      <input type="checkbox" id="pmPending">
+      <label for="pmPending" style="margin:0;cursor:pointer;color:var(--text);">⏳ Marcar como <strong>Pendiente</strong> (precio o datos por confirmar)</label>
+    </div>
+
+    <div id="pmContextHint" class="muted" style="margin-bottom:12px;"></div>
+
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button type="button" class="btn" id="btnCancelProdModal">Cancelar</button>
-      <button type="button" class="btn success" id="btnSaveProdModal">💾 Guardar Producto</button>
+      <button type="button" class="btn success" id="btnSaveProdModal">💾 Guardar Artículo</button>
     </div>
   </div>
 </div>
@@ -771,7 +829,7 @@
   const STATE_KEY = "bodegon_rincon_ocho_v1_state";
   const GEMINI_API_KEY_STORAGE = "bodegon_rincon_gemini_api_key";
 
-  // Almacenamiento seguro con respaldo en memoria (evita fallos en iframes o modos privados)
+  // Wrapper seguro para localStorage con respaldo en memoria
   const memStore = {};
   const safeStorage = {
     get(key) {
@@ -799,14 +857,14 @@
       ownerPin: "1234",
       staffPin: "0000",
       products: [
-        { id: "p1", name: "Cerveza Polar Pilsen", category: "Cervezas", boxes: 8, units: 12, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4 },
-        { id: "p2", name: "Polar Light", category: "Cervezas", boxes: 3, units: 6, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4 },
-        { id: "p3", name: "Solera Verde", category: "Cervezas", boxes: 4, units: 0, unitsPerBox: 36, cost: 28.00, price: 38.00, minBoxes: 3 },
-        { id: "p4", name: "Ron Cacique Añejo", category: "Rones", boxes: 3, units: 4, unitsPerBox: 12, cost: 96.00, price: 128.00, minBoxes: 2 },
-        { id: "p5", name: "Ron Santa Teresa Gran Reserva", category: "Rones", boxes: 2, units: 2, unitsPerBox: 12, cost: 118.00, price: 156.00, minBoxes: 2 },
-        { id: "p6", name: "Vodka Gordon's", category: "Vodkas", boxes: 2, units: 0, unitsPerBox: 12, cost: 84.00, price: 114.00, minBoxes: 2 },
-        { id: "p7", name: "Hielo Bolsa", category: "Hielo/Mezcladores", boxes: 24, units: 0, unitsPerBox: 1, cost: 0.90, price: 1.80, minBoxes: 10 },
-        { id: "p8", name: "Whisky Buchanan's 12 Años (Por definir)", category: "Whiskies", boxes: 1, units: 0, unitsPerBox: 12, cost: 0, price: 0, minBoxes: 1 }
+        { id: "p1", name: "Cerveza Polar Pilsen", category: "Cerveza", boxes: 8, units: 12, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4, pending: false },
+        { id: "p2", name: "Polar Light", category: "Cerveza", boxes: 3, units: 6, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4, pending: false },
+        { id: "p3", name: "Solera Verde", category: "Cerveza", boxes: 4, units: 0, unitsPerBox: 36, cost: 28.00, price: 38.00, minBoxes: 3, pending: false },
+        { id: "p4", name: "Ron Cacique Añejo", category: "Ron", boxes: 3, units: 4, unitsPerBox: 12, cost: 96.00, price: 128.00, minBoxes: 2, pending: false },
+        { id: "p5", name: "Ron Santa Teresa Gran Reserva", category: "Ron", boxes: 2, units: 2, unitsPerBox: 12, cost: 118.00, price: 156.00, minBoxes: 2, pending: false },
+        { id: "p6", name: "Vodka Gordon's", category: "Vodka", boxes: 2, units: 0, unitsPerBox: 12, cost: 84.00, price: 114.00, minBoxes: 2, pending: false },
+        { id: "p7", name: "Hielo Bolsa", category: "Hielo", boxes: 24, units: 0, unitsPerBox: 1, cost: 0.90, price: 1.80, minBoxes: 10, pending: false },
+        { id: "p8", name: "Whisky Buchanan's 12 Años", category: "Whisky", boxes: 1, units: 0, unitsPerBox: 12, cost: 0, price: 0, minBoxes: 1, pending: true }
       ],
       invoices: [
         {
@@ -879,6 +937,9 @@
   let activeInvDetailIdx = null;
   let activeAbonoIdx = null;
 
+  // Contexto para el modal #newProductModal: { source: 'inventario'|'compras'|'draftRow', draftIdx: number|null }
+  let productModalContext = { source: "inventario", draftIdx: null };
+
   function num(v, fallback) {
     const n = Number(v);
     return Number.isFinite(n) ? n : (fallback || 0);
@@ -888,68 +949,62 @@
   function escHtml(s) {
     return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+
+  // Orden alfabético A-Z sin mutar el arreglo original
   function sortProductsAZ(list) {
-    return (Array.isArray(list) ? list.slice() : []).sort((a, b) =>
-      String((a && a.name) || "").localeCompare(String((b && b.name) || ""), "es", { sensitivity: "base", numeric: true })
+    return [...(list || state.products || [])].sort((a, b) =>
+      String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base", numeric: true })
     );
+  }
+
+  function isProductPending(p) {
+    return Boolean(p.pending) || num(p.cost, 0) <= 0 || num(p.price, 0) <= 0;
   }
 
   function normalizeState(raw) {
     const def = createDefaultState();
-    const s = (raw && typeof raw === "object") ? raw : {};
+    const src = raw && typeof raw === "object" ? raw : def;
     return {
       version: APP_VERSION,
-      bcvRate: Math.max(0.01, num(s.bcvRate, def.bcvRate)),
-      balanceCutoff: String(s.balanceCutoff || "2027-01-01"),
-      ownerPin: /^\d{4}$/.test(String(s.ownerPin || "")) ? String(s.ownerPin) : "1234",
-      staffPin: /^\d{4}$/.test(String(s.staffPin || "")) ? String(s.staffPin) : "0000",
-      products: Array.isArray(s.products) ? s.products.map((p, i) => ({
-        id: String(p.id || ("p_" + i)),
-        name: String(p.name || "Artículo"),
-        category: String(p.category || "Otros Licores"),
+      bcvRate: num(src.bcvRate, 52.00) > 0 ? num(src.bcvRate, 52.00) : 52.00,
+      balanceCutoff: typeof src.balanceCutoff === "string" && src.balanceCutoff ? src.balanceCutoff : "2027-01-01",
+      ownerPin: /^\d{4}$/.test(String(src.ownerPin || "")) ? String(src.ownerPin) : "1234",
+      staffPin: /^\d{4}$/.test(String(src.staffPin || "")) ? String(src.staffPin) : "0000",
+      products: Array.isArray(src.products) ? src.products.map((p, idx) => ({
+        id: String(p.id || ("p_" + Date.now() + "_" + idx)),
+        name: String(p.name || "Producto sin nombre"),
+        category: String(p.category || "Otros"),
         boxes: Math.max(0, num(p.boxes, 0)),
         units: Math.max(0, num(p.units, 0)),
         unitsPerBox: Math.max(1, num(p.unitsPerBox, 12)),
         cost: Math.max(0, num(p.cost, 0)),
         price: Math.max(0, num(p.price, 0)),
-        minBoxes: Math.max(0, num(p.minBoxes, 2))
+        minBoxes: Math.max(0, num(p.minBoxes, 2)),
+        pending: Boolean(p.pending)
       })) : def.products,
-      invoices: Array.isArray(s.invoices) ? s.invoices.map((inv, i) => ({
-        id: String(inv.id || ("inv_" + i)),
-        provider: String(inv.provider || inv.supplier || "Proveedor"),
-        invoiceNumber: String(inv.invoiceNumber || inv.invNum || "S/N"),
-        date: String(inv.date || todayStr()),
-        condition: String(inv.condition || "Contado"),
-        total: Math.max(0, num(inv.total, 0)),
-        paidAmt: Math.max(0, num(inv.paidAmt, 0)),
-        carriedOver: Boolean(inv.carriedOver),
-        items: Array.isArray(inv.items) ? inv.items.map(it => ({
-          productId: String(it.productId || ""),
-          name: String(it.name || "Ítem"),
-          boxes: Math.max(0, num(it.boxes, 0)),
-          units: Math.max(0, num(it.units, 0)),
-          unitsPerBox: Math.max(1, num(it.unitsPerBox, 12)),
-          costPerBox: Math.max(0, num(it.costPerBox !== undefined ? it.costPerBox : it.boxCost, 0)),
-          isBonus: Boolean(it.isBonus)
-        })) : []
-      })) : def.invoices,
-      draftItems: Array.isArray(s.draftItems) ? s.draftItems : def.draftItems,
-      mermas: Array.isArray(s.mermas) ? s.mermas : [],
-      sales: Array.isArray(s.sales) ? s.sales : def.sales,
-      expenses: Array.isArray(s.expenses) ? s.expenses : def.expenses,
-      closures: Array.isArray(s.closures) ? s.closures : []
+      invoices: Array.isArray(src.invoices) ? src.invoices : def.invoices,
+      draftItems: Array.isArray(src.draftItems) ? src.draftItems : [],
+      mermas: Array.isArray(src.mermas) ? src.mermas : [],
+      sales: Array.isArray(src.sales) ? src.sales : [],
+      expenses: Array.isArray(src.expenses) ? src.expenses : [],
+      closures: Array.isArray(src.closures) ? src.closures : []
     };
   }
 
   function loadState() {
     try {
-      const raw = safeStorage.get(STATE_KEY);
-      state = raw ? normalizeState(JSON.parse(raw)) : createDefaultState();
+      const saved = safeStorage.get(STATE_KEY);
+      if (saved) {
+        state = normalizeState(JSON.parse(saved));
+      } else {
+        state = createDefaultState();
+        saveState();
+      }
     } catch (e) {
       state = createDefaultState();
     }
     try {
-      if (window.location.search && window.location.search.indexOf("resetpin=1") !== -1) {
+      if (window.location.search.indexOf("resetpin=1") !== -1) {
         state.ownerPin = "1234";
         state.staffPin = "0000";
         saveState();
@@ -967,505 +1022,557 @@
     if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2900);
   }
 
-  // Modal de Confirmación Interna
-  function openConfirm(title, bodyHtml, onOk) {
+  function openConfirm(title, body, onOk) {
     document.getElementById("confirmTitle").textContent = title;
-    document.getElementById("confirmBody").innerHTML = bodyHtml;
+    document.getElementById("confirmBody").textContent = body;
     confirmCallback = onOk;
     document.getElementById("confirmModal").classList.add("open");
   }
   function closeConfirm() {
-    confirmCallback = null;
     document.getElementById("confirmModal").classList.remove("open");
+    confirmCallback = null;
   }
 
-  // Cálculos Globales
-  function getTotals() {
-    const rate = Math.max(0.01, num(state.bcvRate, 52));
-    const totalSalesUsd = state.sales.reduce((s, x) => s + num(x.usdAmount, 0), 0);
-    const cashUsdIn = state.sales.filter(x => x.currency !== "BS").reduce((s, x) => s + num(x.usdAmount, 0), 0);
-    const bankBsIn = state.sales.filter(x => x.currency === "BS").reduce((s, x) => s + num(x.origAmount, 0), 0);
-    const totalExpensesUsd = state.expenses.reduce((s, x) => s + num(x.usdAmount, 0), 0);
-    const expCashUsd = state.expenses.filter(x => x.method !== "Pago Móvil Bs").reduce((s, x) => s + num(x.usdAmount, 0), 0);
-    const expBankBs = state.expenses.filter(x => x.method === "Pago Móvil Bs").reduce((s, x) => s + num(x.usdAmount, 0) * rate, 0);
-
-    const netCashUsd = Math.max(0, cashUsdIn - expCashUsd);
-    const netBankBs = Math.max(0, bankBsIn - expBankBs);
-    const netBankUsd = netBankBs / rate;
-    const totalLiquidityUsd = netCashUsd + netBankUsd;
-
-    const invValueUsd = state.products.reduce((s, p) => {
-      const upb = Math.max(1, num(p.unitsPerBox, 1));
-      return s + (num(p.boxes, 0) + num(p.units, 0) / upb) * num(p.cost, 0);
-    }, 0);
-
-    const totalPurchasesUsd = state.invoices.reduce((s, i) => s + num(i.total, 0), 0);
-    const totalPaidCxpUsd = state.invoices.reduce((s, i) => s + num(i.paidAmt, 0), 0);
-    const cxpPendingUsd = Math.max(0, totalPurchasesUsd - totalPaidCxpUsd);
-    const totalMermasUsd = state.mermas.reduce((s, m) => s + num(m.costUsd, 0), 0);
-    const lowStockCount = state.products.filter(p => num(p.boxes, 0) <= num(p.minBoxes, 0)).length;
-    const pendingProdsCount = state.products.filter(p => num(p.cost, 0) <= 0 || num(p.price, 0) <= 0).length;
-
-    const pricedProds = state.products.filter(p => num(p.price, 0) > 0 && num(p.cost, 0) > 0);
-    const avgMargin = pricedProds.length
-      ? pricedProds.reduce((s, p) => s + ((p.price - p.cost) / p.price) * 100, 0) / pricedProds.length
-      : 0;
-
-    return {
-      rate, totalSalesUsd, netCashUsd, netBankBs, netBankUsd, totalLiquidityUsd,
-      invValueUsd, totalPurchasesUsd, totalPaidCxpUsd, cxpPendingUsd,
-      totalExpensesUsd, totalMermasUsd, lowStockCount, pendingProdsCount, avgMargin
-    };
-  }
-
+  // Cálculo de línea del borrador y alertas por artículo
   function calcDraftLine(it) {
     const prod = state.products.find(p => p.id === it.productId);
     const upb = Math.max(1, num(it.unitsPerBox, prod ? prod.unitsPerBox : 12));
     const boxes = Math.max(0, num(it.boxes, 0));
     const units = Math.max(0, num(it.units, 0));
-    const isBonus = Boolean(it.isBonus) || num(it.costPerBox, 0) === 0;
-    const costPerBox = Boolean(it.isBonus) ? 0 : Math.max(0, num(it.costPerBox, 0));
-    const subtotal = isBonus ? 0 : (boxes + (units / upb)) * costPerBox;
-    return { prod, upb, boxes, units, isBonus, costPerBox, subtotal };
+    const cost = it.isBonus ? 0 : Math.max(0, num(it.costPerBox, 0));
+    const equivBoxes = boxes + (units / upb);
+    const subtotal = equivBoxes * cost;
+    return { prod, upb, boxes, units, cost, equivBoxes, subtotal };
   }
 
-  function buildDraftAlertHtml(it) {
-    const c = calcDraftLine(it);
-    if (c.isBonus) {
-      return `<div class="alert-box alert-green">🎁 Bono $0.00 — Ingresa al inventario sin alterar el último costo ni el margen</div>`;
-    }
-    if (!c.prod) {
-      return `<div class="muted" style="margin-top:6px;">Artículo nuevo fuera de catálogo (sin costo previo de referencia).</div>`;
-    }
-    const refCost = num(c.prod.cost, 0);
-    const refPvp = num(c.prod.price, 0);
-    if (refCost <= 0 && refPvp <= 0) {
-      return `<div class="muted" style="margin-top:6px;">⏳ Artículo pendiente por definir costo/PVP en Inventario.</div>`;
-    }
-
-    let varBadge = `<span class="badge neutral">= Igual</span>`;
-    let devAlert = "";
-    if (refCost > 0) {
-      const diff = c.costPerBox - refCost;
-      const diffPct = (diff / refCost) * 100;
-      if (diff > 0.005) varBadge = `<span class="badge pending">▲ Subió +${fmtUsd(diff)} (+${diffPct.toFixed(1)}%)</span>`;
-      else if (diff < -0.005) varBadge = `<span class="badge paid">▼ Bajó -${fmtUsd(Math.abs(diff))} (${diffPct.toFixed(1)}%)</span>`;
-      if (Math.abs(diffPct) > 15) {
-        devAlert = `<div class="alert-box ${diffPct > 25 ? 'alert-red' : 'alert-amber'}">⚠️ Desviación fuerte (${diffPct > 0 ? "+" : ""}${diffPct.toFixed(1)}%) — Verifica lectura de IA o cambio brusco del proveedor</div>`;
-      }
-    }
-
-    let marginInfo = "";
-    let marginAlert = "";
-    if (refPvp > 0) {
-      const newMargin = ((refPvp - c.costPerBox) / refPvp) * 100;
-      const oldMargin = refCost > 0 ? ((refPvp - refCost) / refPvp) * 100 : newMargin;
-      marginInfo = ` • Margen vivo: <strong>${newMargin.toFixed(1)}%</strong>`;
-      if (c.costPerBox >= refPvp) {
-        marginAlert = `<div class="alert-box alert-red">🚨 Costo (${fmtUsd(c.costPerBox)}) iguala o supera el PVP ref. (${fmtUsd(refPvp)}) — Pérdida directa (${newMargin.toFixed(1)}%)</div>`;
-      } else if (refCost > 0 && newMargin < oldMargin - 0.5) {
-        marginAlert = `<div class="alert-box alert-amber">📉 Reduce rentabilidad del artículo: margen baja de ${oldMargin.toFixed(1)}% a ${newMargin.toFixed(1)}%</div>`;
-      } else if (refCost > 0 && newMargin > oldMargin + 0.5) {
-        marginAlert = `<div class="alert-box alert-green">📈 Mejora rentabilidad del artículo: margen sube de ${oldMargin.toFixed(1)}% a ${newMargin.toFixed(1)}%</div>`;
-      }
-    }
-
-    return `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed #26354d;font-size:12px;">
-      Último costo: <strong>${fmtUsd(refCost)}</strong> | PVP ref.: <strong>${fmtUsd(refPvp)}</strong> • ${varBadge}${marginInfo}
-      ${devAlert}${marginAlert}
-    </div>`;
+  function getTotals() {
+    const salesUsd = state.sales.reduce((s, x) => s + num(x.usdAmount, 0), 0);
+    const expensesUsd = state.expenses.reduce((s, x) => s + num(x.usdAmount, 0), 0);
+    const mermasUsd = state.mermas.reduce((s, x) => s + num(x.costUsd, 0), 0);
+    const purchasesTotal = state.invoices.reduce((s, inv) => s + num(inv.total, 0), 0);
+    const purchasesPaid = state.invoices.reduce((s, inv) => s + num(inv.paidAmt, 0), 0);
+    const cxpPending = state.invoices.reduce((s, inv) => s + Math.max(0, num(inv.total, 0) - num(inv.paidAmt, 0)), 0);
+    const invCostVal = state.products.reduce((s, p) => {
+      const eq = num(p.boxes, 0) + (num(p.units, 0) / Math.max(1, num(p.unitsPerBox, 12)));
+      return s + eq * num(p.cost, 0);
+    }, 0);
+    const invSaleVal = state.products.reduce((s, p) => {
+      const eq = num(p.boxes, 0) + (num(p.units, 0) / Math.max(1, num(p.unitsPerBox, 12)));
+      return s + eq * num(p.price, 0);
+    }, 0);
+    const cashNet = salesUsd - expensesUsd - purchasesPaid;
+    const totalAssets = Math.max(0, cashNet) + invCostVal;
+    const netWorth = totalAssets - cxpPending;
+    const pendingProdsCount = state.products.filter(isProductPending).length;
+    return {
+      salesUsd, expensesUsd, mermasUsd, purchasesTotal, purchasesPaid,
+      cxpPending, invCostVal, invSaleVal, cashNet, totalAssets, netWorth, pendingProdsCount
+    };
   }
 
-  // PIN Logic
-  function renderPinDots() {
-    document.querySelectorAll("#pinDots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
+  // PANTALLA PIN
+  function updatePinDots() {
+    const dots = document.querySelectorAll("#pinDots .pin-dot");
+    dots.forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
   }
-
-  function handlePinDigit(d) {
+  function pushPinDigit(d) {
     if (pinBuffer.length >= 4) return;
     pinBuffer += String(d);
-    renderPinDots();
-    if (pinBuffer.length === 4) setTimeout(tryLogin, 90);
-  }
-
-  function tryLogin() {
-    const msg = document.getElementById("pinMsg");
-    if (pinBuffer === state.ownerPin) {
-      currentRole = "owner";
-      enterApp();
-    } else if (pinBuffer === state.staffPin) {
-      currentRole = "staff";
-      enterApp();
-    } else {
-      msg.style.color = "var(--red)";
-      msg.textContent = "PIN incorrecto. Usa 1234 (Dueño) o 0000 (Personal).";
-      pinBuffer = "";
-      renderPinDots();
+    document.getElementById("pinMsg").textContent = "";
+    updatePinDots();
+    if (pinBuffer.length === 4) {
+      setTimeout(verifyPin, 110);
     }
   }
-
-  function enterApp() {
+  function verifyPin() {
+    if (pinBuffer === state.ownerPin) {
+      enterApp("owner");
+    } else if (pinBuffer === state.staffPin) {
+      enterApp("staff");
+    } else {
+      document.getElementById("pinMsg").textContent = "❌ PIN incorrecto. Intenta nuevamente.";
+      pinBuffer = "";
+      updatePinDots();
+    }
+  }
+  function enterApp(role) {
+    currentRole = role;
     pinBuffer = "";
-    document.getElementById("pinMsg").textContent = "";
+    updatePinDots();
     document.getElementById("pinScreen").classList.add("hidden");
     document.getElementById("appShell").classList.remove("hidden");
-    document.querySelectorAll(".owner-only").forEach(el => el.classList.toggle("hidden", currentRole !== "owner"));
-    document.getElementById("hdrRoleBadge").textContent = currentRole === "owner" ? "👑 Dueño" : "👤 Personal";
+    document.querySelectorAll(".owner-only").forEach(el => {
+      el.classList.toggle("hidden", role !== "owner");
+    });
+    document.getElementById("hdrRoleBadge").textContent = role === "owner" ? "👑 Dueño" : "👤 Personal";
     switchTab("tablero");
+    renderAll();
   }
-
   function lockApp() {
     currentRole = null;
     pinBuffer = "";
-    renderPinDots();
+    updatePinDots();
+    document.getElementById("pinMsg").textContent = "";
     document.getElementById("appShell").classList.add("hidden");
     document.getElementById("pinScreen").classList.remove("hidden");
   }
 
-  function switchTab(tab) {
-    if (currentRole !== "owner" && tab === "parametros") tab = "tablero";
-    activeTab = tab;
-    document.querySelectorAll("#navBar .nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + tab));
+  function switchTab(tabId) {
+    if (tabId === "parametros" && currentRole !== "owner") {
+      toast("🔒 Solo el Dueño puede acceder a Parámetros.");
+      return;
+    }
+    activeTab = tabId;
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+    const target = document.getElementById("tab-" + tabId);
+    if (target) target.classList.remove("hidden");
+    document.querySelectorAll("#navBar .nav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
     renderAll();
   }
 
-  // Renderizado General
+  // RENDER GENERAL
   function renderAll() {
     const t = getTotals();
-    document.getElementById("hdrMeta").textContent = `Gestión Operativa Integral • Tasa BCV: ${t.rate.toFixed(2)} Bs/USD`;
-    document.getElementById("printHeaderMeta").textContent = `Fecha: ${todayStr()} • Tasa BCV: ${t.rate.toFixed(2)} Bs/USD • Corte Balance: ${state.balanceCutoff}`;
+    document.getElementById("hdrMeta").textContent = `Gestión Operativa Integral • Tasa BCV: Bs. ${num(state.bcvRate, 52).toFixed(2)} • Versión ${APP_VERSION}`;
+    document.getElementById("printHeaderMeta").textContent = `Fecha: ${todayStr()} • Tasa BCV: Bs. ${num(state.bcvRate, 52).toFixed(2)} • Corte Balance: ${state.balanceCutoff}`;
 
     // 1. Tablero
     document.getElementById("tableroKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Ventas</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.totalSalesUsd)}</div><div class="muted">${fmtBs(t.totalSalesUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Compras</div><div class="kpi-val">${fmtUsd(t.totalPurchasesUsd)}</div><div class="muted">${fmtBs(t.totalPurchasesUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Gastos</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.totalExpensesUsd)}</div><div class="muted">${fmtBs(t.totalExpensesUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">CxP Pendientes</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(t.cxpPendingUsd)}</div><div class="muted">${fmtBs(t.cxpPendingUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Valor Inventario</div><div class="kpi-val" style="color:var(--accent);">${fmtUsd(t.invValueUsd)}</div><div class="muted">${state.products.length} artículos</div></div>
-      <div class="kpi"><div class="kpi-lbl">Tasa BCV</div><div class="kpi-val">Bs. ${t.rate.toFixed(2)}</div><div class="muted">${t.lowStockCount} bajo mín. • ${t.pendingProdsCount} ⏳</div></div>
+      <div class="kpi"><div class="kpi-lbl">Ventas Acumuladas</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.salesUsd)}</div><div class="muted">${fmtBs(t.salesUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Inventario (Al Costo)</div><div class="kpi-val" style="color:var(--accent);">${fmtUsd(t.invCostVal)}</div><div class="muted">PVP Est.: ${fmtUsd(t.invSaleVal)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">CxP Proveedores</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(t.cxpPending)}</div><div class="muted">${fmtBs(t.cxpPending)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Gastos + Mermas</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.expensesUsd + t.mermasUsd)}</div><div class="muted">Mermas: ${fmtUsd(t.mermasUsd)}</div></div>
     `;
-
-    const cov = t.cxpPendingUsd > 0 ? (t.totalLiquidityUsd / t.cxpPendingUsd) : 99;
-    document.getElementById("smartAnalysisBox").innerHTML = `
-      <div class="alert-box ${cov >= 1 ? 'alert-green' : 'alert-amber'}">
-        💧 <strong>Liquidez vs CxP:</strong> ${t.cxpPendingUsd <= 0.005 ? "Sin deudas pendientes con proveedores." : (cov >= 1 ? `Tu liquidez (${fmtUsd(t.totalLiquidityUsd)}) cubre ${cov.toFixed(2)}x tus CxP (${fmtUsd(t.cxpPendingUsd)}).` : `Tu liquidez cubre ${(cov * 100).toFixed(0)}% de las CxP (${fmtUsd(t.cxpPendingUsd)}).`)}
-      </div>
-      <div class="alert-box ${t.avgMargin >= 22 ? 'alert-green' : 'alert-amber'}">
-        📈 <strong>Margen Promedio del Catálogo:</strong> ${t.avgMargin.toFixed(1)}% sobre artículos con costo y PVP definidos.
-      </div>
-      <div class="alert-box ${t.lowStockCount > 0 ? 'alert-amber' : 'alert-green'}">
-        📦 <strong>Alertas de Reposición:</strong> ${t.lowStockCount > 0 ? `${t.lowStockCount} producto(s) bajo mínimo y ${t.pendingProdsCount} pendiente(s) por definir precio.` : "Stock saludable en todos los artículos."}
-      </div>
-    `;
+    const alerts = [];
+    if (t.cxpPending > 0) alerts.push(`📌 Tienes <strong>${fmtUsd(t.cxpPending)}</strong> pendientes en Cuentas por Pagar a proveedores.`);
+    if (t.pendingProdsCount > 0) alerts.push(`⏳ Hay <strong>${t.pendingProdsCount} producto(s)</strong> en Inventario marcados como Pendientes o sin costo/PVP.`);
+    const lowCount = state.products.filter(p => num(p.boxes, 0) <= num(p.minBoxes, 0)).length;
+    if (lowCount > 0) alerts.push(`📦 <strong>${lowCount} producto(s)</strong> se encuentran en o por debajo del stock mínimo.`);
+    if (!alerts.length) alerts.push("✅ Operación saludable: sin alertas críticas en este momento.");
+    document.getElementById("smartAnalysisBox").innerHTML = alerts.map(a => `<div style="margin-bottom:6px;">${a}</div>`).join("");
 
     // 2. Balance
-    document.getElementById("balanceCutoffDate").value = state.balanceCutoff || "2027-01-01";
-    const totalAssets = t.totalLiquidityUsd + t.invValueUsd;
-    const equity = totalAssets - t.cxpPendingUsd;
+    const bDate = document.getElementById("balanceCutoffDate");
+    if (bDate) bDate.value = state.balanceCutoff;
     document.getElementById("balanceKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Total Activos</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(totalAssets)}</div><div class="muted">${fmtBs(totalAssets)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Pasivos (CxP)</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(t.cxpPendingUsd)}</div><div class="muted">${fmtBs(t.cxpPendingUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Patrimonio Neto</div><div class="kpi-val" style="color:var(--accent);">${fmtUsd(equity)}</div><div class="muted">${fmtBs(equity)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Caja Neta</div><div class="kpi-val" style="color:${t.cashNet >= 0 ? "var(--green)" : "var(--red)"};">${fmtUsd(t.cashNet)}</div><div class="muted">${fmtBs(t.cashNet)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Activos Totales</div><div class="kpi-val" style="color:var(--accent);">${fmtUsd(t.totalAssets)}</div><div class="muted">Caja + Inventario</div></div>
+      <div class="kpi"><div class="kpi-lbl">Pasivos (CxP)</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(t.cxpPending)}</div><div class="muted">${fmtBs(t.cxpPending)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Patrimonio Neto</div><div class="kpi-val" style="color:var(--purple);">${fmtUsd(t.netWorth)}</div><div class="muted">Corte: ${escHtml(state.balanceCutoff)}</div></div>
     `;
     document.getElementById("balanceDetail").innerHTML = `
-      <p style="margin:0 0 6px;"><strong>Fecha de Corte:</strong> ${escHtml(state.balanceCutoff)}</p>
-      <p style="margin:0 0 6px;"><strong>Caja Efectivo / Divisas USD:</strong> ${fmtUsd(t.netCashUsd)}</p>
-      <p style="margin:0 0 6px;"><strong>Banco / Pago Móvil / Punto Bs:</strong> Bs. ${t.netBankBs.toFixed(2)} (Equiv. ${fmtUsd(t.netBankUsd)})</p>
-      <p style="margin:0 0 6px;"><strong>Inventario Valorado al Costo:</strong> ${fmtUsd(t.invValueUsd)} (${fmtBs(t.invValueUsd)})</p>
-      <p style="margin:0;"><strong>Pasivos (CxP Proveedores):</strong> ${fmtUsd(t.cxpPendingUsd)} (${fmtBs(t.cxpPendingUsd)})</p>
+      <div><strong>Fecha de corte:</strong> ${escHtml(state.balanceCutoff)} • <strong>Tasa BCV:</strong> Bs. ${num(state.bcvRate, 52).toFixed(2)}</div>
+      <div class="muted" style="margin-top:4px;">Inventario valorado al costo: ${fmtUsd(t.invCostVal)} | Valor proyectado a PVP: ${fmtUsd(t.invSaleVal)} | Utilidad bruta proyectada en stock: ${fmtUsd(Math.max(0, t.invSaleVal - t.invCostVal))}</div>
     `;
 
-    // 3. Inventario
+    // 3. Inventario (Ordenado A-Z)
     const q = (document.getElementById("invSearch").value || "").toLowerCase().trim();
     const listProds = sortProductsAZ(state.products.filter(p => {
-      const isPend = num(p.cost, 0) <= 0 || num(p.price, 0) <= 0;
+      const isPend = isProductPending(p);
       if (filterPendingOnly && !isPend) return false;
       if (q && !(p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))) return false;
       return true;
     }));
     document.getElementById("btnFilterPending").textContent = filterPendingOnly ? "✅ Mostrar Todos" : `⏳ Pendientes (${t.pendingProdsCount})`;
     document.getElementById("invTbody").innerHTML = listProds.length ? listProds.map(p => {
-      const upb = Math.max(1, num(p.unitsPerBox, 1));
-      const isPend = num(p.cost, 0) <= 0 || num(p.price, 0) <= 0;
-      const unitUsd = num(p.price, 0) / upb;
-      const margin = num(p.price, 0) > 0 ? ((p.price - p.cost) / p.price) * 100 : 0;
+      const isPend = isProductPending(p);
+      const margin = p.price > 0 ? ((p.price - p.cost) / p.price) * 100 : null;
+      const pvpUnit = p.price > 0 ? p.price / Math.max(1, p.unitsPerBox) : 0;
       return `<tr>
-        <td><strong>${escHtml(p.name)}</strong><div class="muted">${escHtml(p.category)} • ${upb} u/cj • Mín: ${p.minBoxes} cj</div></td>
-        <td><strong>${p.boxes} cj ${p.units} u</strong></td>
-        <td>${fmtUsd(p.cost)}<div class="muted">${fmtBs(p.cost)}</div></td>
-        <td><strong>${fmtUsd(p.price)}</strong> /cj<div class="muted">${fmtUsd(unitUsd)} /u • ${fmtBs(unitUsd)} /u</div></td>
-        <td><strong style="color:${margin >= 20 ? 'var(--green)' : 'var(--amber)'};">${margin.toFixed(1)}%</strong></td>
-        <td>${isPend ? '<span class="badge partial">⏳ Pendiente</span>' : '<span class="badge paid">✅ Activo</span>'}</td>
-        <td class="no-print"><button type="button" class="btn sm" data-edit-prod="${escHtml(p.id)}">✏️</button></td>
+        <td><strong>${escHtml(p.name)}</strong><div class="muted">${escHtml(p.category)} • ${p.unitsPerBox} u/cj</div></td>
+        <td><strong>${p.boxes} cj</strong> + ${p.units} u<div class="muted">Mín: ${p.minBoxes} cj</div></td>
+        <td>${fmtUsd(p.cost)}</td>
+        <td>${fmtUsd(p.price)}<div class="muted">${fmtUsd(pvpUnit)} / u</div></td>
+        <td>${margin !== null ? `<span class="badge ${margin >= 15 ? "paid" : "partial"}">${margin.toFixed(1)}%</span>` : '<span class="badge neutral">N/D</span>'}</td>
+        <td>${isPend ? '<span class="badge pending">⏳ Pendiente</span>' : '<span class="badge paid">Activo</span>'}</td>
+        <td class="no-print"><button type="button" class="btn sm" data-edit-prod="${escHtml(p.id)}">✏️ Editar</button></td>
       </tr>`;
     }).join("") : `<tr><td colspan="7" class="muted">Sin productos para mostrar.</td></tr>`;
 
+    // Sugerido de Compras (A-Z)
     const lowProds = sortProductsAZ(state.products.filter(p => num(p.boxes, 0) <= num(p.minBoxes, 0)));
     document.getElementById("suggestedOrdersBox").innerHTML = lowProds.length ? lowProds.map(p => {
-      const req = Math.max(1, num(p.minBoxes, 2) * 2 - num(p.boxes, 0));
-      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b;gap:8px;">
-        <span><strong>${escHtml(p.name)}</strong> — Actual: ${p.boxes} cj (Mín: ${p.minBoxes} cj)</span>
-        <span class="badge partial">Sugerido: +${req} cj</span>
-      </div>`;
-    }).join("") : "✅ Todo el inventario está por encima del stock mínimo.";
+      const sug = Math.max(1, num(p.minBoxes, 2) * 2 - num(p.boxes, 0));
+      return `<div style="margin-bottom:4px;">• <strong>${escHtml(p.name)}</strong>: Stock ${p.boxes} cj (Mín ${p.minBoxes} cj) → Sugerido: <strong>+${sug} cj</strong></div>`;
+    }).join("") : "✅ Todos los productos están sobre el stock mínimo.";
 
     // 4. Compras / CxP
     document.getElementById("comprasKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Total Facturado</div><div class="kpi-val">${fmtUsd(t.totalPurchasesUsd)}</div><div class="muted">${fmtBs(t.totalPurchasesUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Abonado</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.totalPaidCxpUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Saldo CxP</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(t.cxpPendingUsd)}</div><div class="muted">${fmtBs(t.cxpPendingUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Compras</div><div class="kpi-val">${fmtUsd(t.purchasesTotal)}</div><div class="muted">${state.invoices.length} factura(s)</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Pagado</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.purchasesPaid)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Saldo CxP Pendiente</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(t.cxpPending)}</div><div class="muted">${fmtBs(t.cxpPending)}</div></div>
     `;
+    renderInvoicesList();
+    renderDraftItems();
 
-    document.getElementById("invoicesList").innerHTML = state.invoices.length ? state.invoices.map((inv, idx) => {
-      const bal = Math.max(0, num(inv.total, 0) - num(inv.paidAmt, 0));
-      const statusBadge = bal <= 0.005 ? '<span class="badge paid">Pagada</span>' : '<span class="badge pending">Pendiente</span>';
-      const carryBadge = inv.carriedOver ? '<span class="badge carry">Arrastre: Semana anterior</span>' : "";
-      const delBtn = currentRole === "owner" ? `<button type="button" class="btn danger sm" data-del-inv="${idx}">🗑️ Eliminar</button>` : "";
-      return `<div class="inv-card" data-open-inv="${idx}" style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:#0b0f17;cursor:pointer;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
-          <div>
-            <strong>${escHtml(inv.provider)} • Fact. #${escHtml(inv.invoiceNumber)}</strong> ${carryBadge} ${statusBadge}
-            <div class="muted" style="margin-top:3px;">Fecha: ${escHtml(inv.date)} • Total: ${fmtUsd(inv.total)} • Abonado: ${fmtUsd(inv.paidAmt)} • ${(inv.items || []).length} ítems</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="muted">Saldo</div>
-            <div style="font-size:18px;font-weight:800;color:${bal > 0.005 ? 'var(--red)' : 'var(--green)'};">${fmtUsd(bal)}</div>
-            <div class="no-print" style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap;">
-              ${bal > 0.005 ? `<button type="button" class="btn success sm" data-abono-inv="${idx}">💵 Abonar</button>` : ""}
-              <button type="button" class="btn primary sm" data-open-inv-btn="${idx}">👁️ Ver desglose</button>
-              ${delBtn}
-            </div>
-          </div>
-        </div>
-      </div>`;
-    }).join("") : '<div class="muted">No hay facturas procesadas.</div>';
-
-    renderDraftBox();
-
-    // 5. Mermas
+    // 5. Mermas (Selector A-Z)
     const mSel = document.getElementById("mermaProdSel");
     const prevM = mSel.value;
-    mSel.innerHTML = sortProductsAZ(state.products).map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.boxes}cj ${p.units}u)</option>`).join("") || '<option value="">Sin productos</option>';
+    mSel.innerHTML = sortProductsAZ().map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.boxes}cj ${p.units}u)</option>`).join("") || '<option value="">Sin productos</option>';
     if (prevM) mSel.value = prevM;
-
-    document.getElementById("mermasList").innerHTML = state.mermas.length ? state.mermas.map((m, idx) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e293b;gap:8px;">
-        <div><strong>${escHtml(m.name)}</strong> — ${m.boxes} cj ${m.units} u <span class="badge partial">${escHtml(m.reason)}</span><div class="muted">${escHtml(m.date)}</div></div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <strong style="color:var(--red);">${fmtUsd(m.costUsd)}</strong>
-          ${currentRole === "owner" ? `<button type="button" class="btn danger sm no-print" data-del-merma="${idx}">✕</button>` : ""}
-        </div>
+    document.getElementById("mermasList").innerHTML = state.mermas.length ? state.mermas.map(m => `
+      <div class="card-sub" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div><strong>${escHtml(m.productName)}</strong> • ${m.boxes} cj + ${m.units} u<div class="muted">${escHtml(m.date)} • Motivo: ${escHtml(m.reason)}</div></div>
+        <div style="font-weight:800;color:var(--red);">${fmtUsd(m.costUsd)}</div>
       </div>
-    `).join("") : '<div class="muted">Sin mermas registradas.</div>';
+    `).join("") : '<div class="muted">No hay mermas registradas.</div>';
 
     // 6. Caja
     document.getElementById("cajaKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Efectivo / Divisas USD</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.netCashUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Pago Móvil / Punto Bs</div><div class="kpi-val" style="color:var(--accent);">Bs. ${t.netBankBs.toFixed(2)}</div><div class="muted">Equiv. ${fmtUsd(t.netBankUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Total Cuadre USD</div><div class="kpi-val">${fmtUsd(t.totalLiquidityUsd)}</div><div class="muted">${fmtBs(t.totalLiquidityUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Ingresos / Ventas</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.salesUsd)}</div><div class="muted">${fmtBs(t.salesUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Caja Neta</div><div class="kpi-val" style="color:var(--accent);">${fmtUsd(t.cashNet)}</div><div class="muted">${fmtBs(t.cashNet)}</div></div>
     `;
     document.getElementById("salesTbody").innerHTML = state.sales.length ? state.sales.map((s, idx) => `
       <tr>
         <td>${escHtml(s.date)}</td>
-        <td><span class="badge neutral">${escHtml(s.method)}</span></td>
+        <td>${escHtml(s.method)}</td>
         <td>${escHtml(s.desc)}</td>
-        <td>${s.currency === "BS" ? "Bs. " + num(s.origAmount).toFixed(2) : fmtUsd(s.origAmount)}</td>
-        <td><strong style="color:var(--green);">${fmtUsd(s.usdAmount)}</strong></td>
-        <td class="no-print">${currentRole === "owner" ? `<button type="button" class="btn danger sm" data-del-sale="${idx}">✕</button>` : "—"}</td>
+        <td>${s.currency === "BS" ? "Bs. " + num(s.origAmount, 0).toFixed(2) : fmtUsd(s.origAmount)}</td>
+        <td><strong>${fmtUsd(s.usdAmount)}</strong></td>
+        <td class="no-print"><button type="button" class="btn danger sm" data-del-sale="${idx}">🗑️</button></td>
       </tr>
-    `).join("") : `<tr><td colspan="6" class="muted">Sin movimientos de caja registrados.</td></tr>`;
+    `).join("") : `<tr><td colspan="6" class="muted">Sin ingresos registrados.</td></tr>`;
 
     // 7. Gastos
     document.getElementById("gastosKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Total Gastos Operativos</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.totalExpensesUsd)}</div><div class="muted">${fmtBs(t.totalExpensesUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Gastos</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.expensesUsd)}</div><div class="muted">${fmtBs(t.expensesUsd)}</div></div>
       <div class="kpi"><div class="kpi-lbl">Registros</div><div class="kpi-val">${state.expenses.length}</div></div>
     `;
-    document.getElementById("expensesTbody").innerHTML = state.expenses.length ? state.expenses.map((ex, idx) => `
+    document.getElementById("expensesTbody").innerHTML = state.expenses.length ? state.expenses.map((e, idx) => `
       <tr>
-        <td>${escHtml(ex.date)}</td>
-        <td><span class="badge partial">${escHtml(ex.category)}</span></td>
-        <td>${escHtml(ex.desc)}</td>
-        <td>${escHtml(ex.method)}</td>
-        <td><strong style="color:var(--red);">${fmtUsd(ex.usdAmount)}</strong></td>
-        <td class="no-print">${currentRole === "owner" ? `<button type="button" class="btn danger sm" data-del-exp="${idx}">✕</button>` : "—"}</td>
+        <td>${escHtml(e.date)}</td>
+        <td><span class="badge neutral">${escHtml(e.category)}</span></td>
+        <td>${escHtml(e.desc)}</td>
+        <td>${escHtml(e.method)}</td>
+        <td><strong>${fmtUsd(e.usdAmount)}</strong></td>
+        <td class="no-print"><button type="button" class="btn danger sm" data-del-exp="${idx}">🗑️</button></td>
       </tr>
     `).join("") : `<tr><td colspan="6" class="muted">Sin gastos registrados.</td></tr>`;
 
     // 8. Parámetros
-    document.getElementById("cfgBcvRate").value = t.rate.toFixed(2);
+    document.getElementById("cfgBcvRate").value = num(state.bcvRate, 52).toFixed(2);
     const savedKey = safeStorage.get(GEMINI_API_KEY_STORAGE) || "";
-    document.getElementById("cfgGeminiKey").value = savedKey;
+    const keyInp = document.getElementById("cfgGeminiKey");
+    if (keyInp && document.activeElement !== keyInp) keyInp.value = savedKey;
     document.getElementById("cfgGeminiStatus").innerHTML = savedKey
-      ? '<span class="badge paid">✅ Guardada localmente</span>'
-      : '<span class="badge partial">⚠️ Sin API Key configurada</span>';
+      ? '<span class="badge paid">✅ API Key guardada localmente en este navegador</span>'
+      : '<span class="badge pending">⚠️ Sin API Key guardada</span>';
 
     // 9. Cierre Semanal
-    const netResult = t.totalSalesUsd - t.totalExpensesUsd - t.totalMermasUsd;
+    const netWeek = t.salesUsd - t.expensesUsd - t.mermasUsd - t.purchasesPaid;
     document.getElementById("cierreKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Ventas</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.totalSalesUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Compras</div><div class="kpi-val">${fmtUsd(t.totalPurchasesUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Gastos + Mermas</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.totalExpensesUsd + t.totalMermasUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">CxP Pendientes</div><div class="kpi-val" style="color:var(--red);">${fmtUsd(t.cxpPendingUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Flujo Neto</div><div class="kpi-val" style="color:${netResult >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtUsd(netResult)}</div><div class="muted">${fmtBs(netResult)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Ventas Semana</div><div class="kpi-val" style="color:var(--green);">${fmtUsd(t.salesUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Compras Pagadas</div><div class="kpi-val">${fmtUsd(t.purchasesPaid)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Gastos + Mermas</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.expensesUsd + t.mermasUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Flujo Neto</div><div class="kpi-val" style="color:${netWeek >= 0 ? "var(--accent)" : "var(--red)"};">${fmtUsd(netWeek)}</div></div>
     `;
     document.getElementById("closuresList").innerHTML = state.closures.length ? state.closures.map(c => `
-      <div class="card-sub" style="margin-bottom:8px;">
-        <strong>Cierre del ${escHtml(c.date)}</strong> • Ventas: ${fmtUsd(c.sales)} • Compras: ${fmtUsd(c.purchases)} • Gastos: ${fmtUsd(c.expenses)} • Mermas: ${fmtUsd(c.mermas)} • Neto: <strong style="color:${c.net >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtUsd(c.net)}</strong>
+      <div class="card-sub">
+        <strong>📅 Cierre ${escHtml(c.date)}</strong> • Ventas: ${fmtUsd(c.sales)} • Gastos: ${fmtUsd(c.expenses)} • Flujo Neto: <strong>${fmtUsd(c.net)}</strong>
+        <div class="muted">Facturas impagas arrastradas: ${c.carriedCount} (${fmtUsd(c.carriedCxP)})</div>
       </div>
-    `).join("") : '<div class="muted">Aún no hay cierres semanales archivados.</div>';
+    `).join("") : '<div class="muted">Aún no se ha ejecutado ningún cierre semanal.</div>';
   }
 
-  function renderDraftBox() {
+  function renderInvoicesList() {
+    const box = document.getElementById("invoicesList");
+    if (!state.invoices.length) {
+      box.innerHTML = '<div class="muted">No hay facturas procesadas todavía.</div>';
+      return;
+    }
+    box.innerHTML = state.invoices.map((inv, idx) => {
+      const bal = Math.max(0, num(inv.total, 0) - num(inv.paidAmt, 0));
+      const statusBadge = bal <= 0.009
+        ? '<span class="badge paid">Pagada</span>'
+        : (num(inv.paidAmt, 0) > 0 ? '<span class="badge partial">Abono Parcial</span>' : '<span class="badge pending">Pendiente</span>');
+      const carryBadge = inv.carriedOver ? '<span class="badge carry">🔄 Arrastre: Semana anterior</span>' : "";
+      const itemCount = Array.isArray(inv.items) ? inv.items.length : 0;
+      return `
+        <div class="card-sub inv-card" data-open-inv="${idx}" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:800;font-size:15px;">${escHtml(inv.provider)} • Fact. #${escHtml(inv.invoiceNumber || "S/N")}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin:5px 0;">${carryBadge} ${statusBadge} <span class="badge neutral">${itemCount} ítem(s)</span></div>
+              <div class="muted">Fecha: ${escHtml(inv.date)} • Total: ${fmtUsd(inv.total)} • Abonado: ${fmtUsd(inv.paidAmt)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted">Saldo</div>
+              <div style="font-size:18px;font-weight:800;color:${bal > 0.009 ? "var(--red)" : "var(--green)"};">${fmtUsd(bal)}</div>
+            </div>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn sm" data-view-inv="${idx}">👁️ Ver desglose</button>
+            ${bal > 0.009 ? `<button type="button" class="btn primary sm" data-abono-inv="${idx}">💵 Abonar</button>` : ""}
+            <button type="button" class="btn danger sm" data-del-inv="${idx}">🗑️ Eliminar</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderDraftItems() {
     const box = document.getElementById("draftItemsBox");
     const items = state.draftItems || [];
     if (!items.length) {
-      box.innerHTML = '<div class="muted">Sin líneas en el borrador. Toca "+ Renglón", "+ Bono $0" o escanea una factura con IA.</div>';
+      box.innerHTML = '<div class="muted">Sin líneas en el borrador. Toca <strong>+ Añadir línea</strong>, <strong>➕ Crear Artículo Nuevo</strong> o escanea una factura con IA.</div>';
       return;
     }
     const grandTotal = items.reduce((s, it) => s + calcDraftLine(it).subtotal, 0);
-    const prodOptions = '<option value="">-- Artículo nuevo / libre --</option>' +
-      sortProductsAZ(state.products).map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.unitsPerBox}u/cj)</option>`).join("");
+    const prodOptions = '<option value="">-- Artículo nuevo / no catalogado --</option>' +
+      sortProductsAZ().map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.unitsPerBox}u/cj)</option>`).join("");
 
     box.innerHTML = items.map((it, idx) => {
       const c = calcDraftLine(it);
-      return `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:#0b0f17;">
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div>
-            <label>Producto del catálogo</label>
-            <select data-draft-sel="${idx}">${prodOptions}</select>
-          </div>
-          <div>
-            <label>Nombre en factura</label>
-            <input type="text" data-draft-field="name" data-idx="${idx}" value="${escHtml(it.name)}">
-          </div>
+      let refHtml = "";
+      if (c.prod && !it.isBonus) {
+        const lastCost = num(c.prod.cost, 0);
+        const pvp = num(c.prod.price, 0);
+        let varTxt = "Sin costo previo";
+        let cls = "alert-green";
+        if (lastCost > 0) {
+          const diff = c.cost - lastCost;
+          const pct = (diff / lastCost) * 100;
+          if (Math.abs(diff) < 0.005) {
+            varTxt = "= Igual";
+          } else if (diff > 0) {
+            varTxt = `▲ Subió +${fmtUsd(diff)} (+${pct.toFixed(1)}%)`;
+            cls = pct >= 15 ? "alert-red" : "alert-amber";
+          } else {
+            varTxt = `▼ Bajó ${fmtUsd(diff)} (${pct.toFixed(1)}%)`;
+          }
+        }
+        let marginTxt = "PVP ref.: N/D";
+        if (pvp > 0) {
+          const newMargin = ((pvp - c.cost) / pvp) * 100;
+          marginTxt = `PVP ref.: ${fmtUsd(pvp)} • Margen ind.: ${newMargin.toFixed(1)}%`;
+          if (c.cost >= pvp) { cls = "alert-red"; marginTxt += " ⚠️ Costo ≥ PVP"; }
+          else if (newMargin < 12 && cls === "alert-green") { cls = "alert-amber"; }
+        }
+        refHtml = `<div class="alert-box ${cls}">Último costo: <strong>${fmtUsd(lastCost)}</strong> | ${varTxt} | ${marginTxt}</div>`;
+      } else if (it.isBonus) {
+        refHtml = `<div class="alert-box alert-green">🎁 Bonificación ($0.00) — suma stock sin aumentar el total de la factura.</div>`;
+      }
+
+      // Aviso cuando un renglón no está en el catálogo (incluyendo lectura IA)
+      const unmatchedHtml = !it.productId ? `
+        <div class="alert-box alert-amber" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>⚠️ <strong>Artículo no encontrado en catálogo:</strong> ${escHtml(it.name || "Sin nombre")}</span>
+          <button type="button" class="btn purple sm" data-create-unmatched="${idx}">➕ Crear este artículo</button>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
-          <div style="width:70px;"><label>Cajas</label><input type="number" min="0" data-draft-field="boxes" data-idx="${idx}" value="${c.boxes}"></div>
-          <div style="width:70px;"><label>Und.</label><input type="number" min="0" data-draft-field="units" data-idx="${idx}" value="${c.units}"></div>
-          <div style="width:72px;"><label>Und/Cj</label><input type="number" min="1" data-draft-field="unitsPerBox" data-idx="${idx}" value="${c.upb}"></div>
-          <div style="width:105px;"><label>Costo/Cj ($)</label><input type="number" step="0.01" min="0" data-draft-field="costPerBox" data-idx="${idx}" value="${c.costPerBox}" ${it.isBonus ? "disabled" : ""}></div>
-          <label style="display:inline-flex;align-items:center;gap:5px;margin:0 4px 8px 0;cursor:pointer;">
-            <input type="checkbox" data-draft-bonus="${idx}" ${it.isBonus ? "checked" : ""} style="width:auto;"> Bono $0
-          </label>
-          <div style="margin-left:auto;text-align:right;">
-            <div class="muted">Subtotal</div>
-            <strong id="draftSub_${idx}" style="font-size:16px;color:${c.isBonus ? 'var(--green)' : 'var(--accent)'};">${c.isBonus ? "Bono $0.00" : fmtUsd(c.subtotal)}</strong>
+      ` : "";
+
+      return `
+        <div class="card-sub" style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <strong>Renglón #${idx + 1} ${it.isBonus ? '<span class="badge bonus">Bono $0</span>' : ""}</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-weight:800;color:var(--accent);">Subtotal: ${fmtUsd(c.subtotal)}</span>
+              <button type="button" class="btn danger sm" data-del-draft="${idx}">✕</button>
+            </div>
           </div>
-          <button type="button" class="btn danger sm" data-draft-del="${idx}" style="margin-bottom:2px;">✕</button>
+          <div class="grid-3">
+            <div>
+              <label>Producto (A-Z)</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select data-draft-field="productId" data-idx="${idx}" style="flex:1;">${prodOptions}</select>
+                <button type="button" class="btn purple sm" data-new-prod-row="${idx}" title="Crear artículo nuevo y asignarlo a esta fila" style="white-space:nowrap;">➕ Nuevo</button>
+              </div>
+            </div>
+            <div><label>Cajas</label><input type="number" min="0" data-draft-field="boxes" data-idx="${idx}" value="${c.boxes}"></div>
+            <div><label>Unidades</label><input type="number" min="0" data-draft-field="units" data-idx="${idx}" value="${c.units}"></div>
+            <div><label>Costo / Caja (USD)</label><input type="number" step="0.01" min="0" data-draft-field="costPerBox" data-idx="${idx}" value="${c.cost.toFixed(2)}" ${it.isBonus ? "disabled" : ""}></div>
+            <div><label>U/Caja</label><input type="number" min="1" data-draft-field="unitsPerBox" data-idx="${idx}" value="${c.upb}"></div>
+          </div>
+          ${unmatchedHtml}
+          ${refHtml}
         </div>
-        <div id="draftAlert_${idx}">${buildDraftAlertHtml(it)}</div>
-      </div>`;
+      `;
     }).join("") + `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;border-radius:10px;background:var(--card-2);border:1px solid var(--accent);">
-      <strong>Total General del Borrador (${items.length} línea${items.length === 1 ? "" : "s"})</strong>
-      <div style="text-align:right;">
-        <strong id="draftGrandTotal" style="font-size:19px;color:var(--green);">${fmtUsd(grandTotal)}</strong>
-        <div id="draftGrandTotalBs" class="muted">${fmtBs(grandTotal)}</div>
+      <div class="card-sub" style="display:flex;justify-content:space-between;align-items:center;background:#0e1726;border-color:var(--accent);margin-bottom:0;">
+        <strong>TOTAL GENERAL DEL BORRADOR (${items.length} renglón/es)</strong>
+        <strong style="font-size:18px;color:var(--accent);">${fmtUsd(grandTotal)} <span class="muted">(${fmtBs(grandTotal)})</span></strong>
       </div>
-    </div>`;
+    `;
 
     items.forEach((it, idx) => {
-      const sel = box.querySelector(`select[data-draft-sel="${idx}"]`);
+      const sel = box.querySelector(`select[data-idx="${idx}"]`);
       if (sel) sel.value = it.productId || "";
     });
   }
 
-  function updateDraftLive(idx) {
-    const it = state.draftItems[idx];
-    if (!it) return;
-    const c = calcDraftLine(it);
-    const subEl = document.getElementById("draftSub_" + idx);
-    if (subEl) {
-      subEl.textContent = c.isBonus ? "Bono $0.00" : fmtUsd(c.subtotal);
-      subEl.style.color = c.isBonus ? "var(--green)" : "var(--accent)";
+  // MODAL CREAR / EDITAR ARTÍCULO (#newProductModal)
+  function updateProdModalMargin() {
+    const cost = Math.max(0, num(document.getElementById("pmCost").value, 0));
+    const price = Math.max(0, num(document.getElementById("pmPrice").value, 0));
+    const upb = Math.max(1, num(document.getElementById("pmUpb").value, 24));
+    const el = document.getElementById("pmMarginPreview");
+    if (price > 0) {
+      const m = ((price - cost) / price) * 100;
+      const pvpU = price / upb;
+      el.className = "alert-box " + (cost >= price ? "alert-red" : (m < 15 ? "alert-amber" : "alert-green"));
+      el.innerHTML = `Margen individual calculado: <strong>${m.toFixed(1)}%</strong> • PVP por unidad: <strong>${fmtUsd(pvpU)}</strong>${cost >= price ? " ⚠️ Costo ≥ PVP" : ""}`;
+    } else {
+      el.className = "alert-box alert-amber";
+      el.innerHTML = "Margen individual calculado: <strong>N/D</strong> (ingresa un PVP Referencial para calcularlo)";
     }
-    const alEl = document.getElementById("draftAlert_" + idx);
-    if (alEl) alEl.innerHTML = buildDraftAlertHtml(it);
-    const gt = state.draftItems.reduce((s, x) => s + calcDraftLine(x).subtotal, 0);
-    const gtEl = document.getElementById("draftGrandTotal");
-    const gtBsEl = document.getElementById("draftGrandTotalBs");
-    if (gtEl) gtEl.textContent = fmtUsd(gt);
-    if (gtBsEl) gtBsEl.textContent = fmtBs(gt);
-    saveState();
   }
 
-  // Modal Desglose de Factura
-  function openInvDetail(idx) {
+  function openNewProductModal(opts) {
+    const o = opts || {};
+    productModalContext = {
+      source: o.source || "inventario",
+      draftIdx: typeof o.draftIdx === "number" ? o.draftIdx : null
+    };
+    const editProd = o.editId ? state.products.find(p => p.id === o.editId) : null;
+
+    document.getElementById("pmId").value = editProd ? editProd.id : "";
+    document.getElementById("prodModalTitle").textContent = editProd ? "✏️ Editar Artículo" : "➕ Crear Artículo Nuevo";
+    document.getElementById("pmName").value = editProd ? editProd.name : (o.prefillName || "");
+    document.getElementById("pmCat").value = editProd ? editProd.category : (o.prefillCat || "Cerveza");
+    document.getElementById("pmUpb").value = editProd ? editProd.unitsPerBox : (o.prefillUpb || 24);
+    document.getElementById("pmMin").value = editProd ? editProd.minBoxes : 2;
+    document.getElementById("pmCost").value = editProd ? editProd.cost : (num(o.prefillCost, 0) > 0 ? num(o.prefillCost, 0).toFixed(2) : 0);
+    document.getElementById("pmPrice").value = editProd ? editProd.price : 0;
+    document.getElementById("pmBoxes").value = editProd ? editProd.boxes : (productModalContext.source === "inventario" ? 0 : 0);
+    document.getElementById("pmUnits").value = editProd ? editProd.units : 0;
+    document.getElementById("pmPending").checked = editProd ? Boolean(editProd.pending) : false;
+
+    const hint = document.getElementById("pmContextHint");
+    if (!editProd && (productModalContext.source === "compras" || productModalContext.source === "draftRow")) {
+      hint.textContent = "💡 Creando desde Compras: el stock inicial inicia en 0 porque la entrada se sumará al procesar la factura.";
+    } else {
+      hint.textContent = "";
+    }
+
+    updateProdModalMargin();
+    document.getElementById("newProductModal").classList.add("open");
+    setTimeout(() => document.getElementById("pmName").focus(), 60);
+  }
+
+  function closeNewProductModal() {
+    document.getElementById("newProductModal").classList.remove("open");
+  }
+
+  function saveProductFromModal() {
+    const id = document.getElementById("pmId").value;
+    const name = document.getElementById("pmName").value.trim();
+    if (!name) {
+      toast("❌ El nombre del artículo es obligatorio.");
+      return;
+    }
+    const obj = {
+      id: id || ("p_" + Date.now()),
+      name,
+      category: document.getElementById("pmCat").value || "Otros",
+      unitsPerBox: Math.max(1, num(document.getElementById("pmUpb").value, 24)),
+      minBoxes: Math.max(0, num(document.getElementById("pmMin").value, 2)),
+      cost: Math.max(0, num(document.getElementById("pmCost").value, 0)),
+      price: Math.max(0, num(document.getElementById("pmPrice").value, 0)),
+      boxes: Math.max(0, num(document.getElementById("pmBoxes").value, 0)),
+      units: Math.max(0, num(document.getElementById("pmUnits").value, 0)),
+      pending: document.getElementById("pmPending").checked
+    };
+
+    const existingIdx = state.products.findIndex(p => p.id === obj.id);
+    if (existingIdx >= 0) {
+      state.products[existingIdx] = obj;
+    } else {
+      state.products.push(obj);
+      // Integración directa con Borrador de Compras si se creó desde allí
+      if (productModalContext.source === "draftRow" && productModalContext.draftIdx !== null && state.draftItems[productModalContext.draftIdx]) {
+        const row = state.draftItems[productModalContext.draftIdx];
+        row.productId = obj.id;
+        row.name = obj.name;
+        row.unitsPerBox = obj.unitsPerBox;
+        if (!row.isBonus && num(row.costPerBox, 0) <= 0 && obj.cost > 0) {
+          row.costPerBox = obj.cost;
+        }
+      } else if (productModalContext.source === "compras") {
+        state.draftItems.push({
+          productId: obj.id,
+          name: obj.name,
+          boxes: 1,
+          units: 0,
+          unitsPerBox: obj.unitsPerBox,
+          costPerBox: obj.cost,
+          isBonus: false
+        });
+      }
+    }
+
+    saveState();
+    closeNewProductModal();
+    renderAll();
+    toast(existingIdx >= 0 ? "✅ Artículo actualizado." : `✅ Artículo "${obj.name}" creado y ordenado A-Z.`);
+  }
+
+  // MODAL DESGLOSE DE FACTURA
+  function openInvoiceDetail(idx) {
     const inv = state.invoices[idx];
     if (!inv) return;
     activeInvDetailIdx = idx;
     const bal = Math.max(0, num(inv.total, 0) - num(inv.paidAmt, 0));
-    document.getElementById("invDetailTitle").textContent = `📄 ${inv.provider} • Fact. #${inv.invoiceNumber}`;
+    document.getElementById("invDetailTitle").textContent = `📄 ${inv.provider} — Fact. #${inv.invoiceNumber || "S/N"}`;
     document.getElementById("invDetailMeta").textContent = `Fecha: ${inv.date} • Condición: ${inv.condition} • Total: ${fmtUsd(inv.total)} • Abonado: ${fmtUsd(inv.paidAmt)} • Saldo: ${fmtUsd(bal)}`;
-    document.getElementById("invDetailTbody").innerHTML = (inv.items || []).map(it => {
-      const c = calcDraftLine(it);
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    document.getElementById("invDetailTbody").innerHTML = items.length ? items.map(it => {
+      const upb = Math.max(1, num(it.unitsPerBox, 12));
+      const boxes = Math.max(0, num(it.boxes, 0));
+      const units = Math.max(0, num(it.units, 0));
+      const cost = it.isBonus ? 0 : Math.max(0, num(it.costPerBox, 0));
+      const sub = (boxes + units / upb) * cost;
       return `<tr>
-        <td><strong>${escHtml(it.name)}</strong><div class="muted">${c.upb} und/caja</div></td>
-        <td><strong>${c.boxes} cj ${c.units} u</strong></td>
-        <td>${c.isBonus ? '<span class="badge bonus">Bono $0.00</span>' : fmtUsd(c.costPerBox)}</td>
-        <td><strong style="color:${c.isBonus ? 'var(--green)' : 'var(--accent)'};">${c.isBonus ? "$0.00" : fmtUsd(c.subtotal)}</strong></td>
+        <td><strong>${escHtml(it.name || "Artículo")}</strong> ${it.isBonus ? '<span class="badge bonus">Bono $0.00</span>' : ""}</td>
+        <td>${boxes} cj + ${units} u <span class="muted">(${upb} u/cj)</span></td>
+        <td>${fmtUsd(cost)}</td>
+        <td><strong>${fmtUsd(sub)}</strong></td>
       </tr>`;
-    }).join("") + `
-      <tr style="background:#0e1522;">
-        <td colspan="3" style="text-align:right;"><strong>TOTAL GENERAL</strong></td>
-        <td><strong style="color:var(--green);font-size:15px;">${fmtUsd(inv.total)}</strong></td>
-      </tr>
-    `;
+    }).join("") : `<tr><td colspan="4" class="muted">Sin ítems detallados en esta factura.</td></tr>`;
     document.getElementById("invDetailFooter").innerHTML = `
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;">
-        <span>Total: <strong>${fmtUsd(inv.total)}</strong> (${fmtBs(inv.total)})</span>
-        <span>Abonado: <strong>${fmtUsd(inv.paidAmt)}</strong></span>
-        <span>Saldo Pendiente: <strong style="color:${bal > 0.005 ? 'var(--red)' : 'var(--green)'};">${fmtUsd(bal)}</strong></span>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>TOTAL GENERAL DE LA FACTURA</strong>
+        <strong style="font-size:17px;color:var(--accent);">${fmtUsd(inv.total)} (${fmtBs(inv.total)})</strong>
       </div>
     `;
-    document.getElementById("btnDeleteInvFromModal").classList.toggle("hidden", currentRole !== "owner");
     document.getElementById("invoiceDetailModal").classList.add("open");
   }
-
-  function closeInvDetail() {
-    activeInvDetailIdx = null;
+  function closeInvoiceDetail() {
     document.getElementById("invoiceDetailModal").classList.remove("open");
+    activeInvDetailIdx = null;
   }
 
   function requestDeleteInvoice(idx) {
-    if (currentRole !== "owner") return toast("Solo el Dueño puede eliminar facturas");
     const inv = state.invoices[idx];
     if (!inv) return;
     openConfirm(
-      "¿Eliminar esta factura?",
-      `Se eliminará <strong>${escHtml(inv.provider)} • Fact. #${escHtml(inv.invoiceNumber)}</strong> por <strong>${fmtUsd(inv.total)}</strong> y se actualizará el saldo CxP.`,
+      "🗑️ Eliminar Factura",
+      `¿Eliminar la factura #${inv.invoiceNumber || "S/N"} de ${inv.provider} por ${fmtUsd(inv.total)}? Se actualizará la lista de compras y CxP.`,
       () => {
-        closeInvDetail();
         state.invoices.splice(idx, 1);
         saveState();
+        closeInvoiceDetail();
         renderAll();
-        toast("Factura eliminada");
+        toast("🗑️ Factura eliminada.");
       }
     );
   }
 
-  // Escaneo IA con Gemini 3.5 Flash-Lite
-  function triggerScan(inputId) {
+  // ESCANEO IA CON GEMINI (gemini-3.5-flash-lite)
+  async function scanInvoiceImage(file) {
+    const status = document.getElementById("invoiceScanStatus");
+    if (!file) return;
     const apiKey = (safeStorage.get(GEMINI_API_KEY_STORAGE) || "").trim();
     if (!apiKey) {
-      toast("Configura primero tu API Key en 8. ⚙️ Parámetros");
-      if (currentRole === "owner") switchTab("parametros");
+      status.innerHTML = '<span style="color:var(--red);">❌ Configura primero tu API Key de Gemini en 8. ⚙️ Parámetros.</span>';
       return;
     }
-    document.getElementById(inputId).click();
-  }
-
-  async function handleScanFile(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const status = document.getElementById("invoiceScanStatus");
-    const apiKey = (safeStorage.get(GEMINI_API_KEY_STORAGE) || "").trim();
-    status.textContent = "⏳ Analizando factura con gemini-3.5-flash-lite...";
+    status.innerHTML = '<span style="color:var(--accent);">⏳ Leyendo factura con Gemini (gemini-3.5-flash-lite)...</span>';
     try {
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1473,125 +1580,124 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      const catalogRef = state.products.map(p => ({ id: p.id, name: p.name, unitsPerBox: p.unitsPerBox }));
-      const prompt = `Extrae los datos de esta factura en JSON puro sin bloques markdown: {"provider":"","invoiceNumber":"","date":"YYYY-MM-DD","items":[{"name":"","boxes":0,"units":0,"unitsPerBox":12,"costPerBox":0,"isBonus":false}]}. Catálogo de referencia: ${JSON.stringify(catalogRef)}.`;
+      const catalog = sortProductsAZ().map(p => ({ id: p.id, name: p.name, unitsPerBox: p.unitsPerBox }));
+      const prompt = `Extrae los datos de esta factura en formato JSON estricto sin markdown:
+{"provider":"","invoiceNumber":"","date":"YYYY-MM-DD","items":[{"name":"","boxes":0,"units":0,"costPerBox":0,"isBonus":false}]}
+Catálogo de referencia: ${JSON.stringify(catalog)}. Si un producto coincide usa su nombre; si es bonificación gratis marca isBonus:true y costPerBox:0.`;
+
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const resp = await fetch(url, {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } }] }]
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } }
+            ]
+          }]
         })
       });
-      const data = await resp.json();
-      if (!resp.ok || data.error) throw new Error((data.error && data.error.message) || ("HTTP " + resp.status));
-      const rawText = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
-      const parsed = JSON.parse(rawText.replace(/```json|```/g, "").trim());
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || ("HTTP " + res.status));
+      const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const jsonMatch = rawTxt.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("No se pudo interpretar el JSON de la factura.");
+      const parsed = JSON.parse(jsonMatch[0]);
+
       if (parsed.provider) document.getElementById("draftSupplier").value = parsed.provider;
       if (parsed.invoiceNumber) document.getElementById("draftInvNum").value = parsed.invoiceNumber;
       if (parsed.date) document.getElementById("draftDate").value = parsed.date;
-      if (Array.isArray(parsed.items)) {
+      if (Array.isArray(parsed.items) && parsed.items.length) {
         state.draftItems = parsed.items.map(it => {
-          const nm = String(it.name || "").toLowerCase();
-          const match = state.products.find(p => p.name.toLowerCase().includes(nm) || nm.includes(p.name.toLowerCase().split(" ")[0]));
-          const isBonus = Boolean(it.isBonus) || num(it.costPerBox, 0) <= 0;
+          const match = state.products.find(p => p.name.toLowerCase().includes(String(it.name || "").toLowerCase().trim()));
           return {
             productId: match ? match.id : "",
-            name: match ? match.name : String(it.name || "Artículo escaneado"),
+            name: match ? match.name : String(it.name || "Artículo detectado"),
             boxes: Math.max(0, num(it.boxes, 0)),
             units: Math.max(0, num(it.units, 0)),
-            unitsPerBox: Math.max(1, num(it.unitsPerBox, match ? match.unitsPerBox : 12)),
-            costPerBox: isBonus ? 0 : Math.max(0, num(it.costPerBox, 0)),
-            isBonus
+            unitsPerBox: match ? match.unitsPerBox : 12,
+            costPerBox: it.isBonus ? 0 : Math.max(0, num(it.costPerBox, 0)),
+            isBonus: Boolean(it.isBonus)
           };
         });
+        saveState();
+        renderDraftItems();
       }
-      saveState();
-      renderDraftBox();
-      status.textContent = "✅ Factura escaneada. Verifica subtotales y alertas de margen antes de procesar.";
-      toast("Borrador cargado con IA");
+      status.innerHTML = '<span style="color:var(--green);">✅ Factura leída con éxito. Si algún artículo no existe, usa "➕ Crear este artículo" en su fila.</span>';
     } catch (err) {
-      status.textContent = "❌ Error al leer la imagen: " + (err && err.message ? err.message : "verifica tu API Key");
+      status.innerHTML = `<span style="color:var(--red);">❌ Error al leer la imagen: ${escHtml(err.message || err)}</span>`;
     }
-    e.target.value = "";
   }
 
-  // WhatsApp
-  function shareWhatsApp(section) {
+  // WHATSAPP
+  function buildWhatsAppText(section) {
     const t = getTotals();
-    const text = `*Bodegón El Rincón del Ocho C.A.*\n📌 Reporte: ${section.toUpperCase()}\n📅 Fecha: ${todayStr()} | Corte Balance: ${state.balanceCutoff}\n💱 Tasa BCV: Bs. ${t.rate.toFixed(2)}\n💵 Ventas: ${fmtUsd(t.totalSalesUsd)} (${fmtBs(t.totalSalesUsd)})\n🛒 Compras: ${fmtUsd(t.totalPurchasesUsd)}\n🏦 Liquidez: ${fmtUsd(t.totalLiquidityUsd)}\n📦 Inventario: ${fmtUsd(t.invValueUsd)}\n📄 CxP Pendiente: ${fmtUsd(t.cxpPendingUsd)}\n🧾 Gastos: ${fmtUsd(t.totalExpensesUsd)} | 📉 Mermas: ${fmtUsd(t.totalMermasUsd)}\n—\nAutoría intelectual: ${AUTHOR_NAME}\nVersión ${APP_VERSION}`;
+    const header = `🍺 *Bodegón El Rincón del Ocho C.A.*\n📅 ${todayStr()} | Tasa BCV: Bs. ${num(state.bcvRate, 52).toFixed(2)}\n`;
+    const footer = `\n—\nAutoría intelectual: ${AUTHOR_NAME}\nVersión ${APP_VERSION}`;
+    if (section === "balance") {
+      return `${header}\n⚖️ *BALANCE GENERAL* (Corte: ${state.balanceCutoff})\n• Caja Neta: ${fmtUsd(t.cashNet)}\n• Inventario (Costo): ${fmtUsd(t.invCostVal)}\n• Activos Totales: ${fmtUsd(t.totalAssets)}\n• Pasivos CxP: ${fmtUsd(t.cxpPending)}\n• Patrimonio Neto: ${fmtUsd(t.netWorth)}${footer}`;
+    }
+    if (section === "inventario") {
+      const lines = sortProductsAZ().slice(0, 20).map(p => `• ${p.name}: ${p.boxes}cj + ${p.units}u | Costo ${fmtUsd(p.cost)} | PVP ${fmtUsd(p.price)}${isProductPending(p) ? " ⏳" : ""}`).join("\n");
+      return `${header}\n📦 *INVENTARIO* (${state.products.length} productos)\n${lines}${footer}`;
+    }
+    if (section === "compras") {
+      const lines = state.invoices.slice(0, 10).map(i => `• ${i.provider} #${i.invoiceNumber}: Total ${fmtUsd(i.total)} | Saldo ${fmtUsd(Math.max(0, num(i.total) - num(i.paidAmt)))}`).join("\n");
+      return `${header}\n🛒 *COMPRAS / CxP*\n• Total Compras: ${fmtUsd(t.purchasesTotal)}\n• Saldo CxP: ${fmtUsd(t.cxpPending)}\n${lines}${footer}`;
+    }
+    if (section === "cierre") {
+      return `${header}\n📅 *CIERRE SEMANAL*\n• Ventas: ${fmtUsd(t.salesUsd)}\n• Compras Pagadas: ${fmtUsd(t.purchasesPaid)}\n• Gastos: ${fmtUsd(t.expensesUsd)}\n• Mermas: ${fmtUsd(t.mermasUsd)}\n• CxP Pendiente: ${fmtUsd(t.cxpPending)}${footer}`;
+    }
+    return `${header}\n📊 *RESUMEN OPERATIVO*\n• Ventas: ${fmtUsd(t.salesUsd)} (${fmtBs(t.salesUsd)})\n• Inventario: ${fmtUsd(t.invCostVal)}\n• CxP Pendiente: ${fmtUsd(t.cxpPending)}\n• Gastos + Mermas: ${fmtUsd(t.expensesUsd + t.mermasUsd)}${footer}`;
+  }
+  function openWhatsApp(text) {
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   }
 
-  // Inicialización y Eventos
-  function init() {
-    loadState();
-    document.getElementById("draftDate").value = todayStr();
-    document.getElementById("expDate").value = todayStr();
-    renderPinDots();
-
-    // Teclado PIN táctil
-    document.getElementById("pinPad").addEventListener("click", (e) => {
+  // EVENTOS
+  function bindEvents() {
+    // Teclado PIN
+    document.getElementById("pinPad").addEventListener("click", e => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      if (btn.dataset.digit !== undefined) handlePinDigit(btn.dataset.digit);
-      else if (btn.id === "pinClearBtn") { pinBuffer = ""; renderPinDots(); }
-      else if (btn.id === "pinDelBtn") { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
+      if (btn.dataset.digit !== undefined) pushPinDigit(btn.dataset.digit);
+      else if (btn.id === "pinClearBtn") { pinBuffer = ""; updatePinDots(); document.getElementById("pinMsg").textContent = ""; }
+      else if (btn.id === "pinDelBtn") { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
     });
-
-    // Teclado físico en pantalla PIN
-    document.addEventListener("keydown", (e) => {
+    document.addEventListener("keydown", e => {
       if (document.getElementById("pinScreen").classList.contains("hidden")) return;
-      if (/^\d$/.test(e.key)) handlePinDigit(e.key);
-      else if (e.key === "Backspace") { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
-      else if (e.key === "Escape") { pinBuffer = ""; renderPinDots(); }
+      if (/^[0-9]$/.test(e.key)) pushPinDigit(e.key);
+      else if (e.key === "Backspace") { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+      else if (e.key === "Escape") { pinBuffer = ""; updatePinDots(); }
     });
-
-    // Restablecer PIN
     document.getElementById("pinResetBtn").addEventListener("click", () => {
-      openConfirm(
-        "🔑 Restablecer PIN",
-        "¿Volver a los PINs de fábrica (<strong>Dueño: 1234</strong> y <strong>Personal: 0000</strong>)?",
-        () => {
-          state.ownerPin = "1234";
-          state.staffPin = "0000";
-          saveState();
-          pinBuffer = "";
-          renderPinDots();
-          const msg = document.getElementById("pinMsg");
-          msg.style.color = "var(--green)";
-          msg.textContent = "PINs restablecidos a 1234 / 0000.";
-        }
-      );
+      openConfirm("🔑 Restablecer PIN", "¿Restablecer los PIN por defecto (Dueño: 1234 / Personal: 0000)?", () => {
+        state.ownerPin = "1234";
+        state.staffPin = "0000";
+        saveState();
+        toast("🔑 PIN restablecido (1234 / 0000).");
+      });
     });
 
-    // Confirm modal buttons
-    document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirm);
-    document.getElementById("btnConfirmOk").addEventListener("click", () => {
-      const fn = confirmCallback;
-      closeConfirm();
-      if (typeof fn === "function") fn();
-    });
-
-    // Bloquear y Navegación
-    document.getElementById("btnLockApp").addEventListener("click", lockApp);
-    document.getElementById("btnLockFromCfg").addEventListener("click", lockApp);
-
-    document.getElementById("navBar").addEventListener("click", (e) => {
+    // Navegación y Bloqueo
+    document.getElementById("navBar").addEventListener("click", e => {
       const btn = e.target.closest(".nav-btn");
       if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
     });
+    document.getElementById("btnLockApp").addEventListener("click", lockApp);
+    document.getElementById("btnLockFromCfg").addEventListener("click", lockApp);
 
-    // Delegación global WhatsApp y PDF
-    document.getElementById("appShell").addEventListener("click", (e) => {
+    // WhatsApp y PDF globales
+    document.addEventListener("click", e => {
       const waBtn = e.target.closest("[data-wa]");
-      if (waBtn) { shareWhatsApp(waBtn.dataset.wa); return; }
+      if (waBtn) { openWhatsApp(buildWhatsAppText(waBtn.dataset.wa)); return; }
       const prBtn = e.target.closest("[data-print]");
       if (prBtn) { window.print(); return; }
     });
 
     // Balance fecha de corte
-    document.getElementById("balanceCutoffDate").addEventListener("change", (e) => {
+    document.getElementById("balanceCutoffDate").addEventListener("change", e => {
       state.balanceCutoff = e.target.value || "2027-01-01";
       saveState();
       renderAll();
@@ -1604,133 +1710,37 @@
       renderAll();
     });
     document.getElementById("btnNewProduct").addEventListener("click", () => {
-      document.getElementById("prodModalTitle").textContent = "Nuevo Producto";
-      document.getElementById("pmId").value = "";
-      document.getElementById("pmName").value = "";
-      document.getElementById("pmCat").value = "Cervezas";
-      document.getElementById("pmBoxes").value = 0;
-      document.getElementById("pmUnits").value = 0;
-      document.getElementById("pmUpb").value = 12;
-      document.getElementById("pmMin").value = 2;
-      document.getElementById("pmCost").value = 0;
-      document.getElementById("pmPrice").value = 0;
-      document.getElementById("prodModal").classList.add("open");
+      openNewProductModal({ source: "inventario" });
     });
-
-    document.getElementById("invTbody").addEventListener("click", (e) => {
+    document.getElementById("invTbody").addEventListener("click", e => {
       const btn = e.target.closest("[data-edit-prod]");
       if (!btn) return;
-      const p = state.products.find(x => x.id === btn.dataset.editProd);
-      if (!p) return;
-      document.getElementById("prodModalTitle").textContent = "Editar Producto";
-      document.getElementById("pmId").value = p.id;
-      document.getElementById("pmName").value = p.name;
-      document.getElementById("pmCat").value = p.category;
-      document.getElementById("pmBoxes").value = p.boxes;
-      document.getElementById("pmUnits").value = p.units;
-      document.getElementById("pmUpb").value = p.unitsPerBox;
-      document.getElementById("pmMin").value = p.minBoxes;
-      document.getElementById("pmCost").value = p.cost;
-      document.getElementById("pmPrice").value = p.price;
-      document.getElementById("prodModal").classList.add("open");
+      openNewProductModal({ source: "inventario", editId: btn.dataset.editProd });
     });
 
-    const closeProdModal = () => document.getElementById("prodModal").classList.remove("open");
-    document.getElementById("btnCloseProdModal").addEventListener("click", closeProdModal);
-    document.getElementById("btnCancelProdModal").addEventListener("click", closeProdModal);
-    document.getElementById("btnSaveProdModal").addEventListener("click", () => {
-      const name = (document.getElementById("pmName").value || "").trim();
-      if (!name) return toast("Ingresa el nombre del producto");
-      const id = document.getElementById("pmId").value;
-      const obj = {
-        id: id || ("p_" + Date.now()),
-        name,
-        category: document.getElementById("pmCat").value,
-        boxes: Math.max(0, num(document.getElementById("pmBoxes").value, 0)),
-        units: Math.max(0, num(document.getElementById("pmUnits").value, 0)),
-        unitsPerBox: Math.max(1, num(document.getElementById("pmUpb").value, 12)),
-        minBoxes: Math.max(0, num(document.getElementById("pmMin").value, 2)),
-        cost: Math.max(0, num(document.getElementById("pmCost").value, 0)),
-        price: Math.max(0, num(document.getElementById("pmPrice").value, 0))
-      };
-      if (id) {
-        const idx = state.products.findIndex(x => x.id === id);
-        if (idx >= 0) state.products[idx] = obj;
-      } else {
-        state.products.push(obj);
-      }
-      closeProdModal();
-      saveState();
-      renderAll();
-      toast("Producto guardado");
+    // Modal #newProductModal
+    document.getElementById("btnCloseProdModal").addEventListener("click", closeNewProductModal);
+    document.getElementById("btnCancelProdModal").addEventListener("click", closeNewProductModal);
+    document.getElementById("newProductModal").addEventListener("click", e => {
+      if (e.target.id === "newProductModal") closeNewProductModal();
     });
+    document.getElementById("pmCost").addEventListener("input", updateProdModalMargin);
+    document.getElementById("pmPrice").addEventListener("input", updateProdModalMargin);
+    document.getElementById("pmUpb").addEventListener("input", updateProdModalMargin);
+    document.getElementById("btnSaveProdModal").addEventListener("click", saveProductFromModal);
 
-    // Compras: Facturas Procesadas
-    document.getElementById("invoicesList").addEventListener("click", (e) => {
-      const delBtn = e.target.closest("[data-del-inv]");
-      if (delBtn) { e.stopPropagation(); requestDeleteInvoice(Number(delBtn.dataset.delInv)); return; }
-      const abBtn = e.target.closest("[data-abono-inv]");
-      if (abBtn) {
-        e.stopPropagation();
-        const idx = Number(abBtn.dataset.abonoInv);
-        const inv = state.invoices[idx];
-        if (!inv) return;
-        activeAbonoIdx = idx;
-        const bal = Math.max(0, num(inv.total, 0) - num(inv.paidAmt, 0));
-        document.getElementById("abonoInfo").textContent = `${inv.provider} • Fact. #${inv.invoiceNumber} • Saldo: ${fmtUsd(bal)}`;
-        document.getElementById("abonoAmtInput").value = bal.toFixed(2);
-        document.getElementById("abonoModal").classList.add("open");
-        return;
-      }
-      const openBtn = e.target.closest("[data-open-inv-btn]") || e.target.closest("[data-open-inv]");
-      if (openBtn) {
-        const idx = Number(openBtn.dataset.openInvBtn !== undefined ? openBtn.dataset.openInvBtn : openBtn.dataset.openInv);
-        openInvDetail(idx);
-      }
-    });
-
-    // Modal Abono
-    const closeAbono = () => { activeAbonoIdx = null; document.getElementById("abonoModal").classList.remove("open"); };
-    document.getElementById("btnCloseAbono").addEventListener("click", closeAbono);
-    document.getElementById("btnCancelAbono").addEventListener("click", closeAbono);
-    document.getElementById("btnConfirmAbono").addEventListener("click", () => {
-      if (activeAbonoIdx === null) return;
-      const inv = state.invoices[activeAbonoIdx];
-      const amt = Math.max(0, num(document.getElementById("abonoAmtInput").value, 0));
-      if (amt <= 0) return toast("Ingresa un monto válido");
-      inv.paidAmt = Math.min(num(inv.total, 0), num(inv.paidAmt, 0) + amt);
-      closeAbono();
-      saveState();
-      renderAll();
-      toast("Abono registrado");
-    });
-
-    // Modal Desglose
-    document.getElementById("btnCloseInvDetail").addEventListener("click", closeInvDetail);
-    document.getElementById("btnCloseInvDetailBottom").addEventListener("click", closeInvDetail);
-    document.getElementById("invoiceDetailModal").addEventListener("click", (e) => {
-      if (e.target === e.currentTarget) closeInvDetail();
-    });
-    document.getElementById("btnDeleteInvFromModal").addEventListener("click", () => {
-      if (activeInvDetailIdx !== null) requestDeleteInvoice(activeInvDetailIdx);
-    });
-    document.getElementById("btnWaInvFromModal").addEventListener("click", () => {
-      if (activeInvDetailIdx === null) return;
-      const inv = state.invoices[activeInvDetailIdx];
-      const lines = (inv.items || []).map(it => {
-        const c = calcDraftLine(it);
-        return `• ${it.name}: ${c.boxes}cj ${c.units}u — ${c.isBonus ? "Bono $0.00" : fmtUsd(c.subtotal)}`;
-      }).join("\n");
-      const text = `*Bodegón El Rincón del Ocho C.A.*\n📄 Factura #${inv.invoiceNumber} — ${inv.provider}\nFecha: ${inv.date}\n${lines}\nTotal: ${fmtUsd(inv.total)} | Abonado: ${fmtUsd(inv.paidAmt)}\n—\nAutoría intelectual: ${AUTHOR_NAME}\nVersión ${APP_VERSION}`;
-      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-    });
+    // Compras: Escáner IA
+    document.getElementById("btnScanCamera").addEventListener("click", () => document.getElementById("invoiceCamInput").click());
+    document.getElementById("btnScanGallery").addEventListener("click", () => document.getElementById("invoiceImgInput").click());
+    document.getElementById("invoiceCamInput").addEventListener("change", e => { scanInvoiceImage(e.target.files[0]); e.target.value = ""; });
+    document.getElementById("invoiceImgInput").addEventListener("change", e => { scanInvoiceImage(e.target.files[0]); e.target.value = ""; });
 
     // Compras: Borrador
     function addDraftRow(isBonus) {
-      const first = sortProductsAZ(state.products)[0];
+      const first = sortProductsAZ()[0];
       state.draftItems.push({
         productId: first ? first.id : "",
-        name: first ? first.name : (isBonus ? "Bonificación" : "Nuevo artículo"),
+        name: first ? first.name : "Artículo nuevo",
         boxes: 1,
         units: 0,
         unitsPerBox: first ? first.unitsPerBox : 12,
@@ -1738,195 +1748,265 @@
         isBonus: Boolean(isBonus)
       });
       saveState();
-      renderDraftBox();
+      renderDraftItems();
     }
     document.getElementById("btnAddDraftLine").addEventListener("click", () => addDraftRow(false));
     document.getElementById("btnAddBonusLine").addEventListener("click", () => addDraftRow(true));
+    document.getElementById("btnCreateProdFromCompras").addEventListener("click", () => {
+      openNewProductModal({ source: "compras" });
+    });
+    document.getElementById("btnClearDraft").addEventListener("click", () => {
+      state.draftItems = [];
+      saveState();
+      renderDraftItems();
+      toast("🗑️ Borrador limpiado.");
+    });
 
-    document.getElementById("draftItemsBox").addEventListener("change", (e) => {
-      const sel = e.target.closest("select[data-draft-sel]");
-      if (sel) {
-        const idx = Number(sel.dataset.draftSel);
-        const p = state.products.find(x => x.id === sel.value);
-        if (p && state.draftItems[idx]) {
-          state.draftItems[idx].productId = p.id;
-          state.draftItems[idx].name = p.name;
-          state.draftItems[idx].unitsPerBox = p.unitsPerBox;
-          if (!state.draftItems[idx].isBonus) state.draftItems[idx].costPerBox = p.cost;
-        } else if (state.draftItems[idx]) {
-          state.draftItems[idx].productId = "";
-        }
+    document.getElementById("draftItemsBox").addEventListener("click", e => {
+      const del = e.target.closest("[data-del-draft]");
+      if (del) {
+        state.draftItems.splice(Number(del.dataset.delDraft), 1);
         saveState();
-        renderDraftBox();
+        renderDraftItems();
         return;
       }
-      const chk = e.target.closest("input[data-draft-bonus]");
-      if (chk) {
-        const idx = Number(chk.dataset.draftBonus);
-        if (state.draftItems[idx]) {
-          state.draftItems[idx].isBonus = chk.checked;
-          if (chk.checked) state.draftItems[idx].costPerBox = 0;
-          saveState();
-          renderDraftBox();
-        }
+      const newRowBtn = e.target.closest("[data-new-prod-row]");
+      if (newRowBtn) {
+        const idx = Number(newRowBtn.dataset.newProdRow);
+        const it = state.draftItems[idx];
+        openNewProductModal({
+          source: "draftRow",
+          draftIdx: idx,
+          prefillName: it && !it.productId ? it.name : "",
+          prefillCost: it ? it.costPerBox : 0,
+          prefillUpb: it ? it.unitsPerBox : 24
+        });
+        return;
+      }
+      const unmatchedBtn = e.target.closest("[data-create-unmatched]");
+      if (unmatchedBtn) {
+        const idx = Number(unmatchedBtn.dataset.createUnmatched);
+        const it = state.draftItems[idx];
+        openNewProductModal({
+          source: "draftRow",
+          draftIdx: idx,
+          prefillName: it ? it.name : "",
+          prefillCost: it ? it.costPerBox : 0,
+          prefillUpb: it ? it.unitsPerBox : 24
+        });
       }
     });
 
-    document.getElementById("draftItemsBox").addEventListener("input", (e) => {
-      const inp = e.target.closest("input[data-draft-field]");
-      if (!inp) return;
-      const idx = Number(inp.dataset.idx);
-      const field = inp.dataset.draftField;
-      if (!state.draftItems[idx]) return;
-      state.draftItems[idx][field] = field === "name" ? inp.value : Math.max(field === "unitsPerBox" ? 1 : 0, num(inp.value, 0));
-      updateDraftLive(idx);
-    });
-
-    document.getElementById("draftItemsBox").addEventListener("click", (e) => {
-      const del = e.target.closest("[data-draft-del]");
-      if (!del) return;
-      state.draftItems.splice(Number(del.dataset.draftDel), 1);
+    document.getElementById("draftItemsBox").addEventListener("change", e => {
+      const el = e.target.closest("[data-draft-field]");
+      if (!el) return;
+      const idx = Number(el.dataset.idx);
+      const field = el.dataset.draftField;
+      const it = state.draftItems[idx];
+      if (!it) return;
+      if (field === "productId") {
+        it.productId = el.value;
+        const p = state.products.find(x => x.id === el.value);
+        if (p) {
+          it.name = p.name;
+          it.unitsPerBox = p.unitsPerBox;
+          if (!it.isBonus) it.costPerBox = p.cost;
+        }
+      } else {
+        it[field] = Math.max(0, num(el.value, 0));
+      }
       saveState();
-      renderDraftBox();
-    });
-
-    document.getElementById("btnClearDraft").addEventListener("click", () => {
-      openConfirm("🗑️ Limpiar Borrador", "¿Vaciar todas las líneas del borrador actual?", () => {
-        state.draftItems = [];
-        saveState();
-        renderDraftBox();
-        toast("Borrador limpiado");
-      });
+      renderDraftItems();
     });
 
     document.getElementById("btnCommitInvoice").addEventListener("click", () => {
-      if (!state.draftItems.length) return toast("Agrega al menos una línea al borrador");
-      const provider = (document.getElementById("draftSupplier").value || "").trim();
-      if (!provider) return toast("Ingresa el nombre del proveedor");
-      const invoiceNumber = (document.getElementById("draftInvNum").value || String(Math.floor(1000 + Math.random() * 9000))).trim();
+      if (!state.draftItems.length) { toast("⚠️ Agrega al menos un renglón al borrador."); return; }
+      const provider = document.getElementById("draftSupplier").value.trim() || "Proveedor General";
+      const invNum = document.getElementById("draftInvNum").value.trim() || String(Date.now()).slice(-6);
       const date = document.getElementById("draftDate").value || todayStr();
       const condition = document.getElementById("draftCondition").value;
-      const total = Number(state.draftItems.reduce((s, it) => s + calcDraftLine(it).subtotal, 0).toFixed(2));
-      const initPaid = Math.max(0, num(document.getElementById("draftInitialPaid").value, 0));
-      const paidAmt = condition === "Contado" ? total : Math.min(total, initPaid);
+      const total = state.draftItems.reduce((s, it) => s + calcDraftLine(it).subtotal, 0);
+      const paidAmt = condition === "Contado" ? total : Math.min(total, Math.max(0, num(document.getElementById("draftInitialPaid").value, 0)));
 
-      state.invoices.unshift({
-        id: "inv_" + Date.now(),
-        provider, invoiceNumber, date, condition, total, paidAmt, carriedOver: false,
-        items: state.draftItems.map(it => Object.assign({}, it))
-      });
-
+      // Actualizar inventario y último costo
       state.draftItems.forEach(it => {
-        const prod = state.products.find(p => p.id === it.productId);
-        if (prod) {
-          prod.boxes = num(prod.boxes, 0) + num(it.boxes, 0);
-          prod.units = num(prod.units, 0) + num(it.units, 0);
-          if (!it.isBonus && num(it.costPerBox, 0) > 0) prod.cost = num(it.costPerBox, 0);
+        const p = state.products.find(x => x.id === it.productId);
+        if (p) {
+          p.boxes = num(p.boxes, 0) + num(it.boxes, 0);
+          p.units = num(p.units, 0) + num(it.units, 0);
+          if (!it.isBonus && num(it.costPerBox, 0) > 0) p.cost = num(it.costPerBox, 0);
         }
       });
 
+      state.invoices.unshift({
+        id: "inv_" + Date.now(),
+        provider,
+        invoiceNumber: invNum,
+        date,
+        condition,
+        total,
+        paidAmt,
+        carriedOver: false,
+        items: JSON.parse(JSON.stringify(state.draftItems))
+      });
       state.draftItems = [];
       document.getElementById("draftSupplier").value = "";
       document.getElementById("draftInvNum").value = "";
-      document.getElementById("draftInitialPaid").value = 0;
+      document.getElementById("draftInitialPaid").value = "0";
       saveState();
       renderAll();
-      toast("Factura procesada y stock actualizado");
+      toast("✅ Factura procesada e inventario actualizado.");
     });
 
-    // Escaneo IA
-    document.getElementById("btnScanCamera").addEventListener("click", () => triggerScan("invoiceCamInput"));
-    document.getElementById("btnScanGallery").addEventListener("click", () => triggerScan("invoiceImgInput"));
-    document.getElementById("invoiceCamInput").addEventListener("change", handleScanFile);
-    document.getElementById("invoiceImgInput").addEventListener("change", handleScanFile);
+    // Facturas procesadas: Ver desglose, Abonar, Eliminar
+    document.getElementById("invoicesList").addEventListener("click", e => {
+      const delBtn = e.target.closest("[data-del-inv]");
+      if (delBtn) { e.stopPropagation(); requestDeleteInvoice(Number(delBtn.dataset.delInv)); return; }
+      const abonoBtn = e.target.closest("[data-abono-inv]");
+      if (abonoBtn) {
+        e.stopPropagation();
+        activeAbonoIdx = Number(abonoBtn.dataset.abonoInv);
+        const inv = state.invoices[activeAbonoIdx];
+        const bal = Math.max(0, num(inv.total, 0) - num(inv.paidAmt, 0));
+        document.getElementById("abonoInfo").textContent = `${inv.provider} • Fact. #${inv.invoiceNumber} • Saldo pendiente: ${fmtUsd(bal)}`;
+        document.getElementById("abonoAmtInput").value = bal.toFixed(2);
+        document.getElementById("abonoModal").classList.add("open");
+        return;
+      }
+      const viewBtn = e.target.closest("[data-view-inv]");
+      if (viewBtn) { e.stopPropagation(); openInvoiceDetail(Number(viewBtn.dataset.viewInv)); return; }
+      const card = e.target.closest("[data-open-inv]");
+      if (card) openInvoiceDetail(Number(card.dataset.openInv));
+    });
+
+    // Modal Desglose
+    document.getElementById("btnCloseInvDetail").addEventListener("click", closeInvoiceDetail);
+    document.getElementById("btnCloseInvDetailBottom").addEventListener("click", closeInvoiceDetail);
+    document.getElementById("invoiceDetailModal").addEventListener("click", e => {
+      if (e.target.id === "invoiceDetailModal") closeInvoiceDetail();
+    });
+    document.getElementById("btnDeleteInvFromModal").addEventListener("click", () => {
+      if (activeInvDetailIdx !== null) requestDeleteInvoice(activeInvDetailIdx);
+    });
+    document.getElementById("btnWaInvFromModal").addEventListener("click", () => {
+      if (activeInvDetailIdx === null) return;
+      const inv = state.invoices[activeInvDetailIdx];
+      const lines = (inv.items || []).map(it => `• ${it.name}: ${it.boxes}cj + ${it.units}u @ ${fmtUsd(it.costPerBox)}`).join("\n");
+      openWhatsApp(`🍺 *Bodegón El Rincón del Ocho C.A.*\n📄 *Factura #${inv.invoiceNumber}* (${inv.provider})\nFecha: ${inv.date}\n${lines}\n*Total: ${fmtUsd(inv.total)}*\n\nAutoría intelectual: ${AUTHOR_NAME}\nVersión ${APP_VERSION}`);
+    });
+
+    // Modal Abono
+    document.getElementById("btnCloseAbono").addEventListener("click", () => document.getElementById("abonoModal").classList.remove("open"));
+    document.getElementById("btnCancelAbono").addEventListener("click", () => document.getElementById("abonoModal").classList.remove("open"));
+    document.getElementById("btnConfirmAbono").addEventListener("click", () => {
+      const inv = state.invoices[activeAbonoIdx];
+      const amt = Math.max(0, num(document.getElementById("abonoAmtInput").value, 0));
+      if (!inv || amt <= 0) { toast("⚠️ Ingresa un monto válido."); return; }
+      inv.paidAmt = Math.min(num(inv.total, 0), num(inv.paidAmt, 0) + amt);
+      saveState();
+      document.getElementById("abonoModal").classList.remove("open");
+      renderAll();
+      toast("💵 Abono registrado.");
+    });
 
     // Mermas
     document.getElementById("btnAddMerma").addEventListener("click", () => {
-      const p = state.products.find(x => x.id === document.getElementById("mermaProdSel").value);
-      if (!p) return toast("Selecciona un producto");
+      const pid = document.getElementById("mermaProdSel").value;
+      const p = state.products.find(x => x.id === pid);
+      if (!p) { toast("⚠️ Selecciona un producto."); return; }
       const boxes = Math.max(0, num(document.getElementById("mermaBoxes").value, 0));
       const units = Math.max(0, num(document.getElementById("mermaUnits").value, 0));
-      if (boxes + units <= 0) return toast("Indica cajas o unidades");
-      const upb = Math.max(1, num(p.unitsPerBox, 1));
-      const costUsd = (boxes + units / upb) * num(p.cost, 0);
+      if (boxes === 0 && units === 0) { toast("⚠️ Indica cajas o unidades."); return; }
+      const eq = boxes + (units / Math.max(1, p.unitsPerBox));
+      const costUsd = eq * num(p.cost, 0);
       p.boxes = Math.max(0, num(p.boxes, 0) - boxes);
       p.units = Math.max(0, num(p.units, 0) - units);
       state.mermas.unshift({
-        id: "m_" + Date.now(), name: p.name, boxes, units,
+        id: "m_" + Date.now(),
+        date: todayStr(),
+        productId: p.id,
+        productName: p.name,
+        boxes, units,
         reason: document.getElementById("mermaReason").value,
-        costUsd, date: todayStr()
+        costUsd
       });
       saveState();
       renderAll();
-      toast("Merma registrada y descontada");
-    });
-    document.getElementById("mermasList").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-merma]");
-      if (!btn || currentRole !== "owner") return;
-      state.mermas.splice(Number(btn.dataset.delMerma), 1);
-      saveState(); renderAll(); toast("Merma eliminada");
+      toast("📉 Merma registrada.");
     });
 
     // Caja
     document.getElementById("btnAddSale").addEventListener("click", () => {
       const method = document.getElementById("saleMethod").value;
-      const origAmount = Math.max(0, num(document.getElementById("saleAmount").value, 0));
-      if (origAmount <= 0) return toast("Ingresa un monto válido");
-      const desc = (document.getElementById("saleDesc").value || "Venta diaria").trim();
+      const amt = Math.max(0, num(document.getElementById("saleAmount").value, 0));
+      if (amt <= 0) { toast("⚠️ Ingresa un monto mayor a 0."); return; }
       const isBs = method.indexOf("Bs") !== -1;
-      const usdAmount = isBs ? (origAmount / Math.max(0.01, num(state.bcvRate, 52))) : origAmount;
+      const usdAmount = isBs ? amt / Math.max(0.01, state.bcvRate) : amt;
       state.sales.unshift({
-        id: "s_" + Date.now(), date: todayStr(), method, desc,
-        origAmount, currency: isBs ? "BS" : "USD", usdAmount
+        id: "s_" + Date.now(),
+        date: todayStr(),
+        method,
+        desc: document.getElementById("saleDesc").value.trim() || "Venta mostrador",
+        origAmount: amt,
+        currency: isBs ? "BS" : "USD",
+        usdAmount
       });
       document.getElementById("saleAmount").value = "";
       document.getElementById("saleDesc").value = "";
-      saveState(); renderAll(); toast("Ingreso registrado en Caja");
+      saveState();
+      renderAll();
+      toast("💵 Ingreso registrado.");
     });
-    document.getElementById("salesTbody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-sale]");
-      if (!btn || currentRole !== "owner") return;
-      state.sales.splice(Number(btn.dataset.delSale), 1);
-      saveState(); renderAll(); toast("Movimiento eliminado");
+    document.getElementById("salesTbody").addEventListener("click", e => {
+      const b = e.target.closest("[data-del-sale]");
+      if (!b) return;
+      state.sales.splice(Number(b.dataset.delSale), 1);
+      saveState();
+      renderAll();
     });
 
     // Gastos
     document.getElementById("btnAddExpense").addEventListener("click", () => {
       const amt = Math.max(0, num(document.getElementById("expAmount").value, 0));
-      if (amt <= 0) return toast("Ingresa un monto válido");
+      if (amt <= 0) { toast("⚠️ Ingresa un monto válido."); return; }
       const curr = document.getElementById("expCurr").value;
-      const usdAmount = curr === "BS" ? (amt / Math.max(0.01, num(state.bcvRate, 52))) : amt;
+      const usdAmount = curr === "BS" ? amt / Math.max(0.01, state.bcvRate) : amt;
       state.expenses.unshift({
         id: "e_" + Date.now(),
         date: document.getElementById("expDate").value || todayStr(),
         category: document.getElementById("expCat").value,
-        desc: (document.getElementById("expDesc").value || "Gasto operativo").trim(),
+        desc: document.getElementById("expDesc").value.trim() || "Gasto operativo",
         method: document.getElementById("expMethod").value,
         usdAmount
       });
       document.getElementById("expAmount").value = "";
       document.getElementById("expDesc").value = "";
-      saveState(); renderAll(); toast("Gasto registrado");
+      saveState();
+      renderAll();
+      toast("💸 Gasto registrado.");
     });
-    document.getElementById("expensesTbody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-exp]");
-      if (!btn || currentRole !== "owner") return;
-      state.expenses.splice(Number(btn.dataset.delExp), 1);
-      saveState(); renderAll(); toast("Gasto eliminado");
+    document.getElementById("expensesTbody").addEventListener("click", e => {
+      const b = e.target.closest("[data-del-exp]");
+      if (!b) return;
+      state.expenses.splice(Number(b.dataset.delExp), 1);
+      saveState();
+      renderAll();
     });
 
     // Parámetros
     document.getElementById("btnSaveBcv").addEventListener("click", () => {
-      state.bcvRate = Math.max(0.01, num(document.getElementById("cfgBcvRate").value, 52));
-      saveState(); renderAll(); toast("Tasa BCV actualizada");
+      const r = num(document.getElementById("cfgBcvRate").value, 0);
+      if (r <= 0) { toast("⚠️ Tasa inválida."); return; }
+      state.bcvRate = r;
+      saveState();
+      renderAll();
+      toast("💾 Tasa BCV actualizada.");
     });
-    document.getElementById("cfgGeminiKey").addEventListener("input", (e) => {
-      const val = (e.target.value || "").trim();
-      if (val) safeStorage.set(GEMINI_API_KEY_STORAGE, val);
+    document.getElementById("cfgGeminiKey").addEventListener("input", e => {
+      const v = e.target.value.trim();
+      if (v) safeStorage.set(GEMINI_API_KEY_STORAGE, v);
       else safeStorage.remove(GEMINI_API_KEY_STORAGE);
-      document.getElementById("cfgGeminiStatus").innerHTML = val
-        ? '<span class="badge paid">✅ Guardada localmente</span>'
-        : '<span class="badge partial">⚠️ Sin API Key configurada</span>';
+      renderAll();
     });
     document.getElementById("btnToggleKeyVis").addEventListener("click", () => {
       const inp = document.getElementById("cfgGeminiKey");
@@ -1935,87 +2015,113 @@
     document.getElementById("btnClearApiKey").addEventListener("click", () => {
       safeStorage.remove(GEMINI_API_KEY_STORAGE);
       document.getElementById("cfgGeminiKey").value = "";
-      renderAll(); toast("API Key eliminada");
+      renderAll();
+      toast("🗑️ API Key eliminada.");
     });
     document.getElementById("btnSavePins").addEventListener("click", () => {
-      const op = (document.getElementById("cfgOwnerPin").value || "").trim();
-      const sp = (document.getElementById("cfgStaffPin").value || "").trim();
-      if (op && !/^\d{4}$/.test(op)) return toast("PIN Dueño debe tener 4 dígitos");
-      if (sp && !/^\d{4}$/.test(sp)) return toast("PIN Personal debe tener 4 dígitos");
+      const op = document.getElementById("cfgOwnerPin").value.trim();
+      const sp = document.getElementById("cfgStaffPin").value.trim();
+      if (op && !/^\d{4}$/.test(op)) { toast("⚠️ El PIN de Dueño debe tener 4 dígitos."); return; }
+      if (sp && !/^\d{4}$/.test(sp)) { toast("⚠️ El PIN de Personal debe tener 4 dígitos."); return; }
       if (op) state.ownerPin = op;
       if (sp) state.staffPin = sp;
       document.getElementById("cfgOwnerPin").value = "";
       document.getElementById("cfgStaffPin").value = "";
-      saveState(); toast("PINs actualizados");
+      saveState();
+      toast("🔐 PINs actualizados.");
     });
     document.getElementById("btnExportJson").addEventListener("click", () => {
-      const payload = Object.assign({
+      const payload = {
+        app: "Bodegón El Rincón del Ocho C.A. — Gestión Operativa Integral",
         author: AUTHOR_NAME,
         version: APP_VERSION,
-        exportedAt: new Date().toISOString()
-      }, state);
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `bodegon_respaldo_v${APP_VERSION}_${todayStr()}.json`;
+      a.download = `bodegon_rincon_v${APP_VERSION}_${todayStr()}.json`;
       a.click();
-      toast("Respaldo JSON exportado");
+      toast("⬇️ Respaldo JSON exportado.");
     });
     document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("importJsonInput").click());
-    document.getElementById("importJsonInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+    document.getElementById("importJsonInput").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result));
-          openConfirm("⬆️ Importar Respaldo JSON", "¿Sobrescribir los datos actuales con este archivo JSON?", () => {
-            state = normalizeState(parsed);
-            saveState(); renderAll(); toast("Respaldo JSON restaurado");
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const next = normalizeState(parsed.data || parsed);
+          openConfirm("⬆️ Importar Respaldo JSON", "¿Reemplazar los datos actuales con el archivo seleccionado?", () => {
+            state = next;
+            saveState();
+            renderAll();
+            toast("✅ Respaldo importado.");
           });
-        } catch (err) { toast("Archivo JSON inválido"); }
+        } catch (err) {
+          toast("❌ Archivo JSON inválido.");
+        }
       };
-      reader.readAsText(file);
+      reader.readAsText(f);
       e.target.value = "";
     });
     document.getElementById("btnRestoreDemo").addEventListener("click", () => {
-      openConfirm("🔄 Restaurar Datos de Ejemplo", "¿Restaurar el catálogo y facturas de ejemplo?", () => {
+      openConfirm("🔄 Restaurar Datos de Ejemplo", "¿Restaurar el estado de demostración inicial?", () => {
         state = createDefaultState();
-        saveState(); renderAll(); toast("Datos de ejemplo restaurados");
+        saveState();
+        renderAll();
+        toast("🔄 Datos de ejemplo restaurados.");
       });
     });
     document.getElementById("btnEmptyData").addEventListener("click", () => {
-      openConfirm("🧹 Vaciar Datos", "¿Dejar la aplicación en cero (conservando tus PINs)?", () => {
+      openConfirm("🧹 Vaciar Datos", "¿Vaciar productos, facturas, ventas, gastos y mermas para iniciar desde cero?", () => {
         state = createEmptyState();
-        saveState(); renderAll(); toast("Datos vaciados");
+        saveState();
+        renderAll();
+        toast("🧹 Datos vaciados.");
       });
     });
 
     // Cierre Semanal
     document.getElementById("btnRunClosure").addEventListener("click", () => {
-      openConfirm(
-        "🔒 Ejecutar Cierre Semanal",
-        "Se archivará el resumen de la semana, se marcarán las facturas impagas como <strong>Arrastre: Semana anterior</strong> y se reiniciarán ventas, gastos y mermas para el nuevo período.",
-        () => {
-          const t = getTotals();
-          state.closures.unshift({
-            date: todayStr(),
-            sales: t.totalSalesUsd,
-            purchases: t.totalPurchasesUsd,
-            expenses: t.totalExpensesUsd,
-            mermas: t.totalMermasUsd,
-            net: t.totalSalesUsd - t.totalExpensesUsd - t.totalMermasUsd
-          });
-          state.invoices = state.invoices
-            .filter(i => (num(i.total, 0) - num(i.paidAmt, 0)) > 0.005)
-            .map(i => Object.assign({}, i, { carriedOver: true }));
-          state.sales = [];
-          state.expenses = [];
-          state.mermas = [];
-          saveState(); renderAll(); toast("Cierre semanal ejecutado");
-        }
-      );
+      const t = getTotals();
+      const unpaid = state.invoices.filter(i => num(i.total, 0) - num(i.paidAmt, 0) > 0.009);
+      openConfirm("🔒 Ejecutar Cierre Semanal", `Se archivará la semana actual y se arrastrarán ${unpaid.length} factura(s) impagas (${fmtUsd(t.cxpPending)}). ¿Continuar?`, () => {
+        state.closures.unshift({
+          date: todayStr(),
+          sales: t.salesUsd,
+          expenses: t.expensesUsd + t.mermasUsd,
+          net: t.salesUsd - t.expensesUsd - t.mermasUsd - t.purchasesPaid,
+          carriedCount: unpaid.length,
+          carriedCxP: t.cxpPending
+        });
+        state.invoices = unpaid.map(i => Object.assign({}, i, { carriedOver: true }));
+        state.sales = [];
+        state.expenses = [];
+        state.mermas = [];
+        saveState();
+        renderAll();
+        toast("🔒 Cierre semanal completado.");
+      });
     });
+
+    // Modal Confirmación
+    document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirm);
+    document.getElementById("btnConfirmOk").addEventListener("click", () => {
+      const cb = confirmCallback;
+      closeConfirm();
+      if (typeof cb === "function") cb();
+    });
+  }
+
+  function init() {
+    loadState();
+    document.getElementById("draftDate").value = todayStr();
+    document.getElementById("expDate").value = todayStr();
+    bindEvents();
+    updatePinDots();
   }
 
   if (document.readyState === "loading") {
