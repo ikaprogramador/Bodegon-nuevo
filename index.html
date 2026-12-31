@@ -377,7 +377,14 @@
     </div>
 
     <div class="card">
-      <h2 class="card-title">🛒 Nueva Factura / Borrador (Cajas + Unidades)</h2>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <h2 class="card-title" style="margin:0;">🛒 Nueva Factura / Borrador (Cajas + Unidades)</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn primary sm" id="btnScanInvoice">📷 Capturar / Subir Factura (IA)</button>
+          <input type="file" id="invoiceImgInput" accept="image/*" capture="environment" class="hidden">
+        </div>
+      </div>
+      <div id="invoiceScanStatus" class="muted" style="margin-bottom:10px;"></div>
       <div class="grid-2" style="margin-bottom:10px;">
         <div><label>Proveedor</label><input type="text" id="draftSupplier" placeholder="Ej: Polar Distribuidora"></div>
         <div><label>N° Factura</label><input type="text" id="draftInvNum" placeholder="Ej: 100043523"></div>
@@ -496,6 +503,11 @@
             <option value="1.15">Grande (115%)</option>
             <option value="1.3">Extra Grande (130%)</option>
           </select>
+        </div>
+        <div style="grid-column:1 / -1;">
+          <label>API Key de Gemini (solo local en este dispositivo)</label>
+          <input type="password" id="cfgGeminiKey" placeholder="Pega aquí tu clave de Google AI Studio (AIza...)" autocomplete="off">
+          <div class="muted" style="font-size:11px;margin-top:4px;">Se guarda únicamente en localStorage de este navegador/teléfono y nunca se incluye al exportar respaldos JSON.</div>
         </div>
       </div>
       <button type="button" class="btn primary" id="btnSaveCfg" style="margin-top:10px;">Guardar Parámetros</button>
@@ -624,6 +636,7 @@
   "use strict";
 
   const STORAGE_KEY = "bodegon_rincon_v12_usd_state";
+  const GEMINI_KEY_STORAGE = "bodegon_rincon_gemini_api_key";
   const DEFAULT_CATEGORIES = [
     "Aguardientes", "Anisados", "Brandies y Coñacs", "Cerveza", "Cerveza Lata",
     "Cigarrillos", "Confites", "Cremas y Licores Dulces", "Hielo", "Licores Secos",
@@ -1297,6 +1310,8 @@
     document.getElementById("cfgCapital").value = state.capitalInvested || 6000;
     document.getElementById("cfgWacc").value = state.waccPct || 24;
     document.getElementById("cfgFontScale").value = String(state.fontScale || 1);
+    const keyEl = document.getElementById("cfgGeminiKey");
+    if (keyEl) keyEl.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
     const bkp = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString("es-VE") : "Pendiente";
     document.getElementById("cfgBackupInfo").textContent = `Último respaldo: ${bkp} • Artículos: ${(state.products || []).length} • CxP activas: ${(state.payables || []).length}`;
 
@@ -1620,7 +1635,147 @@
     state.capitalInvested = Number(document.getElementById("cfgCapital").value || 6000);
     state.waccPct = Number(document.getElementById("cfgWacc").value || 24);
     state.fontScale = Number(document.getElementById("cfgFontScale").value || 1);
+    const gKey = (document.getElementById("cfgGeminiKey")?.value || "").trim();
+    if (gKey) localStorage.setItem(GEMINI_KEY_STORAGE, gKey);
+    else localStorage.removeItem(GEMINI_KEY_STORAGE);
     applyFontScale(); saveState(); renderAll(); toast("Parámetros guardados");
+  });
+
+  // Captura y lectura de factura con IA de visión (Gemini 2.5 Flash)
+  function fileToBase64Data(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || "");
+        const commaIdx = res.indexOf(",");
+        if (commaIdx === -1) return reject(new Error("No se pudo leer la imagen."));
+        resolve({
+          mimeType: file.type || "image/jpeg",
+          data: res.slice(commaIdx + 1)
+        });
+      };
+      reader.onerror = () => reject(new Error("Error al abrir la imagen."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById("btnScanInvoice")?.addEventListener("click", () => {
+    const statusEl = document.getElementById("invoiceScanStatus");
+    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+    if (!apiKey) {
+      if (statusEl) {
+        statusEl.style.color = "var(--amber)";
+        statusEl.textContent = "⚠️ Falta tu API Key de Gemini. Ve a '7. ⚙️ Parámetros', pégala en 'API Key de Gemini' y guarda.";
+      }
+      toast("Configura tu API Key en 7. Parámetros");
+      return;
+    }
+    document.getElementById("invoiceImgInput")?.click();
+  });
+
+  document.getElementById("invoiceImgInput")?.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById("invoiceScanStatus");
+    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+
+    if (!apiKey) {
+      if (statusEl) {
+        statusEl.style.color = "var(--amber)";
+        statusEl.textContent = "⚠️ Falta tu API Key de Gemini. Configúrala en '7. ⚙️ Parámetros' antes de escanear.";
+      }
+      e.target.value = "";
+      return;
+    }
+
+    if (statusEl) {
+      statusEl.style.color = "var(--accent)";
+      statusEl.textContent = "⏳ Analizando factura con Gemini AI, por favor espera...";
+    }
+
+    try {
+      const img = await fileToBase64Data(file);
+      const catalog = (state.products || []).map(p => ({
+        productId: p.id,
+        name: p.name,
+        unitsPerBox: getProductUnitsPerBox(p)
+      }));
+
+      const prompt = [
+        "Eres un asistente contable experto en facturas de bodegones y licorerías.",
+        "Extrae los datos de esta factura y devuélvelos ÚNICAMENTE en un JSON válido (sin markdown, sin texto adicional) con esta estructura exacta:",
+        "{ \"supplier\": \"string\", \"invNum\": \"string\", \"items\": [ { \"productId\": \"string\", \"name\": \"string\", \"boxes\": number, \"units\": number, \"boxCost\": number } ] }",
+        "Reglas:",
+        "- Asocia cada renglón al artículo más parecido de este catálogo usando su productId y name.",
+        "- Si un producto no existe en el catálogo, deja productId vacío (\"\") y coloca el nombre que aparece en la factura.",
+        "- boxes = cantidad de cajas/bultos; units = unidades sueltas; boxCost = costo por caja en USD (o equivalente indicado).",
+        "Catálogo actual:",
+        JSON.stringify(catalog)
+      ].join("\n");
+
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: img.mimeType, data: img.data } }
+            ]
+          }],
+          generationConfig: {
+            response_mime_type: "application/json",
+            temperature: 0.1
+          }
+        })
+      });
+
+      if (!resp.ok) {
+        const errBody = await resp.text();
+        throw new Error(`Error API (${resp.status}): ${errBody.slice(0, 140)}`);
+      }
+
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleanJson = rawText.replace(/```json|```/gi, "").trim();
+      const parsed = JSON.parse(cleanJson);
+
+      const sup = String(parsed.supplier || "").trim();
+      const invNo = String(parsed.invNum || "").trim();
+      const items = Array.isArray(parsed.items) ? parsed.items.map(it => ({
+        productId: String(it.productId || ""),
+        name: String(it.name || "Artículo"),
+        boxes: Math.max(0, Number(it.boxes || 0)),
+        units: Math.max(0, Number(it.units || 0)),
+        boxCost: Math.max(0, Number(it.boxCost || 0))
+      })) : [];
+
+      if (sup) document.getElementById("draftSupplier").value = sup;
+      if (invNo) document.getElementById("draftInvNum").value = invNo;
+      state.draftInvoice = {
+        supplier: sup,
+        invNum: invNo,
+        payStatus: document.getElementById("draftPayStatus").value || "paid",
+        paidAmt: Number(document.getElementById("draftPaidAmt").value || 0),
+        items
+      };
+      saveState();
+      renderPayablesAndCompras();
+
+      if (statusEl) {
+        statusEl.style.color = "var(--green)";
+        statusEl.textContent = `✅ Factura leída: ${items.length} línea(s) cargada(s) en el borrador. Revisa cantidades y costos antes de procesar.`;
+      }
+      toast("Borrador cargado desde la factura");
+    } catch (err) {
+      if (statusEl) {
+        statusEl.style.color = "var(--red)";
+        statusEl.textContent = `❌ No se pudo procesar la factura: ${err.message || err}`;
+      }
+      toast("Error al escanear la factura");
+    } finally {
+      e.target.value = "";
+    }
   });
 
   document.getElementById("cfgFontScale").addEventListener("change", e => {
