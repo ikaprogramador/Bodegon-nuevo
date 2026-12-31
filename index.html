@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-<title>Bodegón El Rincón del Ocho C.A. — Gestión Integral USD</title>
+<title>Bodegón El Rincón del Ocho C.A. — Gestión Operativa Integral</title>
 <style>
   :root {
     --bg: #0b0f17;
@@ -24,7 +24,7 @@
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 16px;
     line-height: 1.45;
     min-height: 100vh;
@@ -82,6 +82,15 @@
     width: 100%; margin-top: 12px; padding: 11px; border-radius: 10px;
     border: 1px solid #d97706; background: rgba(217,119,6,0.16);
     color: #fbbf24; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .pin-ip {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+    border-top: 1px solid #1e293b;
+    padding-top: 10px;
   }
 
   /* Topbar & Nav */
@@ -190,6 +199,9 @@
     background: rgba(11,15,23,0.75); border: 1px solid #26354d;
     border-radius: 10px; padding: 10px 12px; margin-top: 8px;
   }
+  .inline-count-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+  }
 </style>
 </head>
 <body style="background:#0b0f17;color:#f8fafc;">
@@ -222,9 +234,9 @@
       👤 <strong>Encargado (PIN 0000):</strong> Conteo ciego, Mermas, Caja y Envases.
     </div>
     <button type="button" class="pin-reset-btn" id="pinResetBtn">🔓 ¿Bloqueado? Restablecer PIN inicial (1234 / 0000)</button>
-    <div style="margin-top:14px;padding-top:10px;border-top:1px solid #1e293b;text-align:center;font-size:11px;color:#64748b;line-height:1.45;">
-      Propiedad intelectual de <strong style="color:#94a3b8;">Lisandro Peralta</strong><br>
-      © 2026 Todos los derechos reservados.
+    <div class="pin-ip">
+      © 2026 Propiedad Intelectual de <strong>Lisandro Peralta</strong>.<br>
+      Todos los derechos reservados.
     </div>
   </div>
 </div>
@@ -332,7 +344,7 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
         <div>
           <h2 class="card-title" style="margin:0;">📦 Inventario (Cajas + Unidades, A–Z)</h2>
-          <div class="muted">Conteo físico en Cj y Un con normalización automática</div>
+          <div class="muted">Toca <strong>⏳ Pendiente</strong> para abrir las casillas de Cj / Un y confirmar con <strong>Contar</strong></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="invSearch" placeholder="Buscar artículo..." style="width:200px;">
@@ -344,7 +356,7 @@
         <table>
           <thead>
             <tr>
-              <th>Artículo</th><th>Categoría</th><th>Disp. (Ini+Comp+Bono)</th><th colspan="2">Toma Física (Cj / Un)</th><th>Ventas Est.</th><th>Acciones</th>
+              <th>Artículo</th><th>Categoría</th><th>Disp. (Ini+Comp+Bono)</th><th>Toma Física (Cj / Un)</th><th>Ventas Est.</th><th>Acciones</th>
             </tr>
           </thead>
           <tbody id="invTbody"></tbody>
@@ -377,11 +389,11 @@
     </div>
 
     <div class="card">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <h2 class="card-title" style="margin:0;">🛒 Nueva Factura / Borrador (Cajas + Unidades)</h2>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div>
           <button type="button" class="btn primary sm" id="btnScanInvoice">📷 Capturar / Subir Factura (IA)</button>
-          <input type="file" id="invoiceImgInput" accept="image/*" capture="environment" class="hidden">
+          <input type="file" id="invoiceImgInput" accept="image/*" class="hidden">
         </div>
       </div>
       <div id="invoiceScanStatus" class="muted" style="margin-bottom:10px;"></div>
@@ -504,10 +516,9 @@
             <option value="1.3">Extra Grande (130%)</option>
           </select>
         </div>
-        <div style="grid-column:1 / -1;">
+        <div>
           <label>API Key de Gemini (solo local en este dispositivo)</label>
-          <input type="password" id="cfgGeminiKey" placeholder="Pega aquí tu clave de Google AI Studio (AIza...)" autocomplete="off">
-          <div class="muted" style="font-size:11px;margin-top:4px;">Se guarda únicamente en localStorage de este navegador/teléfono y nunca se incluye al exportar respaldos JSON.</div>
+          <input type="password" id="cfgGeminiKey" placeholder="AIza... (no se incluye en respaldos JSON)" autocomplete="off">
         </div>
       </div>
       <button type="button" class="btn primary" id="btnSaveCfg" style="margin-top:10px;">Guardar Parámetros</button>
@@ -564,6 +575,18 @@
   </section>
 </div>
 
+<!-- MODAL CONFIRMACION GENERAL / JSON -->
+<div class="modal-backdrop" id="jsonConfirmModal">
+  <div class="modal-box">
+    <h3 id="jsonConfirmTitle" style="margin:0 0 8px;">Confirmación</h3>
+    <div id="jsonConfirmBody" class="plain-step" style="margin-bottom:14px; font-size:13px;"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn" id="btnJsonConfirmCancel">Cancelar</button>
+      <button type="button" class="btn success" id="btnJsonConfirmOk">Confirmar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL ABONO CXP -->
 <div class="modal-backdrop" id="cxpModal">
   <div class="modal-box">
@@ -617,18 +640,6 @@
   </div>
 </div>
 
-<!-- MODAL CONFIRMACIÓN (sin confirm/alert nativos) -->
-<div class="modal-backdrop" id="confirmModal">
-  <div class="modal-box" style="max-width:400px;">
-    <h3 style="margin:0 0 8px;" id="confirmTitle">Confirmar acción</h3>
-    <div id="confirmText" class="muted" style="margin-bottom:14px;"></div>
-    <div style="display:flex; gap:8px; justify-content:flex-end;">
-      <button type="button" class="btn" id="btnConfirmCancel">Cancelar</button>
-      <button type="button" class="btn danger" id="btnConfirmOk">Confirmar</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -644,7 +655,7 @@
     "Tequilas y Agaves", "Vinos", "Vodkas y Ginebras", "Whiskies", "Otros"
   ];
 
-  // Salted FNV-1a PIN hashing
+  // Hash de PIN con sal fija (bodegon_salt_v12)
   function hashPin(pin) {
     let h = 2166136261;
     const s = "bodegon_salt_v12:" + String(pin);
@@ -653,6 +664,15 @@
       h = Math.imul(h, 16777619);
     }
     return "h1_" + (h >>> 0).toString(16);
+  }
+
+  function isValidPinHash(h) {
+    return typeof h === "string" && /^h1_[0-9a-f]{1,8}$/i.test(h);
+  }
+
+  function ensureValidPinHashes(st) {
+    if (!isValidPinHash(st.ownerPinHash)) st.ownerPinHash = hashPin("1234");
+    if (!isValidPinHash(st.staffPinHash)) st.staffPinHash = hashPin("0000");
   }
 
   function createDefaultState() {
@@ -695,7 +715,6 @@
     };
   }
 
-  // Filters out legacy demo/seed entries (cxp_seed_1, seed, demo, Licorería Central)
   function isSeedDemoPayable(obj) {
     if (!obj) return true;
     const id = String(obj.id || "").toLowerCase();
@@ -711,7 +730,6 @@
     return Math.max(0, Number((total - paid).toFixed(2)));
   }
 
-  // Reconstructs payables from active invoices (credit/partial balance) and last closed snapshot
   function normalizePayablesFromState(st) {
     const deletedSet = new Set(Array.isArray(st.deletedPayableSigs) ? st.deletedPayableSigs : []);
     const map = new Map();
@@ -795,8 +813,9 @@
   let activeTab = "tablero";
   let showAllDashProducts = false;
   let activeCxpId = null;
-  let pendingConfirmFn = null;
   let editingCountIds = new Set();
+  let jsonConfirmAction = null;
+
   function applyFontScale() {
     const scale = Math.max(0.85, Math.min(1.4, Number(state.fontScale || 1)));
     document.documentElement.style.fontSize = Math.round(16 * scale) + "px";
@@ -811,11 +830,20 @@
     toast._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  function openConfirm(title, text, onOk) {
-    document.getElementById("confirmTitle").textContent = title;
-    document.getElementById("confirmText").textContent = text;
-    pendingConfirmFn = onOk;
-    document.getElementById("confirmModal").classList.add("open");
+  function copyTextSafe(text, okMsg) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(okMsg);
+    } catch (e) {
+      toast("No se pudo copiar automáticamente");
+    }
   }
 
   function saveState() {
@@ -839,10 +867,7 @@
       state = createDefaultState();
     }
     if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
-    if (!state.ownerPinHash || !state.staffPinHash) {
-      state.ownerPinHash = hashPin("1234");
-      state.staffPinHash = hashPin("0000");
-    }
+    ensureValidPinHashes(state);
     if (window.location.search.includes("resetpin=1")) {
       state.ownerPinHash = hashPin("1234");
       state.staffPinHash = hashPin("0000");
@@ -888,7 +913,6 @@
       .reduce((s, l) => s + Number(l.units || 0), 0);
   }
 
-  // FIFO unit cost for losses/promotional outflows
   function getFifoUnitCost(prod) {
     const upb = getProductUnitsPerBox(prod);
     const invs = Array.isArray(state.invoices) ? state.invoices : [];
@@ -978,22 +1002,24 @@
     return { weeklyFlow, sourceLabel, van, annualReturnPct, paybackWeeks, evaWeekly, cap, waccPct: waccAnnual * 100 };
   }
 
-  // Copy text helper compatible with sandboxed iframes
-  function copyTextSafe(text, okMsg) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      toast(okMsg);
-    } catch (e) {
-      toast("No se pudo copiar automáticamente");
-    }
+  // Modal de confirmación general / JSON
+  function openJsonConfirm(title, bodyHtml, onConfirm) {
+    document.getElementById("jsonConfirmTitle").textContent = title;
+    document.getElementById("jsonConfirmBody").innerHTML = bodyHtml;
+    jsonConfirmAction = onConfirm;
+    document.getElementById("jsonConfirmModal").classList.add("open");
   }
+
+  document.getElementById("btnJsonConfirmCancel").addEventListener("click", () => {
+    jsonConfirmAction = null;
+    document.getElementById("jsonConfirmModal").classList.remove("open");
+  });
+  document.getElementById("btnJsonConfirmOk").addEventListener("click", () => {
+    const fn = jsonConfirmAction;
+    jsonConfirmAction = null;
+    document.getElementById("jsonConfirmModal").classList.remove("open");
+    if (typeof fn === "function") fn();
+  });
 
   // PIN
   function renderPinDots() {
@@ -1002,27 +1028,42 @@
 
   function tryPinLogin() {
     const msg = document.getElementById("pinMsg");
+    ensureValidPinHashes(state);
     const h = hashPin(pinBuffer);
     if (h === state.ownerPinHash) {
-      currentRole = "owner"; activeTab = "tablero"; pinBuffer = ""; msg.textContent = ""; enterApp();
+      currentRole = "owner";
+      activeTab = "tablero";
+      pinBuffer = "";
+      msg.textContent = "";
+      enterApp();
     } else if (h === state.staffPinHash) {
-      currentRole = "staff"; activeTab = "inventario"; pinBuffer = ""; msg.textContent = ""; enterApp();
+      currentRole = "staff";
+      activeTab = "inventario";
+      pinBuffer = "";
+      msg.textContent = "";
+      enterApp();
     } else {
       msg.style.color = "var(--red)";
       msg.textContent = "PIN incorrecto. Verifica e intenta de nuevo.";
-      pinBuffer = ""; renderPinDots();
+      pinBuffer = "";
+      renderPinDots();
     }
   }
 
   function enterApp() {
     document.getElementById("pinScreen").classList.add("hidden");
     document.getElementById("appShell").classList.remove("hidden");
-    document.querySelectorAll(".owner-only").forEach(el => el.classList.toggle("hidden", currentRole !== "owner"));
+    document.querySelectorAll(".owner-only").forEach(el => {
+      el.classList.toggle("hidden", currentRole !== "owner");
+    });
     switchTab(activeTab);
+    renderAll();
   }
 
   function switchTab(tab) {
-    if (currentRole !== "owner" && ["tablero", "balance", "compras", "parametros", "cierre"].includes(tab)) tab = "inventario";
+    if (currentRole !== "owner" && ["tablero", "balance", "compras", "parametros", "cierre"].includes(tab)) {
+      tab = "inventario";
+    }
     activeTab = tab;
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + tab));
@@ -1157,31 +1198,29 @@
       const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
       const soldU = Math.max(0, dispU - lossU - finalU);
 
-      let countCellsHtml = "";
+      let countCell = "";
       if (editingCountIds.has(p.id)) {
-        countCellsHtml = `<td colspan="2">
-          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-            <input type="number" min="0" id="cntB_${p.id}" placeholder="Cj" style="width:62px;" value="${Number(p.finalBoxes || 0)}">
-            <input type="number" min="0" id="cntU_${p.id}" placeholder="Un" style="width:62px;" value="${Number(p.finalUnits || 0)}">
-            <button type="button" class="btn success sm" onclick="window.__saveCount('${p.id}')">Contar</button>
-            <button type="button" class="btn sm" onclick="window.__cancelCount('${p.id}')">✕</button>
-          </div>
-        </td>`;
+        countCell = `<div class="inline-count-row">
+          <input type="number" min="0" id="cntB_${p.id}" style="width:62px;" value="${Number(p.finalBoxes || 0)}" placeholder="Cj">
+          <input type="number" min="0" id="cntU_${p.id}" style="width:62px;" value="${Number(p.finalUnits || 0)}" placeholder="Un">
+          <button type="button" class="btn success sm" onclick="window.__saveCount('${p.id}')">Contar</button>
+          <button type="button" class="btn sm" onclick="window.__cancelCount('${p.id}')">✕</button>
+        </div>`;
       } else if (!p.finalCounted) {
-        countCellsHtml = `<td colspan="2">
-          <button type="button" class="btn warn sm" onclick="window.__openCount('${p.id}')">⏳ Pendiente</button>
-        </td>`;
+        countCell = `<button type="button" class="btn warn sm" onclick="window.__openCount('${p.id}')">⏳ Pendiente</button>`;
       } else {
-        countCellsHtml = `<td><strong>${Number(p.finalBoxes || 0)} cj</strong></td>
-        <td><strong>${Number(p.finalUnits || 0)} u</strong> <button type="button" class="btn sm" style="padding:2px 6px;margin-left:4px;" onclick="window.__openCount('${p.id}')" title="Editar conteo">✏️</button></td>`;
+        countCell = `<div class="inline-count-row">
+          <span class="badge paid">${Number(p.finalBoxes || 0)} cj ${Number(p.finalUnits || 0)} u</span>
+          <button type="button" class="btn sm" onclick="window.__openCount('${p.id}')" title="Reabrir conteo">✏️</button>
+        </div>`;
       }
 
       return `<tr>
         <td><strong>${p.name}</strong><div class="muted">${upb}u/cj • Costo ${fmtUsd(p.cost)} • PVP ${fmtUsd(p.price)}</div></td>
         <td>${p.category || "Otros"}</td>
         <td>${Math.floor(dispU / upb)} cj ${dispU % upb} u<div class="muted">+${boughtU} comp.${bonusU > 0 ? ' · +' + bonusU + ' bono' : ''}</div></td>
-        ${countCellsHtml}
-        <td><strong>${soldU} u</strong></td>
+        <td>${countCell}</td>
+        <td><strong>${p.finalCounted ? soldU + " u" : "—"}</strong></td>
         <td>${currentRole === "owner" ? `<button type="button" class="btn sm" onclick="window.__editProd('${p.id}')">✏️</button>` : "—"}</td>
       </tr>`;
     }).join("");
@@ -1310,8 +1349,7 @@
     document.getElementById("cfgCapital").value = state.capitalInvested || 6000;
     document.getElementById("cfgWacc").value = state.waccPct || 24;
     document.getElementById("cfgFontScale").value = String(state.fontScale || 1);
-    const keyEl = document.getElementById("cfgGeminiKey");
-    if (keyEl) keyEl.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    document.getElementById("cfgGeminiKey").value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
     const bkp = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString("es-VE") : "Pendiente";
     document.getElementById("cfgBackupInfo").textContent = `Último respaldo: ${bkp} • Artículos: ${(state.products || []).length} • CxP activas: ${(state.payables || []).length}`;
 
@@ -1346,7 +1384,7 @@
     renderInventario(); renderMermas(); renderCaja();
   }
 
-  // Global inline handlers
+  // Global helpers
   window.__openCount = (id) => {
     editingCountIds.add(id);
     renderInventario();
@@ -1361,30 +1399,16 @@
     const p = (state.products || []).find(x => x.id === id);
     if (!p) return;
     const upb = getProductUnitsPerBox(p);
-    const bVal = Math.max(0, Number(document.getElementById("cntB_" + id)?.value || 0));
-    const uVal = Math.max(0, Number(document.getElementById("cntU_" + id)?.value || 0));
-    const totalU = bVal * upb + uVal;
+    const b = Math.max(0, Number(document.getElementById("cntB_" + id)?.value || 0));
+    const u = Math.max(0, Number(document.getElementById("cntU_" + id)?.value || 0));
+    const total = b * upb + u;
+    p.finalBoxes = Math.floor(total / upb);
+    p.finalUnits = total % upb;
     p.finalCounted = true;
-    p.finalBoxes = Math.floor(totalU / upb);
-    p.finalUnits = totalU % upb;
     editingCountIds.delete(id);
     saveState();
     renderAll();
-    toast("Conteo guardado");
-  };
-
-  window.__setCount = (id, field, val) => {
-    const p = (state.products || []).find(x => x.id === id);
-    if (!p) return;
-    p.finalCounted = true;
-    const upb = getProductUnitsPerBox(p);
-    if (field === "boxes") p.finalBoxes = Math.max(0, Number(val || 0));
-    else p.finalUnits = Math.max(0, Number(val || 0));
-    if (Number(p.finalUnits || 0) >= upb) {
-      p.finalBoxes = Number(p.finalBoxes || 0) + Math.floor(Number(p.finalUnits) / upb);
-      p.finalUnits = Number(p.finalUnits) % upb;
-    }
-    saveState(); renderAll();
+    toast("Toma física guardada");
   };
 
   window.__editProd = (id) => {
@@ -1416,7 +1440,7 @@
   window.__delBonus = (idx) => { state.bonusEntries.splice(idx, 1); saveState(); renderAll(); };
   window.__delRec = (id) => { state.recurringExpenses = (state.recurringExpenses || []).filter(r => r.id !== id); saveState(); renderParametros(); };
 
-  // Events
+  // PIN events
   document.getElementById("pinPad").addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
@@ -1437,26 +1461,20 @@
   });
 
   document.getElementById("pinResetBtn").addEventListener("click", () => {
-    openConfirm("Restablecer PIN inicial", "¿Restablecer PIN inicial (Propietario 1234 / Encargado 0000) sin borrar tus datos?", () => {
-      state.ownerPinHash = hashPin("1234");
-      state.staffPinHash = hashPin("0000");
-      saveState();
-      pinBuffer = ""; renderPinDots();
-      document.getElementById("pinMsg").style.color = "var(--green)";
-      document.getElementById("pinMsg").textContent = "PIN restablecido. Ingresa 1234.";
-      toast("PIN restablecido");
-    });
-  });
-
-  document.getElementById("btnConfirmCancel").addEventListener("click", () => {
-    pendingConfirmFn = null;
-    document.getElementById("confirmModal").classList.remove("open");
-  });
-  document.getElementById("btnConfirmOk").addEventListener("click", () => {
-    const fn = pendingConfirmFn;
-    pendingConfirmFn = null;
-    document.getElementById("confirmModal").classList.remove("open");
-    if (typeof fn === "function") fn();
+    openJsonConfirm(
+      "🔓 Restablecer PIN inicial",
+      "¿Restablecer el PIN inicial (<strong>Propietario: 1234</strong> / <strong>Encargado: 0000</strong>) sin borrar tus datos?",
+      () => {
+        state.ownerPinHash = hashPin("1234");
+        state.staffPinHash = hashPin("0000");
+        saveState();
+        pinBuffer = "";
+        renderPinDots();
+        document.getElementById("pinMsg").style.color = "var(--green)";
+        document.getElementById("pinMsg").textContent = "PIN restablecido. Ingresa 1234.";
+        toast("PIN restablecido");
+      }
+    );
   });
 
   document.getElementById("btnLockApp").addEventListener("click", () => {
@@ -1514,6 +1532,73 @@
     if (idx >= 0) state.products[idx] = Object.assign(state.products[idx], rec);
     else state.products.push(rec);
     saveState(); document.getElementById("prodModal").classList.remove("open"); renderAll(); toast("Artículo guardado");
+  });
+
+  // SCAN FACTURA CON IA (CAMARA + GALERIA, sin capture="environment")
+  document.getElementById("btnScanInvoice").addEventListener("click", () => {
+    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+    if (!apiKey) {
+      toast("Primero guarda tu API Key de Gemini en 7. ⚙️ Parámetros");
+      switchTab("parametros");
+      return;
+    }
+    document.getElementById("invoiceImgInput").click();
+  });
+
+  document.getElementById("invoiceImgInput").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById("invoiceScanStatus");
+    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+    if (!apiKey) { e.target.value = ""; return; }
+    statusEl.style.color = "var(--accent)";
+    statusEl.textContent = "⏳ Leyendo factura con IA, espera un momento...";
+    try {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const catalog = (state.products || []).map(p => ({ id: p.id, name: p.name, unitsPerBox: getProductUnitsPerBox(p) }));
+      const prompt = `Eres un asistente contable para una licorería. Extrae los datos de esta factura en formato JSON estricto con la estructura: {"supplier":"","invNum":"","items":[{"productId":"","name":"","boxes":0,"units":0,"boxCost":0}]}. Intenta asociar cada ítem con el productId más cercano de este catálogo: ${JSON.stringify(catalog)}. Devuelve SOLO JSON válido.`;
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } }] }]
+        })
+      });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = rawText.replace(/```json|```/gi, "").trim();
+      const parsed = JSON.parse(cleaned);
+      if (parsed.supplier) document.getElementById("draftSupplier").value = parsed.supplier;
+      if (parsed.invNum) document.getElementById("draftInvNum").value = parsed.invNum;
+      if (Array.isArray(parsed.items)) {
+        state.draftInvoice.items = parsed.items.map(it => {
+          const matched = (state.products || []).find(p => p.id === it.productId);
+          return {
+            productId: matched ? matched.id : (state.products[0]?.id || ""),
+            name: matched ? matched.name : (it.name || "Artículo"),
+            boxes: Math.max(0, Number(it.boxes || 0)),
+            units: Math.max(0, Number(it.units || 0)),
+            boxCost: Math.max(0, Number(it.boxCost || 0))
+          };
+        });
+      }
+      saveState();
+      renderPayablesAndCompras();
+      statusEl.style.color = "var(--green)";
+      statusEl.textContent = "✅ Factura cargada en el borrador. Revisa cantidades y precios antes de Procesar.";
+      toast("Borrador cargado desde imagen");
+    } catch (err) {
+      statusEl.style.color = "var(--red)";
+      statusEl.textContent = "❌ No se pudo leer la imagen. Verifica tu API Key o la nitidez de la foto.";
+      toast("Error al leer la factura");
+    }
+    e.target.value = "";
   });
 
   document.getElementById("btnAddDraftItem").addEventListener("click", () => {
@@ -1635,147 +1720,10 @@
     state.capitalInvested = Number(document.getElementById("cfgCapital").value || 6000);
     state.waccPct = Number(document.getElementById("cfgWacc").value || 24);
     state.fontScale = Number(document.getElementById("cfgFontScale").value || 1);
-    const gKey = (document.getElementById("cfgGeminiKey")?.value || "").trim();
-    if (gKey) localStorage.setItem(GEMINI_KEY_STORAGE, gKey);
+    const gk = (document.getElementById("cfgGeminiKey").value || "").trim();
+    if (gk) localStorage.setItem(GEMINI_KEY_STORAGE, gk);
     else localStorage.removeItem(GEMINI_KEY_STORAGE);
     applyFontScale(); saveState(); renderAll(); toast("Parámetros guardados");
-  });
-
-  // Captura y lectura de factura con IA de visión (Gemini 2.5 Flash)
-  function fileToBase64Data(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        const commaIdx = res.indexOf(",");
-        if (commaIdx === -1) return reject(new Error("No se pudo leer la imagen."));
-        resolve({
-          mimeType: file.type || "image/jpeg",
-          data: res.slice(commaIdx + 1)
-        });
-      };
-      reader.onerror = () => reject(new Error("Error al abrir la imagen."));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  document.getElementById("btnScanInvoice")?.addEventListener("click", () => {
-    const statusEl = document.getElementById("invoiceScanStatus");
-    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
-    if (!apiKey) {
-      if (statusEl) {
-        statusEl.style.color = "var(--amber)";
-        statusEl.textContent = "⚠️ Falta tu API Key de Gemini. Ve a '7. ⚙️ Parámetros', pégala en 'API Key de Gemini' y guarda.";
-      }
-      toast("Configura tu API Key en 7. Parámetros");
-      return;
-    }
-    document.getElementById("invoiceImgInput")?.click();
-  });
-
-  document.getElementById("invoiceImgInput")?.addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const statusEl = document.getElementById("invoiceScanStatus");
-    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
-
-    if (!apiKey) {
-      if (statusEl) {
-        statusEl.style.color = "var(--amber)";
-        statusEl.textContent = "⚠️ Falta tu API Key de Gemini. Configúrala en '7. ⚙️ Parámetros' antes de escanear.";
-      }
-      e.target.value = "";
-      return;
-    }
-
-    if (statusEl) {
-      statusEl.style.color = "var(--accent)";
-      statusEl.textContent = "⏳ Analizando factura con Gemini AI, por favor espera...";
-    }
-
-    try {
-      const img = await fileToBase64Data(file);
-      const catalog = (state.products || []).map(p => ({
-        productId: p.id,
-        name: p.name,
-        unitsPerBox: getProductUnitsPerBox(p)
-      }));
-
-      const prompt = [
-        "Eres un asistente contable experto en facturas de bodegones y licorerías.",
-        "Extrae los datos de esta factura y devuélvelos ÚNICAMENTE en un JSON válido (sin markdown, sin texto adicional) con esta estructura exacta:",
-        "{ \"supplier\": \"string\", \"invNum\": \"string\", \"items\": [ { \"productId\": \"string\", \"name\": \"string\", \"boxes\": number, \"units\": number, \"boxCost\": number } ] }",
-        "Reglas:",
-        "- Asocia cada renglón al artículo más parecido de este catálogo usando su productId y name.",
-        "- Si un producto no existe en el catálogo, deja productId vacío (\"\") y coloca el nombre que aparece en la factura.",
-        "- boxes = cantidad de cajas/bultos; units = unidades sueltas; boxCost = costo por caja en USD (o equivalente indicado).",
-        "Catálogo actual:",
-        JSON.stringify(catalog)
-      ].join("\n");
-
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: img.mimeType, data: img.data } }
-            ]
-          }],
-          generationConfig: {
-            response_mime_type: "application/json",
-            temperature: 0.1
-          }
-        })
-      });
-
-      if (!resp.ok) {
-        const errBody = await resp.text();
-        throw new Error(`Error API (${resp.status}): ${errBody.slice(0, 140)}`);
-      }
-
-      const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const cleanJson = rawText.replace(/```json|```/gi, "").trim();
-      const parsed = JSON.parse(cleanJson);
-
-      const sup = String(parsed.supplier || "").trim();
-      const invNo = String(parsed.invNum || "").trim();
-      const items = Array.isArray(parsed.items) ? parsed.items.map(it => ({
-        productId: String(it.productId || ""),
-        name: String(it.name || "Artículo"),
-        boxes: Math.max(0, Number(it.boxes || 0)),
-        units: Math.max(0, Number(it.units || 0)),
-        boxCost: Math.max(0, Number(it.boxCost || 0))
-      })) : [];
-
-      if (sup) document.getElementById("draftSupplier").value = sup;
-      if (invNo) document.getElementById("draftInvNum").value = invNo;
-      state.draftInvoice = {
-        supplier: sup,
-        invNum: invNo,
-        payStatus: document.getElementById("draftPayStatus").value || "paid",
-        paidAmt: Number(document.getElementById("draftPaidAmt").value || 0),
-        items
-      };
-      saveState();
-      renderPayablesAndCompras();
-
-      if (statusEl) {
-        statusEl.style.color = "var(--green)";
-        statusEl.textContent = `✅ Factura leída: ${items.length} línea(s) cargada(s) en el borrador. Revisa cantidades y costos antes de procesar.`;
-      }
-      toast("Borrador cargado desde la factura");
-    } catch (err) {
-      if (statusEl) {
-        statusEl.style.color = "var(--red)";
-        statusEl.textContent = `❌ No se pudo procesar la factura: ${err.message || err}`;
-      }
-      toast("Error al escanear la factura");
-    } finally {
-      e.target.value = "";
-    }
   });
 
   document.getElementById("cfgFontScale").addEventListener("change", e => {
@@ -1802,60 +1750,70 @@
   });
 
   document.getElementById("btnExecuteClose").addEventListener("click", () => {
-    openConfirm("Ejecutar Cierre Semanal", "¿Archivar la semana actual, guardar ventas por artículo y arrastrar saldos pendientes de Facturas por Pagar?", () => {
-      const m = computeMetrics();
-      const itemsSold = (state.products || []).map(p => {
-        const upb = getProductUnitsPerBox(p);
-        const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
-        const dispU = initU + getPurchasedUnits(p.id) + getBonusUnits(p.id);
-        const lossU = getLossUnits(p.id);
-        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
-        return { productId: p.id, name: p.name, soldU: Math.max(0, dispU - lossU - finalU) };
-      });
-      const pendingPayables = (state.payables || [])
-        .filter(p => getPayableBalance(p) > 0.005)
-        .map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
-      state.history.push({
-        id: "hist_" + Date.now(), weekCode: state.weekCode, closedAt: new Date().toISOString().slice(0, 10),
-        salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.expensesUsd, lossesUsd: m.lossesUsd,
-        cashReportedUsd: m.cashReportedUsd, netProfitUsd: m.netProfit, cxpPendingUsd: m.cxpPendingUsd,
-        payablesSnapshot: pendingPayables, itemsSold
-      });
-      state.products.forEach(p => {
-        const upb = getProductUnitsPerBox(p);
-        const dispU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
-        const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
-        p.initBoxes = Math.floor(finalU / upb); p.initUnits = finalU % upb; p.finalCounted = false; p.finalBoxes = 0; p.finalUnits = 0;
-      });
-      state.invoices = []; state.bonusEntries = []; state.losses = []; state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
-      state.payables = pendingPayables; state.lastClosedAt = new Date().toISOString();
-      saveState(); renderAll(); toast("Cierre semanal completado y saldos arrastrados");
-    });
+    openJsonConfirm(
+      "🔒 Confirmar Cierre Semanal",
+      "¿Archivar la semana actual, guardar ventas por artículo y arrastrar saldos pendientes de <strong>Facturas por Pagar</strong>?",
+      () => {
+        const m = computeMetrics();
+        const itemsSold = (state.products || []).map(p => {
+          const upb = getProductUnitsPerBox(p);
+          const initU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0);
+          const dispU = initU + getPurchasedUnits(p.id) + getBonusUnits(p.id);
+          const lossU = getLossUnits(p.id);
+          const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
+          return { productId: p.id, name: p.name, soldU: Math.max(0, dispU - lossU - finalU) };
+        });
+        const pendingPayables = (state.payables || [])
+          .filter(p => getPayableBalance(p) > 0.005)
+          .map(p => Object.assign({}, p, { carriedOver: true, weekOrigin: state.weekCode }));
+        state.history.push({
+          id: "hist_" + Date.now(), weekCode: state.weekCode, closedAt: new Date().toISOString().slice(0, 10),
+          salesUsd: m.salesUsd, cogsUsd: m.cogsUsd, expensesUsd: m.expensesUsd, lossesUsd: m.lossesUsd,
+          cashReportedUsd: m.cashReportedUsd, netProfitUsd: m.netProfit, cxpPendingUsd: m.cxpPendingUsd,
+          payablesSnapshot: pendingPayables, itemsSold
+        });
+        state.products.forEach(p => {
+          const upb = getProductUnitsPerBox(p);
+          const dispU = Number(p.initBoxes || 0) * upb + Number(p.initUnits || 0) + getPurchasedUnits(p.id) + getBonusUnits(p.id);
+          const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
+          p.initBoxes = Math.floor(finalU / upb); p.initUnits = finalU % upb; p.finalCounted = false; p.finalBoxes = 0; p.finalUnits = 0;
+        });
+        state.invoices = []; state.bonusEntries = []; state.losses = []; state.cashReport = { usd: 0, pmUsd: 0, pos: 0, zelle: 0 };
+        state.payables = pendingPayables; state.lastClosedAt = new Date().toISOString();
+        saveState(); renderAll(); toast("Cierre semanal completado y saldos arrastrados");
+      }
+    );
   });
 
-  function doExportJson() {
-    const prodsCount = (state.products || []).length;
-    const histCount = (state.history || []).length;
-    const invCount = (state.invoices || []).length;
+  function requestExportJson() {
     const cxpPending = (state.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
-    const summary = `¿Descargar respaldo JSON de "${state.bizName}" (${state.weekCode})? Artículos: ${prodsCount} · Facturas semana: ${invCount} · Cierres: ${histCount} · CxP pendiente: ${fmtUsd(cxpPending)}.`;
-
-    openConfirm("Exportar Respaldo JSON", summary, () => {
-      state.lastBackupAt = new Date().toISOString();
-      saveState();
-      const blob = new Blob([JSON.stringify(Object.assign({ exportedAt: state.lastBackupAt }, state), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
-      a.click();
-      renderHeader();
-      if (currentRole === "owner") renderParametros();
-      toast("Respaldo JSON descargado");
-    });
+    openJsonConfirm(
+      "💾 Confirmar Exportación JSON",
+      `Se descargará el respaldo actual de <strong>${state.bizName}</strong>:<br>
+       • Semana: <strong>${state.weekCode}</strong><br>
+       • Artículos: <strong>${(state.products || []).length}</strong><br>
+       • Facturas semana: <strong>${(state.invoices || []).length}</strong><br>
+       • Historial de cierres: <strong>${(state.history || []).length}</strong><br>
+       • CxP pendientes: <strong>${fmtUsd(cxpPending)}</strong><br><br>
+       <em>Nota: Tu API Key de Gemini no se incluye por seguridad.</em>`,
+      () => {
+        state.lastBackupAt = new Date().toISOString();
+        saveState();
+        const payload = Object.assign({ exportedAt: state.lastBackupAt }, state);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `bodegon_respaldo_${(state.weekCode || "semana").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+        a.click();
+        renderHeader();
+        if (currentRole === "owner") renderParametros();
+        toast("Respaldo JSON descargado");
+      }
+    );
   }
 
-  document.getElementById("btnQuickBackup").addEventListener("click", doExportJson);
-  document.getElementById("btnExportJsonParam").addEventListener("click", doExportJson);
+  document.getElementById("btnQuickBackup").addEventListener("click", requestExportJson);
+  document.getElementById("btnExportJsonParam").addEventListener("click", requestExportJson);
   document.getElementById("btnImportJsonTop").addEventListener("click", () => document.getElementById("jsonFileInput").click());
   document.getElementById("btnImportJsonParam").addEventListener("click", () => document.getElementById("jsonFileInput").click());
 
@@ -1866,30 +1824,31 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || "{}"));
-        const previewState = Object.assign(createDefaultState(), parsed);
-        normalizePayablesFromState(previewState);
-
-        const biz = previewState.bizName || "Bodegón";
-        const wk = previewState.weekCode || "Sin código";
-        const prodCount = (previewState.products || []).length;
-        const histCount = (previewState.history || []).length;
-        const invCount = (previewState.invoices || []).length;
-        const cxpCount = (previewState.payables || []).length;
-        const cxpTotal = (previewState.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
-
-        const msg = `Archivo: ${file.name} | Negocio: ${biz} (${wk}) | Artículos: ${prodCount} | Facturas: ${invCount} | Historial: ${histCount} sem. | CxP detectadas: ${cxpCount} (${fmtUsd(cxpTotal)}). ¿Deseas reemplazar los datos actuales con este respaldo?`;
-
-        openConfirm("Confirmar Importación JSON", msg, () => {
-          state = previewState;
-          if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
-          if (!state.ownerPinHash) state.ownerPinHash = hashPin("1234");
-          if (!state.staffPinHash) state.staffPinHash = hashPin("0000");
-          ensureCategoriesSynced();
-          applyFontScale();
-          saveState();
-          if (currentRole) renderAll();
-          toast("Respaldo JSON importado y CxP sincronizadas");
-        });
+        const preview = Object.assign(createDefaultState(), parsed);
+        normalizePayablesFromState(preview);
+        ensureValidPinHashes(preview);
+        const cxpPending = (preview.payables || []).reduce((s, p) => s + getPayableBalance(p), 0);
+        openJsonConfirm(
+          "📥 Confirmar Importación JSON",
+          `Archivo: <strong>${file.name}</strong><br>
+           • Negocio: <strong>${preview.bizName || "—"}</strong><br>
+           • Semana: <strong>${preview.weekCode || "—"}</strong><br>
+           • Artículos: <strong>${(preview.products || []).length}</strong><br>
+           • Facturas: <strong>${(preview.invoices || []).length}</strong><br>
+           • Historial de cierres: <strong>${(preview.history || []).length}</strong><br>
+           • CxP reconstruidas: <strong>${(preview.payables || []).length} (${fmtUsd(cxpPending)})</strong><br><br>
+           ¿Deseas reemplazar los datos actuales con este respaldo?`,
+          () => {
+            state = preview;
+            if (!Array.isArray(state.bonusEntries)) state.bonusEntries = [];
+            ensureValidPinHashes(state);
+            ensureCategoriesSynced();
+            applyFontScale();
+            saveState();
+            if (currentRole) renderAll();
+            toast("Respaldo JSON importado y CxP sincronizadas");
+          }
+        );
       } catch (err) {
         toast("Error al leer el archivo JSON");
       }
