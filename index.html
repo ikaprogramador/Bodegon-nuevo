@@ -11,25 +11,25 @@
     color-scheme: dark;
     --bg: #0b0f17;
     --card: #131a26;
-    --card-2: #192233;
-    --border: #243247;
+    --card-2: #1a2436;
+    --border: #2a364d;
     --text: #f8fafc;
     --muted: #cbd5e1;
     --dim: #94a3b8;
     --green: #22c55e;
-    --green-bg: rgba(34, 197, 94, 0.14);
+    --green-bg: rgba(34, 197, 94, 0.16);
     --amber: #f59e0b;
-    --amber-bg: rgba(245, 158, 11, 0.15);
+    --amber-bg: rgba(245, 158, 11, 0.16);
     --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.16);
+    --red-bg: rgba(239, 68, 68, 0.18);
     --blue: #38bdf8;
-    --blue-bg: rgba(56, 189, 248, 0.15);
+    --blue-bg: rgba(56, 189, 248, 0.16);
     --radius: 14px;
-    --font-base: 16px;
+    --font-base: 17px;
   }
 
-  html.font-lg { --font-base: 18px; }
-  html.font-xl { --font-base: 20px; }
+  html.font-lg { --font-base: 19px; }
+  html.font-xl { --font-base: 21px; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -45,7 +45,6 @@
     overflow-x: hidden;
   }
 
-  /* ==================== BANNER ERROR GLOBAL ==================== */
   #globalErrorBanner {
     display: none;
     position: fixed;
@@ -55,8 +54,8 @@
     color: #fee2e2;
     padding: 12px 14px;
     border-bottom: 2px solid #ef4444;
-    font-size: 0.9rem;
-    font-weight: 700;
+    font-size: 0.92rem;
+    font-weight: 800;
   }
 
   /* ==================== PANTALLA PIN ==================== */
@@ -70,45 +69,43 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    padding: 16px;
     overflow-y: auto;
   }
 
   .pin-box {
     width: 100%;
-    max-width: 390px;
+    max-width: 400px;
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 20px;
     padding: 20px 18px;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
   }
 
   .pin-brand { font-size: 1.25rem; font-weight: 900; margin: 0 0 4px; color: var(--text); }
-  .pin-sub { font-size: 0.88rem; color: var(--muted); margin: 0 0 14px; }
+  .pin-sub { font-size: 0.88rem; color: var(--muted); margin: 0 0 12px; }
 
   .pin-dots {
     display: flex;
     justify-content: center;
     gap: 14px;
-    margin: 14px 0 10px;
+    margin: 12px 0 10px;
   }
-
   .pin-dot {
     width: 18px;
     height: 18px;
     border-radius: 50%;
     border: 2px solid var(--blue);
     background: transparent;
-    transition: background 0.12s ease;
   }
-  .pin-dot.filled { background: var(--blue); box-shadow: 0 0 10px rgba(56,189,248,0.6); }
+  .pin-dot.filled { background: var(--blue); box-shadow: 0 0 10px rgba(56, 189, 248, 0.65); }
 
   .pin-msg {
     min-height: 24px;
-    font-size: 0.9rem;
-    font-weight: 700;
+    font-size: 0.92rem;
+    font-weight: 800;
     color: #fca5a5;
     margin-bottom: 10px;
   }
@@ -130,31 +127,33 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .pin-key:active { transform: scale(0.96); background: #243247; }
-  .pin-key.key-ok { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; font-size: 1.1rem; }
+  .pin-key:active { transform: scale(0.96); background: #26344d; }
+  .pin-key.key-ok { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; font-size: 1.05rem; }
   .pin-key.key-del { background: #2b1d24; border-color: #7f1d1d; color: #fecaca; font-size: 1.15rem; }
 
-  .pin-factory-hint {
+  .pin-role-hint {
     margin-top: 14px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px dashed rgba(56, 189, 248, 0.4);
-    font-size: 0.8rem;
-    color: #bae6fd;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px dashed rgba(56, 189, 248, 0.45);
+    font-size: 0.82rem;
+    color: #e0f2fe;
+    text-align: left;
+    line-height: 1.5;
   }
 
   /* ==================== CONTENEDOR PRINCIPAL ==================== */
   #appShell {
     display: none;
-    max-width: 960px;
+    max-width: 980px;
     margin: 0 auto;
     padding: 10px 10px 64px;
   }
 
   .top-header {
     background: var(--card);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: var(--radius);
     padding: 12px 14px;
     margin-bottom: 10px;
@@ -168,8 +167,8 @@
     flex-wrap: wrap;
   }
 
-  .brand-title { font-size: 1.15rem; font-weight: 900; margin: 0; }
-  .brand-meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .brand-title { font-size: 1.12rem; font-weight: 900; margin: 0; }
+  .brand-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
   .header-actions {
     display: flex;
@@ -186,7 +185,7 @@
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 800;
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     background: var(--card-2);
     color: var(--text);
   }
@@ -196,13 +195,13 @@
 
   .font-switcher {
     display: inline-flex;
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
   }
   .font-btn {
-    min-height: 36px;
-    padding: 4px 9px;
+    min-height: 38px;
+    padding: 4px 10px;
     border: none;
     background: var(--card-2);
     color: var(--muted);
@@ -212,7 +211,7 @@
   }
   .font-btn.active { background: var(--blue); color: #0b0f17; }
 
-  /* ==================== MENU 2 COLUMNAS ==================== */
+  /* ==================== NAVEGACIÓN 2 COLUMNAS ==================== */
   #tabsBar {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -221,39 +220,41 @@
   }
 
   .tab-btn {
-    min-height: 50px;
+    min-height: 52px;
     padding: 10px 8px;
     border-radius: 12px;
     border: 1.5px solid var(--border);
     background: var(--card);
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 800;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    text-align: center;
     touch-action: manipulation;
   }
   .tab-btn.active {
-    background: rgba(56, 189, 248, 0.16);
+    background: rgba(56, 189, 248, 0.18);
     border-color: var(--blue);
     color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
   }
 
   .tab-btn.tab-close-week {
     grid-column: 1 / -1;
     min-height: 58px;
-    background: linear-gradient(135deg, #dc2626, #991b1b);
-    border-color: #f87171;
+    background: linear-gradient(135deg, #dc2626, #b45309);
+    border-color: #f59e0b;
     color: #ffffff;
-    font-size: 1.02rem;
+    font-size: 1rem;
     font-weight: 900;
     box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
   }
   .tab-close-badge {
-    background: rgba(0, 0, 0, 0.32);
+    background: rgba(0, 0, 0, 0.34);
     padding: 3px 9px;
     border-radius: 999px;
     font-size: 0.82rem;
@@ -266,14 +267,14 @@
 
   .card {
     background: var(--card);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: var(--radius);
     padding: 14px;
     margin-bottom: 12px;
   }
 
   .card-title {
-    font-size: 1.05rem;
+    font-size: 1.04rem;
     font-weight: 900;
     margin: 0 0 10px;
     display: flex;
@@ -291,10 +292,10 @@
     font-size: 0.92rem;
     border: 1.5px solid var(--border);
   }
-  .banner-red { background: rgba(127, 29, 29, 0.55); border-color: var(--red); color: #fee2e2; }
-  .banner-amber { background: rgba(120, 53, 15, 0.5); border-color: var(--amber); color: #fef3c7; }
-  .banner-green { background: rgba(20, 83, 45, 0.5); border-color: var(--green); color: #dcfce7; }
-  .banner-blue { background: rgba(12, 74, 110, 0.5); border-color: var(--blue); color: #e0f2fe; }
+  .banner-red { background: rgba(127, 29, 29, 0.58); border-color: var(--red); color: #fee2e2; }
+  .banner-amber { background: rgba(120, 53, 15, 0.55); border-color: var(--amber); color: #fef3c7; }
+  .banner-green { background: rgba(20, 83, 45, 0.55); border-color: var(--green); color: #dcfce7; }
+  .banner-blue { background: rgba(12, 74, 110, 0.55); border-color: var(--blue); color: #e0f2fe; }
 
   .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -304,13 +305,13 @@
 
   .kpi {
     background: var(--card-2);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: 12px;
-    padding: 11px;
+    padding: 12px;
   }
-  .kpi-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; display: block; }
-  .kpi-val { font-size: 1.25rem; font-weight: 900; margin-top: 3px; color: var(--text); }
-  .kpi-sub { font-size: 0.76rem; color: var(--dim); margin-top: 2px; }
+  .kpi-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 800; display: block; }
+  .kpi-val { font-size: 1.32rem; font-weight: 900; margin-top: 4px; color: var(--text); }
+  .kpi-sub { font-size: 0.76rem; color: var(--dim); margin-top: 3px; }
   .text-green { color: #86efac !important; }
   .text-amber { color: #fcd34d !important; }
   .text-red { color: #fca5a5 !important; }
@@ -321,21 +322,21 @@
 
   input, select, textarea {
     width: 100%;
-    min-height: 46px;
+    min-height: 48px;
     padding: 10px 12px;
     border-radius: 10px;
     border: 1.5px solid var(--border);
     background: #0b0f17;
     color: var(--text);
     font-size: 0.96rem;
-    font-weight: 600;
+    font-weight: 700;
     outline: none;
     color-scheme: dark;
   }
   input:focus, select:focus, textarea:focus { border-color: var(--blue); }
 
   .btn {
-    min-height: 46px;
+    min-height: 48px;
     padding: 10px 14px;
     border-radius: 11px;
     border: 1.5px solid var(--border);
@@ -352,7 +353,7 @@
   }
   .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-sm { min-height: 38px; padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; }
+  .btn-sm { min-height: 40px; padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; }
   .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; color: #fff; }
   .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; color: #fff; }
   .btn-amber { background: linear-gradient(135deg, #d97706, #b45309); border-color: transparent; color: #fff; }
@@ -363,17 +364,17 @@
   .row-nowrap { display: flex; gap: 8px; align-items: stretch; }
   .row-nowrap > :first-child { flex: 1; }
 
-  /* ==================== TABLAS RESPONSIVAS ==================== */
-  .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  /* ==================== TABLAS ==================== */
+  .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1.5px solid var(--border); }
   table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: var(--card); }
   th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
   th { background: var(--card-2); color: var(--muted); font-weight: 800; white-space: nowrap; }
-  tr.row-pending { background: rgba(127, 29, 29, 0.34) !important; }
+  tr.row-pending { background: rgba(127, 29, 29, 0.36) !important; }
   tr.row-pending td:first-child { border-left: 4px solid var(--red); }
 
   .mini-input {
     width: 68px !important;
-    min-height: 40px !important;
+    min-height: 42px !important;
     padding: 6px 8px !important;
     text-align: center;
     font-weight: 800;
@@ -381,9 +382,9 @@
 
   .badge {
     display: inline-block;
-    padding: 2px 7px;
+    padding: 3px 8px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 800;
   }
   .badge-red { background: var(--red-bg); color: #fca5a5; border: 1px solid var(--red); }
@@ -391,64 +392,14 @@
   .badge-amber { background: var(--amber-bg); color: #fcd34d; border: 1px solid var(--amber); }
   .badge-blue { background: var(--blue-bg); color: #7dd3fc; border: 1px solid var(--blue); }
 
-  /* ==================== MODALES ==================== */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 3000;
-    background: rgba(4, 7, 13, 0.86);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-  .modal-backdrop.open { display: flex; }
-
-  .modal-box {
-    width: 100%;
-    max-width: 560px;
-    max-height: 92vh;
-    overflow-y: auto;
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
-  }
-  .modal-title { font-size: 1.12rem; font-weight: 900; margin: 0 0 12px; }
-
-  /* ==================== TOAST ==================== */
-  #toast {
-    position: fixed;
-    left: 50%;
-    bottom: 18px;
-    transform: translateX(-50%);
-    z-index: 5000;
-    max-width: calc(100vw - 24px);
-    padding: 11px 18px;
-    border-radius: 12px;
-    background: #192233;
-    border: 1.5px solid var(--blue);
-    color: #fff;
-    font-weight: 800;
-    font-size: 0.9rem;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-  }
-  #toast.show { opacity: 1; }
-  #toast.ok { border-color: var(--green); background: #0f291a; }
-  #toast.err { border-color: var(--red); background: #3b1116; }
-  #toast.warn { border-color: var(--amber); background: #33220a; }
-
   .check-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 10px;
+    padding: 9px 10px;
     border-radius: 10px;
     background: #0b0f17;
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     margin-bottom: 8px;
     cursor: pointer;
   }
@@ -459,6 +410,55 @@
     margin: 0;
     flex-shrink: 0;
   }
+
+  /* ==================== MODALES Y TOAST ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(4, 7, 13, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 580px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+  }
+  .modal-title { font-size: 1.12rem; font-weight: 900; margin: 0 0 12px; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 5000;
+    max-width: calc(100vw - 24px);
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: #1a2436;
+    border: 1.5px solid var(--blue);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.92rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.ok { border-color: var(--green); background: #0f291a; }
+  #toast.err { border-color: var(--red); background: #3b1116; }
+  #toast.warn { border-color: var(--amber); background: #33220a; }
 
   .owner-only { }
   body.role-staff .owner-only { display: none !important; }
@@ -472,7 +472,7 @@
 <div id="pinOverlay">
   <div class="pin-box">
     <h1 class="pin-brand">🍺 Bodegón El Rincón del Ocho C.A.</h1>
-    <p class="pin-sub">Control Financiero e Inventario 100% USD</p>
+    <p class="pin-sub">Gestión Integral 100% USD • Lisandro Peralta</p>
     <div class="pin-dots" id="pinDots">
       <div class="pin-dot"></div>
       <div class="pin-dot"></div>
@@ -494,8 +494,9 @@
       <button type="button" class="pin-key" data-k="0">0</button>
       <button type="button" class="pin-key key-ok" data-k="ok">ENTRAR</button>
     </div>
-    <div id="pinFactoryHint" class="pin-factory-hint" style="display:none;">
-      PIN iniciales de fábrica: Propietario <strong>1234</strong> • Encargado <strong>0000</strong>
+    <div class="pin-role-hint">
+      <div><strong>👑 Propietario (PIN inicial 1234):</strong> Acceso total (Tablero, Balance, Compras, Parámetros y Cierre).</div>
+      <div style="margin-top:4px;"><strong>👤 Encargado (PIN inicial 0000):</strong> Conteo ciego, Mermas/Promos, Caja y Envases (oculta Tablero y Balance).</div>
     </div>
   </div>
 </div>
@@ -506,51 +507,122 @@
     <div class="header-row">
       <div>
         <h1 class="brand-title">🍺 Bodegón El Rincón del Ocho C.A.</h1>
-        <div class="brand-meta">Lisandro Peralta • Operación 100% USD</div>
+        <div class="brand-meta">Propietario: Lisandro Peralta • Operación 100% USD</div>
       </div>
       <div class="header-actions">
-        <span id="roleBadge" class="pill pill-owner">Propietario</span>
-        <span id="weekBadge" class="pill pill-week">2026-S53</span>
+        <span id="roleBadge" class="pill pill-owner">👑 Propietario</span>
+        <span id="weekBadge" class="pill pill-week">2026-S52</span>
         <div class="font-switcher" aria-label="Tamaño de letra">
           <button type="button" class="font-btn active" data-fs="normal">A</button>
           <button type="button" class="font-btn" data-fs="lg">A+</button>
           <button type="button" class="font-btn" data-fs="xl">A++</button>
         </div>
-        <button type="button" id="btnLogout" class="btn btn-sm btn-danger">🚪 Salir</button>
+        <button type="button" id="btnLogout" class="btn btn-sm btn-danger">🔒 Salir</button>
       </div>
     </div>
   </header>
 
-  <div id="backupReminderBanner" class="banner banner-amber owner-only" style="display:none;">
-    ⚠️ Han pasado más de 7 días sin exportar un respaldo <code>.JSON</code>. Ve a <strong>⚙️ Parámetros</strong> para guardar tu copia de seguridad.
-  </div>
-
-  <!-- MENÚ 2 COLUMNAS -->
+  <!-- NAVEGACIÓN PRINCIPAL EN 2 COLUMNAS NUMERADAS -->
   <nav id="tabsBar">
-    <button type="button" class="tab-btn active" data-tab="inventario">📦 Inventario</button>
-    <button type="button" class="tab-btn owner-only" data-tab="compras">🛒 Compras</button>
-    <button type="button" class="tab-btn" data-tab="caja">💵 Caja y Gastos</button>
-    <button type="button" class="tab-btn" data-tab="mermas">💔 Mermas/Promos</button>
-    <button type="button" class="tab-btn owner-only" data-tab="balance">📊 Balance</button>
-    <button type="button" class="tab-btn owner-only" data-tab="historial">📜 Historial</button>
-    <button type="button" class="tab-btn owner-only" data-tab="parametros">⚙️ Parámetros</button>
-    <button type="button" class="tab-btn" data-tab="envases">🍾 Envases</button>
+    <button type="button" class="tab-btn owner-only active" data-tab="tablero">1. 📊 Tablero</button>
+    <button type="button" class="tab-btn owner-only" data-tab="balance">2. 📈 Balance</button>
+    <button type="button" class="tab-btn" data-tab="inventario">3. 📦 Inventario</button>
+    <button type="button" class="tab-btn owner-only" data-tab="compras">4. 🛒 Compras</button>
+    <button type="button" class="tab-btn" data-tab="mermas">5. 💔 Mermas y Promos</button>
+    <button type="button" class="tab-btn" data-tab="caja">6. 💵 Caja y Gastos</button>
+    <button type="button" class="tab-btn" data-tab="envases">7. 🍾 Envases</button>
+    <button type="button" class="tab-btn owner-only" data-tab="parametros">8. ⚙️ Parámetros</button>
     <button type="button" id="btnNavCloseWeek" class="tab-btn tab-close-week owner-only">
-      🔒 Cierre Semanal <span id="navCloseWeekBadge" class="tab-close-badge">2026-S53</span>
+      🔒 Cierre Semanal <span id="navCloseWeekBadge" class="tab-close-badge">2026-S52</span>
     </button>
   </nav>
 
-  <!-- ==================== TAB: INVENTARIO ==================== -->
-  <section id="tab-inventario" class="tab-panel active">
+  <!-- ==================== 1. PESTAÑA TABLERO ==================== -->
+  <section id="tab-tablero" class="tab-panel owner-only active">
+    <div id="tabBackupBanner" class="banner banner-amber" style="display:none;">
+      ⚠️ Han pasado más de 7 días sin exportar un respaldo <code>.JSON</code>. Guarda tu copia de seguridad hoy.
+    </div>
+    <div id="tabPendingBanner" class="banner banner-red" style="display:none;"></div>
+    <div id="tabHealthBanner" class="banner banner-blue"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 Meta Diaria y Días Operativos</span>
+        <select id="tabOpDaysSel" style="width:auto;min-height:40px;padding:4px 10px;">
+          <option value="5">5 días / sem</option>
+          <option value="6">6 días / sem</option>
+          <option value="7">7 días / sem</option>
+        </select>
+      </div>
+      <div class="grid-2" id="tabBreakevenGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📊 Indicadores Clave de la Semana</span></div>
+      <div class="grid-3" id="tabKpiGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚡ Accesos Rápidos</span></div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-primary" data-jump="balance">2. 📈 Ir a Balance</button>
+        <button type="button" class="btn btn-amber" data-jump="inventario">3. 📦 Ir a Inventario</button>
+        <button type="button" class="btn btn-success" data-jump="compras">4. 🛒 Ir a Compras</button>
+        <button type="button" class="btn" id="btnQuickBackup">💾 Exportar Respaldo .JSON</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. PESTAÑA BALANCE ==================== -->
+  <section id="tab-balance" class="tab-panel owner-only">
+    <div class="card">
+      <div class="card-title">
+        <span>🧭 Análisis Financiero en 3 Pasos</span>
+        <select id="balOpDaysSel" style="width:auto;min-height:40px;padding:4px 10px;">
+          <option value="5">5 días</option>
+          <option value="6">6 días</option>
+          <option value="7">7 días</option>
+        </select>
+      </div>
+      <div id="balance3Steps"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>💰 Los 4 Sobres Semanales de Efectivo</span>
+        <button type="button" id="btnBalBeerAdj" class="btn btn-amber btn-sm">🍺 Ajuste Cerveza</button>
+      </div>
+      <div class="grid-4" id="balanceEnvelopes"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📲 Resúmenes Limpios para WhatsApp</span></div>
+      <div class="grid-2">
+        <button type="button" id="btnCopyWaExec" class="btn btn-success">📋 Copiar Resumen Ejecutivo</button>
+        <button type="button" id="btnCopyWaShelf" class="btn btn-primary">📋 Copiar Cuadre Estante vs. Caja</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📜 Historial de Semanas Cerradas</span></div>
+      <div id="balanceHistoryList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. PESTAÑA INVENTARIO ==================== -->
+  <section id="tab-inventario" class="tab-panel">
     <div id="invPendingBanner" class="banner banner-red" style="display:none;"></div>
 
     <div class="card">
       <div class="card-title">
-        <span>📦 Inventario Físico (A → Z)</span>
-        <button type="button" id="btnInvNewProd" class="btn btn-primary btn-sm owner-only">➕ Nuevo Artículo</button>
+        <span>📦 Inventario en Cajas (A → Z)</span>
+        <div class="row-flex">
+          <button type="button" id="btnInvBeerAdj" class="btn btn-amber btn-sm owner-only">🍺 Ajuste Cerveza</button>
+          <button type="button" id="btnInvNewProd" class="btn btn-primary btn-sm owner-only">➕ Nuevo Artículo</button>
+        </div>
       </div>
-      <div class="row-flex" style="margin-bottom:10px;">
-        <input type="text" id="invSearch" placeholder="Buscar artículo o proveedor..." style="flex:1;">
+      <div class="field">
+        <input type="text" id="invSearch" placeholder="Buscar artículo o proveedor (A → Z)...">
       </div>
       <div class="table-wrap">
         <table>
@@ -570,20 +642,18 @@
     </div>
   </section>
 
-  <!-- ==================== TAB: COMPRAS ==================== -->
+  <!-- ==================== 4. PESTAÑA COMPRAS ==================== -->
   <section id="tab-compras" class="tab-panel owner-only">
     <div class="card">
-      <div class="card-title">
-        <span>🛒 Cargar Factura de Compra (Borrador)</span>
-      </div>
+      <div class="card-title"><span>🛒 Borrador de Factura de Compra</span></div>
       <div class="grid-3">
         <div class="field">
           <label for="purchSupplier">Proveedor</label>
-          <input type="text" id="purchSupplier" placeholder="Ej: Polar / Distribuidora">
+          <input type="text" id="purchSupplier" placeholder="Ej: Empresas Polar">
         </div>
         <div class="field">
           <label for="purchInvoiceNo">N° Factura</label>
-          <input type="text" id="purchInvoiceNo" placeholder="Ej: FAC-00124">
+          <input type="text" id="purchInvoiceNo" placeholder="Ej: FAC-00125">
         </div>
         <div class="field">
           <label for="purchPayType">Condición</label>
@@ -612,7 +682,7 @@
           <input type="text" inputmode="decimal" id="draftCost" placeholder="Ej: 27.50">
         </div>
         <div class="field" style="display:flex;align-items:flex-end;">
-          <button type="button" id="btnAddDraftItem" class="btn btn-amber btn-full">➕ Agregar al Borrador</button>
+          <button type="button" id="btnAddDraftItem" class="btn btn-amber btn-full">➕ Agregar</button>
         </div>
       </div>
 
@@ -626,83 +696,21 @@
     <div class="card">
       <div class="card-title">
         <span>📋 Sugerido de Compras por Proveedor</span>
-        <button type="button" id="btnWaAllRestock" class="btn btn-success btn-sm">📲 Pedido WhatsApp General</button>
+        <button type="button" id="btnWaAllRestock" class="btn btn-success btn-sm">📲 WhatsApp General</button>
       </div>
       <div id="restockContainer"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🧾 Facturas de la Semana</span></div>
+      <div class="card-title"><span>🧾 Facturas Procesadas de la Semana</span></div>
       <div id="invoicesList"></div>
     </div>
   </section>
 
-  <!-- ==================== TAB: CAJA Y GASTOS ==================== -->
-  <section id="tab-caja" class="tab-panel">
-    <div class="card">
-      <div class="card-title">
-        <span>💵 Entradas de Caja de la Semana ($ USD)</span>
-        <button type="button" id="btnOpenBeerAdj" class="btn btn-amber btn-sm owner-only">🍺 Ajuste Cerveza</button>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="cashUsd">Efectivo USD ($)</label>
-          <input type="text" inputmode="decimal" id="cashUsd" placeholder="0.00">
-        </div>
-        <div class="field">
-          <label for="cashPm">Pago Móvil USD ($)</label>
-          <input type="text" inputmode="decimal" id="cashPm" placeholder="0.00">
-        </div>
-        <div class="field">
-          <label for="cashPos">Punto de Venta USD ($)</label>
-          <input type="text" inputmode="decimal" id="cashPos" placeholder="0.00">
-        </div>
-        <div class="field">
-          <label for="cashZelle">Zelle / Otros USD ($)</label>
-          <input type="text" inputmode="decimal" id="cashZelle" placeholder="0.00">
-        </div>
-      </div>
-      <button type="button" id="btnSaveCash" class="btn btn-success btn-full">💾 Guardar Caja Semanal</button>
-      <div id="cashSummaryLine" style="margin-top:10px;font-weight:800;color:#86efac;"></div>
-    </div>
-
-    <div class="card owner-only">
-      <div class="card-title"><span>📌 Gastos Fijos Recurrentes Semanales ($ USD)</span></div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="fixedExpDesc">Concepto (ej: Alquiler, Internet, Nómina)</label>
-          <input type="text" id="fixedExpDesc" placeholder="Concepto gasto fijo">
-        </div>
-        <div class="field">
-          <label for="fixedExpAmt">Monto Semanal ($ USD)</label>
-          <input type="text" inputmode="decimal" id="fixedExpAmt" placeholder="0.00">
-        </div>
-      </div>
-      <button type="button" id="btnAddFixedExp" class="btn btn-primary btn-full">➕ Agregar Gasto Fijo</button>
-      <div id="fixedExpList" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="card owner-only">
-      <div class="card-title"><span>💸 Gastos Variables de esta Semana ($ USD)</span></div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="varExpDesc">Concepto (ej: Hielo, Bolsas, Flete)</label>
-          <input type="text" id="varExpDesc" placeholder="Concepto gasto variable">
-        </div>
-        <div class="field">
-          <label for="varExpAmt">Monto ($ USD)</label>
-          <input type="text" inputmode="decimal" id="varExpAmt" placeholder="0.00">
-        </div>
-      </div>
-      <button type="button" id="btnAddVarExp" class="btn btn-amber btn-full">➕ Agregar Gasto Variable</button>
-      <div id="varExpList" style="margin-top:10px;"></div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB: MERMAS Y PROMOCIONES ==================== -->
+  <!-- ==================== 5. PESTAÑA MERMAS Y PROMOS ==================== -->
   <section id="tab-mermas" class="tab-panel">
     <div class="card">
-      <div class="card-title"><span>💔 Registrar Merma / Rotura (Valorada al Costo)</span></div>
+      <div class="card-title"><span>💔 Registrar Merma / Rotura</span></div>
       <div class="field">
         <label for="lossProdSel">Artículo (A → Z)</label>
         <select id="lossProdSel"></select>
@@ -718,10 +726,10 @@
         </div>
       </div>
       <div class="field">
-        <label for="lossReason">Motivo (Rotura, Vencimiento, Cortesía)</label>
-        <input type="text" id="lossReason" placeholder="Ej: Botella rota en enfriador">
+        <label for="lossReason">Motivo</label>
+        <input type="text" id="lossReason" placeholder="Ej: Botella rota en perco">
       </div>
-      <label class="check-row" id="lossPromoWrap">
+      <label class="check-row">
         <input type="checkbox" id="lossIsPromo">
         <span id="lossPromoLabel">🎁 Proviene de stock promocional ($0)</span>
       </label>
@@ -730,7 +738,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🎁 Registrar Promoción / Bonificación del Proveedor ($0)</span></div>
+      <div class="card-title"><span>🎁 Registrar Promoción / Bonificación ($0)</span></div>
       <div class="field">
         <label for="promoProdSel">Artículo (A → Z)</label>
         <select id="promoProdSel"></select>
@@ -754,79 +762,95 @@
     </div>
   </section>
 
-  <!-- ==================== TAB: BALANCE ==================== -->
-  <section id="tab-balance" class="tab-panel owner-only">
-    <div id="balanceHealthBanner" class="banner banner-blue"></div>
-
+  <!-- ==================== 6. PESTAÑA CAJA Y GASTOS ==================== -->
+  <section id="tab-caja" class="tab-panel">
     <div class="card">
       <div class="card-title">
-        <span>💰 Los 4 Sobres de la Semana</span>
-        <div class="row-flex">
-          <label style="font-size:0.8rem;color:var(--muted);">Días oper.:</label>
-          <select id="opDaysSel" style="width:auto;min-height:36px;padding:4px 8px;">
-            <option value="5">5 días</option>
-            <option value="6">6 días</option>
-            <option value="7">7 días</option>
-          </select>
+        <span>💵 Entradas de Caja de la Semana ($ USD)</span>
+        <button type="button" id="btnCashBeerAdj" class="btn btn-amber btn-sm owner-only">🍺 Ajuste Cerveza</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="cashUsd">Efectivo USD ($)</label>
+          <input type="text" inputmode="decimal" id="cashUsd" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="cashPm">Pago Móvil USD ($)</label>
+          <input type="text" inputmode="decimal" id="cashPm" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="cashPos">Punto de Venta USD ($)</label>
+          <input type="text" inputmode="decimal" id="cashPos" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="cashZelle">Zelle / Otros USD ($)</label>
+          <input type="text" inputmode="decimal" id="cashZelle" placeholder="0.00">
         </div>
       </div>
-      <div class="grid-4" id="balanceEnvelopes"></div>
+      <button type="button" id="btnSaveCash" class="btn btn-success btn-full">💾 Guardar Caja Semanal</button>
+      <div id="cashSummaryLine" style="margin-top:10px;font-weight:900;color:#86efac;"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>⚖️ Estante vs. Caja + Ajuste Cerveza</span>
-        <button type="button" id="btnBalBeerAdj" class="btn btn-amber btn-sm">🍺 Configurar Ajuste</button>
+    <div class="card owner-only">
+      <div class="card-title"><span>📌 Gastos Fijos Recurrentes Semanales ($ USD)</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="fixedExpDesc">Concepto</label>
+          <input type="text" id="fixedExpDesc" placeholder="Ej: Alquiler, Internet, Nómina">
+        </div>
+        <div class="field">
+          <label for="fixedExpAmt">Monto Semanal ($ USD)</label>
+          <input type="text" inputmode="decimal" id="fixedExpAmt" placeholder="0.00">
+        </div>
       </div>
-      <div id="shelfVsCashBox"></div>
+      <button type="button" id="btnAddFixedExp" class="btn btn-primary btn-full">➕ Agregar Gasto Fijo</button>
+      <div id="fixedExpList" style="margin-top:10px;"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>🧭 Análisis en 3 Pasos</span></div>
-      <div id="analysis3Steps"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>📈 Punto de Equilibrio y Comparativa</span>
-        <button type="button" id="btnCopyWaSummary" class="btn btn-success btn-sm">📋 Copiar Resumen WhatsApp</button>
+    <div class="card owner-only">
+      <div class="card-title"><span>💸 Gastos Variables de esta Semana ($ USD)</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="varExpDesc">Concepto</label>
+          <input type="text" id="varExpDesc" placeholder="Ej: Hielo, Bolsas, Flete">
+        </div>
+        <div class="field">
+          <label for="varExpAmt">Monto ($ USD)</label>
+          <input type="text" inputmode="decimal" id="varExpAmt" placeholder="0.00">
+        </div>
       </div>
-      <div id="breakevenBox"></div>
+      <button type="button" id="btnAddVarExp" class="btn btn-amber btn-full">➕ Agregar Gasto Variable</button>
+      <div id="varExpList" style="margin-top:10px;"></div>
     </div>
   </section>
 
-  <!-- ==================== TAB: HISTORIAL ==================== -->
-  <section id="tab-historial" class="tab-panel owner-only">
-    <div class="card">
-      <div class="card-title"><span>📜 Historial de Cierres Semanales</span></div>
-      <div id="historyList"></div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB: ENVASES ==================== -->
+  <!-- ==================== 7. PESTAÑA ENVASES ==================== -->
   <section id="tab-envases" class="tab-panel">
+    <div id="retPendingBanner" class="banner banner-red" style="display:none;"></div>
     <div class="card">
-      <div class="card-title"><span>🍾 Conciliación de Envases y Gaveras Retornables</span></div>
+      <div class="card-title"><span>🍾 Control de Envases y Gaveras Retornables</span></div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Tipo de Envase</th>
+              <th>Envase / Gavera</th>
+              <th>Valor ($)</th>
               <th>Inicial</th>
-              <th>Recib.</th>
-              <th>Devuel.</th>
+              <th>Entr.</th>
+              <th>Sal.</th>
               <th>Teórico</th>
-              <th>Conteo Final</th>
-              <th>Dif.</th>
+              <th>Final</th>
+              <th>Estado</th>
             </tr>
           </thead>
           <tbody id="returnablesBody"></tbody>
         </table>
       </div>
+      <div id="retValuationLine" style="margin-top:10px;font-weight:800;color:#7dd3fc;"></div>
     </div>
   </section>
 
-  <!-- ==================== TAB: PARÁMETROS ==================== -->
+  <!-- ==================== 8. PESTAÑA PARÁMETROS ==================== -->
   <section id="tab-parametros" class="tab-panel owner-only">
     <div class="card">
       <div class="card-title"><span>💾 Respaldo y Recuperación (.JSON)</span></div>
@@ -841,6 +865,36 @@
     </div>
 
     <div class="card">
+      <div class="card-title"><span>⚙️ Parámetros Operativos</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="cfgOpDays">Días Operativos / Semana</label>
+          <select id="cfgOpDays">
+            <option value="5">5 días</option>
+            <option value="6">6 días</option>
+            <option value="7">7 días</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgReservePct">% Sobre de Reserva (Contingencia)</label>
+          <input type="text" inputmode="decimal" id="cfgReservePct" value="10">
+        </div>
+        <div class="field">
+          <label for="cfgCarryDisc">Descuento Caja para Llevar ($)</label>
+          <input type="text" inputmode="decimal" id="cfgCarryDisc" value="1.70">
+        </div>
+        <div class="field">
+          <label for="cfgBandRange">Banda Cerveza (Piso / Techo $)</label>
+          <div class="row-nowrap">
+            <input type="text" inputmode="decimal" id="cfgBandMin" value="30.00" placeholder="30.00">
+            <input type="text" inputmode="decimal" id="cfgBandMax" value="37.00" placeholder="37.00">
+          </div>
+        </div>
+      </div>
+      <button type="button" id="btnSaveParams" class="btn btn-success">💾 Guardar Parámetros</button>
+    </div>
+
+    <div class="card">
       <div class="card-title"><span>🔐 Seguridad — Cambiar PINs</span></div>
       <div class="grid-2">
         <div class="field">
@@ -852,24 +906,24 @@
           <input type="password" inputmode="numeric" maxlength="4" id="newStaffPin" placeholder="****">
         </div>
       </div>
-      <button type="button" id="btnSavePins" class="btn btn-success">💾 Actualizar PINs</button>
+      <button type="button" id="btnSavePins" class="btn btn-primary">💾 Actualizar PINs</button>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🕵️ Bitácora de Auditoría (Últimos 40 eventos)</span></div>
-      <div id="auditLogList" style="max-height:280px;overflow-y:auto;font-size:0.82rem;"></div>
+      <div class="card-title"><span>🕵️ Bitácora de Auditoría (Últimos 50 eventos)</span></div>
+      <div id="auditLogList" style="max-height:300px;overflow-y:auto;font-size:0.82rem;"></div>
     </div>
   </section>
 </div>
 
-<!-- ==================== MODAL: NUEVO / EDITAR ARTÍCULO ==================== -->
+<!-- ==================== MODAL UNIFICADO: NUEVO / EDITAR ARTÍCULO ==================== -->
 <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h2 class="modal-title" id="prodModalTitle">➕ Nuevo Artículo</h2>
     <input type="hidden" id="prodEditId">
     <div class="field">
       <label for="prodName">Nombre del Artículo</label>
-      <input type="text" id="prodName" placeholder="Ej: Polar Pilsen 222ml">
+      <input type="text" id="prodName" placeholder="Ej: Polar Pilsen 222ml (36u)">
     </div>
     <div class="grid-2">
       <div class="field">
@@ -913,12 +967,12 @@
   <div class="modal-box">
     <h2 class="modal-title">📈 Revisión de PVP por Subida de Costo</h2>
     <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
-      Los siguientes artículos subieron de costo en esta factura. El PVP sugerido conserva tu margen anterior sobre el costo nuevo de factura.
+      El costo de factura subió frente al costo anterior. El PVP sugerido conserva tu margen anterior sobre el costo nuevo de factura.
     </p>
     <div id="pvpReviewList"></div>
     <div class="row-flex" style="margin-top:12px;">
-      <button type="button" id="btnPvpKeep" class="btn" style="flex:1;">Mantener PVP</button>
-      <button type="button" id="btnPvpApply" class="btn btn-success" style="flex:1.4;">✅ Aplicar Seleccionados</button>
+      <button type="button" id="btnPvpKeep" class="btn" style="flex:1;">Mantener PVP actuales</button>
+      <button type="button" id="btnPvpApply" class="btn btn-success" style="flex:1.4;">✅ Aplicar PVP seleccionados</button>
     </div>
   </div>
 </div>
@@ -948,8 +1002,8 @@
       </div>
     </div>
     <div class="field">
-      <label>Artículos incluidos en Banda de Cerveza (preseleccionados 36u/caja):</label>
-      <div id="beerBandChecks" style="max-height:180px;overflow-y:auto;"></div>
+      <label>Artículos en Banda de Cerveza (preseleccionados 36 u./caja):</label>
+      <div id="beerBandChecks" style="max-height:190px;overflow-y:auto;"></div>
     </div>
     <div id="beerAdjPreview" class="banner banner-blue" style="margin-top:8px;"></div>
     <div class="row-flex" style="margin-top:10px;">
@@ -989,8 +1043,9 @@
   };
 
   /* ==================== SAFE STORAGE + MIGRACIÓN ==================== */
-  var STORAGE_KEY = "bodegon_ocho_usd_v5";
+  var STORAGE_KEY = "bodegon_ocho_usd_v6";
   var LEGACY_STORAGE_KEYS = [
+    "bodegon_ocho_usd_v5",
     "bodegon_ocho_usd_v4",
     "bodegon_ocho_usd_v3",
     "bodegon_ocho_v2",
@@ -1008,7 +1063,7 @@
     }
   };
 
-  /* ==================== HASH PIN PURO JS (SIN CRYPTO.SUBTLE) ==================== */
+  /* ==================== HASH PIN PURO JS ==================== */
   function safePinHash(pin) {
     var str = "OCHO_SALT_2026::" + String(pin || "");
     var h1 = 0x811c9dc5;
@@ -1060,7 +1115,7 @@
   function getCurrentWeekCode() {
     var d = new Date();
     var oneJan = new Date(d.getFullYear(), 0, 1);
-    var week = Math.ceil((((d - oneJan) / 86400000) + oneJan.getDay() + 1) / 7);
+    var week = Math.min(53, Math.ceil((((d - oneJan) / 86400000) + oneJan.getDay() + 1) / 7));
     return d.getFullYear() + "-S" + String(week).padStart(2, "0");
   }
   function nextWeekCode(code) {
@@ -1082,7 +1137,7 @@
     toastTimer = setTimeout(function () { t.className = ""; }, 3000);
   }
 
-  /* ==================== MODAL CONFIRMACIÓN (SIN ALERT/CONFIRM) ==================== */
+  /* ==================== MODAL CONFIRMACIÓN ==================== */
   var confirmCallback = null;
   function openConfirm(title, htmlBody, okText, onOk) {
     $("confirmTitle").textContent = title;
@@ -1096,16 +1151,18 @@
     confirmCallback = null;
   }
 
-  /* ==================== ESTADO GLOBAL ==================== */
+  /* ==================== CATÁLOGO DEMO REALISTA A-Z ==================== */
   function createSeedProducts() {
     return [
+      { id: "p_anis", name: "Anís Cartujo 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 78.00, price: 102.00, initBoxes: 3, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
       { id: "p_buch12", name: "Buchanans 12 Años 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 336.00, price: 420.00, initBoxes: 1, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 1, promoCarryU: 0 },
       { id: "p_cacique", name: "Cacique 500 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 132.00, price: 168.00, initBoxes: 2, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
-      { id: "p_plight", name: "Polar Light 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 12, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 8, promoCarryU: 0 },
-      { id: "p_ppilsen", name: "Polar Pilsen 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 15, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 10, promoCarryU: 0 },
+      { id: "p_plight", name: "Polar Light 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 14, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 8, promoCarryU: 0 },
+      { id: "p_ppilsen", name: "Polar Pilsen 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 27.00, price: 34.00, initBoxes: 16, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 10, promoCarryU: 0 },
+      { id: "p_reglight", name: "Regional Light 222ml (36u)", supplier: "Cervecería Regional", unitsPerBox: 36, cost: 26.00, price: 33.00, initBoxes: 6, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 4, promoCarryU: 0 },
       { id: "p_stlinaje", name: "Santa Teresa Linaje 0.75L", supplier: "Licorera Central", unitsPerBox: 12, cost: 168.00, price: 210.00, initBoxes: 2, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 2, promoCarryU: 0 },
       { id: "p_solera", name: "Solera Verde 222ml (36u)", supplier: "Empresas Polar", unitsPerBox: 36, cost: 28.50, price: 36.00, initBoxes: 6, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 4, promoCarryU: 0 },
-      { id: "p_zulia", name: "Zulia 222ml (36u)", supplier: "Regional / Zulia", unitsPerBox: 36, cost: 26.50, price: 33.50, initBoxes: 8, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 5, promoCarryU: 0 }
+      { id: "p_zulia", name: "Zulia 222ml (36u)", supplier: "Cervecería Regional", unitsPerBox: 36, cost: 26.50, price: 33.50, initBoxes: 8, initUnits: 0, finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: 5, promoCarryU: 0 }
     ];
   }
 
@@ -1114,9 +1171,9 @@
     return {
       weekCode: getCurrentWeekCode(),
       operatingDays: 6,
+      reservePct: 10,
       ownerPinHash: safePinHash("1234"),
       staffPinHash: safePinHash("0000"),
-      factoryPins: true,
       pinFails: 0,
       pinLockUntil: 0,
       fontSize: "normal",
@@ -1139,8 +1196,8 @@
       },
       beerBandProductIds: prods.filter(function (p) { return p.unitsPerBox === 36; }).map(function (p) { return p.id; }),
       returnables: [
-        { id: "ret_polar", name: "Gavera Polar 36u", init: 35, recv: 0, ret: 0, final: 35 },
-        { id: "ret_zulia", name: "Gavera Zulia 36u", init: 12, recv: 0, ret: 0, final: 12 }
+        { id: "ret_polar", name: "Gavera Polar 36u", unitValue: 12.00, init: 36, recv: 0, ret: 0, final: 36, counted: false },
+        { id: "ret_zulia", name: "Gavera Zulia / Reg 36u", unitValue: 12.00, init: 14, recv: 0, ret: 0, final: 14, counted: false }
       ],
       history: [],
       auditLog: []
@@ -1149,9 +1206,9 @@
 
   var state = createDefaultState();
   var currentRole = null; // "owner" | "staff"
-  var activeTab = "inventario";
+  var activeTab = "tablero";
   var draftItems = [];
-  var productModalSource = "inventario"; // "inventario" | "compras"
+  var productModalSource = "inventario";
   var pendingPvpItems = [];
 
   function logAudit(action, detail) {
@@ -1161,7 +1218,7 @@
       action: action,
       detail: detail || ""
     });
-    if (state.auditLog.length > 80) state.auditLog.length = 80;
+    if (state.auditLog.length > 100) state.auditLog.length = 100;
   }
 
   function saveState() {
@@ -1188,7 +1245,11 @@
           if (!Array.isArray(state.beerBandProductIds)) {
             state.beerBandProductIds = state.products.filter(function (p) { return p.unitsPerBox === 36; }).map(function (p) { return p.id; });
           }
-          if (!Array.isArray(state.returnables)) state.returnables = def.returnables;
+          if (!Array.isArray(state.returnables) || !state.returnables.length) state.returnables = def.returnables;
+          state.returnables.forEach(function (rt) {
+            if (rt.unitValue == null) rt.unitValue = 12.00;
+            if (typeof rt.counted !== "boolean") rt.counted = false;
+          });
           if (!Array.isArray(state.auditLog)) state.auditLog = [];
           if (!Array.isArray(state.history)) state.history = [];
           if (!Array.isArray(state.invoices)) state.invoices = [];
@@ -1196,6 +1257,7 @@
           if (!Array.isArray(state.promos)) state.promos = [];
           if (!Array.isArray(state.fixedExpenses)) state.fixedExpenses = [];
           if (!Array.isArray(state.variableExpenses)) state.variableExpenses = [];
+          if (state.reservePct == null) state.reservePct = 10;
           saveState();
         }
       } catch (e) {
@@ -1204,7 +1266,7 @@
     }
   }
 
-  /* ==================== MOTOR FINANCIERO Y FIFO ESTRICTO ==================== */
+  /* ==================== MOTOR FINANCIERO + FIFO ESTRICTO ==================== */
   function getAvailablePromoUnits(productId) {
     var p = state.products.find(function (x) { return x.id === productId; });
     if (!p) return 0;
@@ -1222,8 +1284,9 @@
     var rows = [];
     var totalSales = 0;
     var totalCogs = 0;
-    var invValueUsd = 0;
-    var pendingCount = 0;
+    var invValueCostUsd = 0;
+    var invValuePvpUsd = 0;
+    var pendingProducts = 0;
     var excessItems = [];
     var beerBandBoxesSold = 0;
     var beerBandSalesUsd = 0;
@@ -1256,14 +1319,14 @@
         ? Math.max(0, (parseInt(p.finalBoxes, 10) || 0) * upb + (parseInt(p.finalUnits, 10) || 0))
         : availU;
 
-      if (!p.finalCounted) pendingCount++;
+      if (!p.finalCounted) pendingProducts++;
       if (p.finalCounted && finalU > availU) {
         excessItems.push({ name: p.name, availU: availU, finalU: finalU, upb: upb });
       }
 
       var soldU = p.finalCounted ? Math.max(0, availU - finalU) : 0;
 
-      // --- FIFO ESTRICTO PARA PROMOCIONES ---
+      // FIFO ESTRICTO PROMOCIONES: 1° promo arrastrada -> 2° stock pagado -> 3° promo nueva
       var promoLostU = state.losses
         .filter(function (l) { return l.productId === p.id && l.isPromo === true; })
         .reduce(function (s, l) { return s + Math.max(0, parseFlexNum(l.totalUnits, 0)); }, 0);
@@ -1273,10 +1336,8 @@
       var carryPromoAvailU = Math.max(0, rawCarryPromoU - promoLostU);
       var promoLostFromNewU = Math.max(0, promoLostU - rawCarryPromoU);
       var newPromoAvailU = Math.max(0, promoU - promoLostFromNewU);
-
       var paidAvailU = Math.max(0, (initU - rawCarryPromoU) + boughtU - paidLostU);
 
-      // 1° promo arrastrada -> 2° stock pagado -> 3° promo nueva de la semana
       var remSoldU = soldU;
       var soldCarryPromoU = Math.min(remSoldU, carryPromoAvailU);
       remSoldU -= soldCarryPromoU;
@@ -1290,7 +1351,8 @@
       var rowSales = (soldU / upb) * p.price;
       var rowCogs = soldPaidU * unitCost;
       var curStockU = p.finalCounted ? finalU : availU;
-      invValueUsd += Math.max(0, curStockU - curPromoRemU) * unitCost;
+      invValueCostUsd += Math.max(0, curStockU - curPromoRemU) * unitCost;
+      invValuePvpUsd += (curStockU / upb) * p.price;
 
       totalSales += rowSales;
       totalCogs += rowCogs;
@@ -1312,6 +1374,7 @@
       });
     }
 
+    var pendingReturnables = state.returnables.filter(function (rt) { return !rt.counted; }).length;
     var lossesUsd = state.losses.reduce(function (s, l) { return s + parseFlexNum(l.costUsd, 0); }, 0);
     var fixedExpUsd = state.fixedExpenses.reduce(function (s, e) { return s + parseFlexNum(e.amount, 0); }, 0);
     var varExpUsd = state.variableExpenses.reduce(function (s, e) { return s + parseFlexNum(e.amount, 0); }, 0);
@@ -1320,26 +1383,27 @@
     var cashReported = parseFlexNum(state.cash.usd, 0) + parseFlexNum(state.cash.pm, 0) +
                        parseFlexNum(state.cash.pos, 0) + parseFlexNum(state.cash.zelle, 0);
 
-    // Ajuste Semanal de Cerveza (Cajas para llevar + Banda con piso matemático)
+    // Ajuste semanal de cerveza con bloqueo matemático de piso
     var carryBoxes = Math.max(0, parseFlexNum(state.beerAdj.carryBoxes, 0));
     var carryDisc = Math.max(0, parseFlexNum(state.beerAdj.carryDiscount, 1.70));
     var carryAdjUsd = carryBoxes * carryDisc;
-
     var bandMin = Math.max(0, parseFlexNum(state.beerAdj.bandMin, 30.00));
     var bandMax = Math.max(bandMin, parseFlexNum(state.beerAdj.bandMax, 37.00));
     var maxFloorDrop = Math.max(0, beerBandSalesUsd - (beerBandBoxesSold * bandMin));
-    var effectiveBeerAdj = Math.min(carryAdjUsd, maxFloorDrop > 0 ? maxFloorDrop : carryAdjUsd);
+    var effectiveBeerAdj = beerBandBoxesSold > 0 ? Math.min(carryAdjUsd, maxFloorDrop) : carryAdjUsd;
 
     var adjustedShelfSales = Math.max(0, totalSales - effectiveBeerAdj);
     var shelfDiff = cashReported - adjustedShelfSales;
 
     var grossProfit = adjustedShelfSales - totalCogs;
     var netProfit = grossProfit - totalExpenses - lossesUsd;
-    var reserve10 = netProfit > 0 ? netProfit * 0.10 : 0;
-    var freeProfit = Math.max(0, netProfit - reserve10);
-    var marginPct = adjustedShelfSales > 0 ? (grossProfit / adjustedShelfSales) * 100 : 0;
+    var resPct = Math.max(0, Math.min(50, parseFlexNum(state.reservePct, 10)));
+    var reserveAmt = netProfit > 0 ? netProfit * (resPct / 100) : 0;
+    var freeProfit = Math.max(0, netProfit - reserveAmt);
+    var grossMarginPct = adjustedShelfSales > 0 ? (grossProfit / adjustedShelfSales) * 100 : 0;
+    var netMarginPct = adjustedShelfSales > 0 ? (netProfit / adjustedShelfSales) * 100 : 0;
 
-    var breakevenWeekly = marginPct > 1 ? ((totalExpenses + lossesUsd) / (marginPct / 100)) : 0;
+    var breakevenWeekly = grossMarginPct > 1 ? ((totalExpenses + lossesUsd) / (grossMarginPct / 100)) : 0;
     var opDays = parseInt(state.operatingDays, 10) || 6;
     var breakevenDaily = breakevenWeekly / opDays;
 
@@ -1350,9 +1414,11 @@
       effectiveBeerAdj: effectiveBeerAdj,
       beerBandBoxesSold: beerBandBoxesSold,
       beerBandSalesUsd: beerBandSalesUsd,
-      maxFloorDrop: maxFloorDrop,
+      bandMin: bandMin,
+      bandMax: bandMax,
       totalCogs: totalCogs,
-      invValueUsd: invValueUsd,
+      invValueCostUsd: invValueCostUsd,
+      invValuePvpUsd: invValuePvpUsd,
       lossesUsd: lossesUsd,
       fixedExpUsd: fixedExpUsd,
       varExpUsd: varExpUsd,
@@ -1361,12 +1427,16 @@
       shelfDiff: shelfDiff,
       grossProfit: grossProfit,
       netProfit: netProfit,
-      reserve10: reserve10,
+      reservePct: resPct,
+      reserveAmt: reserveAmt,
       freeProfit: freeProfit,
-      marginPct: marginPct,
+      grossMarginPct: grossMarginPct,
+      netMarginPct: netMarginPct,
       breakevenWeekly: breakevenWeekly,
       breakevenDaily: breakevenDaily,
-      pendingCount: pendingCount,
+      opDays: opDays,
+      pendingProducts: pendingProducts,
+      pendingReturnables: pendingReturnables,
       excessItems: excessItems
     };
   }
@@ -1442,19 +1512,19 @@
     saveState();
 
     document.body.classList.toggle("role-staff", role === "staff");
-    $("roleBadge").textContent = role === "owner" ? "Propietario" : "Encargado";
+    $("roleBadge").textContent = role === "owner" ? "👑 Propietario" : "👤 Encargado";
     $("roleBadge").className = "pill " + (role === "owner" ? "pill-owner" : "pill-staff");
     $("pinOverlay").style.display = "none";
     $("appShell").style.display = "block";
 
-    switchTab("inventario");
+    // Propietario abre directamente en Pestaña 1: Tablero; Encargado en Inventario
+    switchTab(role === "owner" ? "tablero" : "inventario");
     renderAll();
     logAudit("Inicio de sesión", "Acceso como " + (role === "owner" ? "Propietario" : "Encargado"));
     saveState();
   }
 
   function logoutSession() {
-    // Cerrar todos los modales abiertos
     var modals = document.querySelectorAll(".modal-backdrop");
     for (var i = 0; i < modals.length; i++) modals[i].classList.remove("open");
     currentRole = null;
@@ -1463,12 +1533,11 @@
     $("pinMsg").textContent = "";
     $("appShell").style.display = "none";
     $("pinOverlay").style.display = "flex";
-    $("pinFactoryHint").style.display = state.factoryPins ? "block" : "none";
   }
 
-  /* ==================== NAVEGACIÓN Y TAMAÑO LETRA ==================== */
+  /* ==================== NAVEGACIÓN Y TAMAÑO DE LETRA ==================== */
   function switchTab(tabId) {
-    if (currentRole === "staff" && ["compras", "balance", "historial", "parametros"].indexOf(tabId) !== -1) {
+    if (currentRole === "staff" && ["tablero", "balance", "compras", "parametros"].indexOf(tabId) !== -1) {
       tabId = "inventario";
     }
     activeTab = tabId;
@@ -1480,6 +1549,7 @@
     for (var j = 0; j < panels.length; j++) {
       panels[j].classList.toggle("active", panels[j].id === "tab-" + tabId);
     }
+    window.scrollTo(0, 0);
   }
 
   function applyFontSize(fs) {
@@ -1494,7 +1564,99 @@
     saveState();
   }
 
-  /* ==================== RENDER INVENTARIO (PRESERVANDO ESTADO) ==================== */
+  /* ==================== RENDER 1. TABLERO ==================== */
+  function renderTablero(m) {
+    var needsBackup = !state.lastBackupAt || ((Date.now() - state.lastBackupAt) / 86400000 > 7);
+    $("tabBackupBanner").style.display = needsBackup ? "block" : "none";
+
+    var pendTot = m.pendingProducts + m.pendingReturnables;
+    if (pendTot > 0) {
+      $("tabPendingBanner").style.display = "block";
+      $("tabPendingBanner").textContent = "🚨 PENDIENTES DE CONTEO: " + m.pendingProducts + " artículo(s) y " + m.pendingReturnables + " envase(s) sin contar.";
+    } else {
+      $("tabPendingBanner").style.display = "none";
+    }
+
+    var hb = $("tabHealthBanner");
+    if (m.netProfit > 0 && Math.abs(m.shelfDiff) <= 25) {
+      hb.className = "banner banner-green";
+      hb.textContent = "🟢 Saludable: Ganancia Neta positiva (" + fmtUsd(m.netProfit) + ") y caja cuadrada con el estante.";
+    } else if (m.netProfit >= 0) {
+      hb.className = "banner banner-amber";
+      hb.textContent = "🟡 Atención: Revisa el descuadre Estante vs. Caja (" + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + ") o el margen.";
+    } else {
+      hb.className = "banner banner-red";
+      hb.textContent = "🔴 Alerta: Utilidad Neta negativa (" + fmtUsd(m.netProfit) + "). Revisa gastos, mermas y conteos.";
+    }
+
+    $("tabOpDaysSel").value = String(m.opDays);
+    $("tabBreakevenGrid").innerHTML =
+      '<div class="kpi"><span class="kpi-lbl">Punto de Equilibrio Semanal</span><div class="kpi-val text-amber">' + fmtUsd(m.breakevenWeekly) + '</div><div class="kpi-sub">Venta mínima para cubrir gastos</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Meta Diaria (' + m.opDays + ' días)</span><div class="kpi-val text-green">' + fmtUsd(m.breakevenDaily) + ' / día</div><div class="kpi-sub">Objetivo diario de ventas</div></div>';
+
+    var diffCls = m.shelfDiff < -15 ? "text-red" : (m.shelfDiff > 15 ? "text-amber" : "text-green");
+    $("tabKpiGrid").innerHTML =
+      '<div class="kpi"><span class="kpi-lbl">Ventas de Estante</span><div class="kpi-val">' + fmtUsd(m.adjustedShelfSales) + '</div><div class="kpi-sub">Bruto ' + fmtUsd(m.totalSales) + ' − Aj. ' + fmtUsd(m.effectiveBeerAdj) + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Total Caja Reportada</span><div class="kpi-val text-blue">' + fmtUsd(m.cashReported) + '</div><div class="kpi-sub">Efectivo + PM + POS + Zelle</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Estante vs. Caja</span><div class="kpi-val ' + diffCls + '">' + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + '</div><div class="kpi-sub">' + (m.shelfDiff < 0 ? "Faltante en caja" : "Cuadrado / Sobrante") + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Utilidad Neta Semanal</span><div class="kpi-val ' + (m.netProfit >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.netProfit) + '</div><div class="kpi-sub">Margen neto: ' + m.netMarginPct.toFixed(1) + '%</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Valor Inventario (Cajas)</span><div class="kpi-val text-blue">' + fmtUsd(m.invValueCostUsd) + '</div><div class="kpi-sub">A PVP: ' + fmtUsd(m.invValuePvpUsd) + '</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Cajas de Cerveza Vendidas</span><div class="kpi-val text-amber">' + m.beerBandBoxesSold.toFixed(1) + ' cj</div><div class="kpi-sub">Banda ' + fmtUsd(m.bandMin) + '–' + fmtUsd(m.bandMax) + '</div></div>';
+  }
+
+  /* ==================== RENDER 2. BALANCE ==================== */
+  function renderBalance(m) {
+    $("balOpDaysSel").value = String(m.opDays);
+    var prev = state.history.length ? state.history[0] : null;
+    var compHtml = prev
+      ? 'Comparativa vs. <strong>' + escHtml(prev.weekCode) + '</strong>: Ventas ' + fmtUsd(prev.salesUsd) + ' • Ganancia Neta ' + fmtUsd(prev.netProfitUsd)
+      : 'Aún no hay semana anterior cerrada para comparar.';
+
+    var diffText = m.shelfDiff < 0
+      ? '<span class="text-red">Faltante de ' + fmtUsd(Math.abs(m.shelfDiff)) + '</span>'
+      : '<span class="text-green">Sobrante / Cuadrado (+' + fmtUsd(m.shelfDiff) + ')</span>';
+
+    $("balance3Steps").innerHTML =
+      '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
+        '<strong>Paso 1 — Estante vs. Caja:</strong><br>' +
+        'Ventas teóricas de estante: <strong>' + fmtUsd(m.totalSales) + '</strong> − Ajuste semanal de cerveza: <strong>' + fmtUsd(m.effectiveBeerAdj) + '</strong> = <strong>' + fmtUsd(m.adjustedShelfSales) + '</strong>.<br>' +
+        'Caja reportada: <strong class="text-blue">' + fmtUsd(m.cashReported) + '</strong> → Resultado: ' + diffText + '.' +
+      '</div>' +
+      '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
+        '<strong>Paso 2 — Costos, Mermas y Gastos:</strong><br>' +
+        'Costo de mercancía vendida (FIFO promos): <strong>' + fmtUsd(m.totalCogs) + '</strong> • Mermas pagadas: <strong class="text-red">' + fmtUsd(m.lossesUsd) + '</strong>.<br>' +
+        'Gastos Fijos: <strong>' + fmtUsd(m.fixedExpUsd) + '</strong> + Gastos Variables: <strong>' + fmtUsd(m.varExpUsd) + '</strong> = <strong>' + fmtUsd(m.totalExpenses) + '</strong>.' +
+      '</div>' +
+      '<div class="card" style="background:#0b0f17;margin-bottom:0;">' +
+        '<strong>Paso 3 — Ganancia Neta Real y Meta:</strong><br>' +
+        'Ganancia Neta: <strong class="' + (m.netProfit >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.netProfit) + '</strong> (Margen Bruto: <strong>' + m.grossMarginPct.toFixed(1) + '%</strong> • Margen Neto: <strong>' + m.netMarginPct.toFixed(1) + '%</strong>).<br>' +
+        'Meta Diaria (' + m.opDays + ' días): <strong class="text-amber">' + fmtUsd(m.breakevenDaily) + '/día</strong>.<br>' +
+        '<span style="font-size:0.84rem;color:var(--muted);">' + compHtml + '</span>' +
+      '</div>';
+
+    $("balanceEnvelopes").innerHTML =
+      '<div class="kpi"><span class="kpi-lbl">Sobre 1: Reposición (COGS)</span><div class="kpi-val text-blue">' + fmtUsd(m.totalCogs) + '</div><div class="kpi-sub">Para reponer mercancía</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Sobre 2: Gastos Operativos</span><div class="kpi-val text-amber">' + fmtUsd(m.totalExpenses + m.lossesUsd) + '</div><div class="kpi-sub">Fijos + Var + Mermas</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Sobre 3: Reserva (' + m.reservePct + '%)</span><div class="kpi-val">' + fmtUsd(m.reserveAmt) + '</div><div class="kpi-sub">Fondo contingencia</div></div>' +
+      '<div class="kpi"><span class="kpi-lbl">Sobre 4: Utilidad Libre</span><div class="kpi-val ' + (m.freeProfit > 0 ? "text-green" : "text-red") + '">' + fmtUsd(m.freeProfit) + '</div><div class="kpi-sub">Disponible propietario</div></div>';
+
+    $("balanceHistoryList").innerHTML = state.history.length
+      ? state.history.map(function (h) {
+          return '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
+            '<div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">' +
+              '<strong>📅 ' + escHtml(h.weekCode) + '</strong><span style="font-size:0.78rem;color:var(--dim);">' + escHtml(h.closedAt) + '</span>' +
+            '</div>' +
+            '<div class="grid-4">' +
+              '<div class="kpi"><span class="kpi-lbl">Ventas</span><div class="kpi-val">' + fmtUsd(h.salesUsd) + '</div></div>' +
+              '<div class="kpi"><span class="kpi-lbl">Caja</span><div class="kpi-val text-blue">' + fmtUsd(h.cashUsd) + '</div></div>' +
+              '<div class="kpi"><span class="kpi-lbl">Dif. Caja</span><div class="kpi-val ' + (h.shelfDiffUsd < 0 ? "text-red" : "text-green") + '">' + fmtUsd(h.shelfDiffUsd) + '</div></div>' +
+              '<div class="kpi"><span class="kpi-lbl">Gan. Neta</span><div class="kpi-val ' + (h.netProfitUsd >= 0 ? "text-green" : "text-red") + '">' + fmtUsd(h.netProfitUsd) + '</div></div>' +
+            '</div></div>';
+        }).join("")
+      : '<div style="font-size:0.86rem;color:var(--dim);">Aún no hay semanas cerradas en el historial.</div>';
+  }
+
+  /* ==================== RENDER 3. INVENTARIO ==================== */
   function refreshInventoryPreservingState() {
     var scrollY = window.scrollY || window.pageYOffset || 0;
     var unsaved = {};
@@ -1505,21 +1667,22 @@
       var uIn = rows[i].querySelector(".inp-funit");
       if (bIn && uIn) unsaved[pid] = { b: bIn.value, u: uIn.value };
     }
-    renderInventory(unsaved);
+    var m = computeMetrics();
+    renderInventory(m, unsaved);
+    renderTablero(m);
+    renderBalance(m);
     window.scrollTo(0, scrollY);
   }
 
-  function renderInventory(unsavedMap) {
-    var m = computeMetrics();
+  function renderInventory(m, unsavedMap) {
     var rowMap = {};
     m.rows.forEach(function (r) { rowMap[r.product.id] = r; });
 
-    var pendBanner = $("invPendingBanner");
-    if (m.pendingCount > 0) {
-      pendBanner.style.display = "block";
-      pendBanner.textContent = "🚨 Faltan " + m.pendingCount + " artículo(s) PENDIENTES de conteo físico final antes del cierre semanal.";
+    if (m.pendingProducts > 0) {
+      $("invPendingBanner").style.display = "block";
+      $("invPendingBanner").textContent = "🚨 Faltan " + m.pendingProducts + " artículo(s) PENDIENTES de conteo físico final.";
     } else {
-      pendBanner.style.display = "none";
+      $("invPendingBanner").style.display = "none";
     }
 
     var q = ($("invSearch").value || "").trim().toLowerCase();
@@ -1529,7 +1692,7 @@
     });
 
     var isOwner = currentRole === "owner";
-    var html = sorted.map(function (p) {
+    $("invTableBody").innerHTML = sorted.map(function (p) {
       var r = rowMap[p.id];
       var upb = r.upb;
       var avB = Math.floor(r.availU / upb);
@@ -1541,15 +1704,14 @@
       var editBtn = isOwner
         ? '<button type="button" class="btn btn-sm btn-edit-prod" data-pid="' + escHtml(p.id) + '" style="margin-left:6px;">✏️</button>'
         : "";
-
-      var promoBadge = r.promoRemU > 0
+      var promoBadge = (isOwner && r.promoRemU > 0)
         ? ' <span class="badge badge-amber">🎁 ' + r.promoRemU + 'u</span>'
         : "";
 
       return (
         '<tr data-pid="' + escHtml(p.id) + '" class="' + (p.finalCounted ? "" : "row-pending") + '">' +
           '<td><strong>' + escHtml(p.name) + '</strong>' + editBtn +
-          '<div style="font-size:0.74rem;color:var(--dim);">' + escHtml(p.supplier || "Sin proveedor") + ' • ' + upb + 'u/cj' + promoBadge + '</div></td>' +
+          '<div style="font-size:0.74rem;color:var(--dim);">' + escHtml(p.supplier || "General") + ' • ' + upb + 'u/cj' + promoBadge + '</div></td>' +
           '<td class="owner-only">' + fmtUsd(p.cost) + '</td>' +
           '<td class="owner-only text-green"><strong>' + fmtUsd(p.price) + '</strong></td>' +
           '<td class="owner-only">' + avB + ' cj / ' + avU + ' u</td>' +
@@ -1563,12 +1725,10 @@
           '<td>' + (p.finalCounted ? '<span class="badge badge-green">OK</span>' : '<span class="badge badge-red">PENDIENTE</span>') + '</td>' +
         '</tr>'
       );
-    }).join("");
-
-    $("invTableBody").innerHTML = html || '<tr><td colspan="6" style="text-align:center;color:var(--dim);">Sin artículos</td></tr>';
+    }).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--dim);">Sin artículos</td></tr>';
   }
 
-  /* ==================== MODAL UNIFICADO NUEVO / EDITAR ARTÍCULO ==================== */
+  /* ==================== MODAL UNIFICADO PRODUCTO ==================== */
   function openProductModal(source, editId) {
     productModalSource = source || "inventario";
     $("prodEditId").value = editId || "";
@@ -1597,40 +1757,21 @@
     setTimeout(function () { $("prodName").focus(); }, 60);
   }
 
-  function closeProductModal() {
-    $("productModal").classList.remove("open");
-  }
-
   function commitProductSave(data, editId) {
     var savedId = editId;
     if (editId) {
       var p = state.products.find(function (x) { return x.id === editId; });
       if (p) {
-        p.name = data.name;
-        p.supplier = data.supplier;
-        p.unitsPerBox = data.upb;
-        p.cost = data.cost;
-        p.price = data.price;
-        p.initBoxes = data.initBoxes;
-        p.minBoxes = data.minBoxes;
+        p.name = data.name; p.supplier = data.supplier; p.unitsPerBox = data.upb;
+        p.cost = data.cost; p.price = data.price; p.initBoxes = data.initBoxes; p.minBoxes = data.minBoxes;
         logAudit("Editar Artículo", p.name + " (Costo " + fmtUsd(p.cost) + ", PVP " + fmtUsd(p.price) + ")");
       }
     } else {
       savedId = sanitizeId("prod");
       state.products.push({
-        id: savedId,
-        name: data.name,
-        supplier: data.supplier,
-        unitsPerBox: data.upb,
-        cost: data.cost,
-        price: data.price,
-        initBoxes: data.initBoxes,
-        initUnits: 0,
-        finalBoxes: 0,
-        finalUnits: 0,
-        finalCounted: false,
-        minBoxes: data.minBoxes,
-        promoCarryU: 0
+        id: savedId, name: data.name, supplier: data.supplier, unitsPerBox: data.upb,
+        cost: data.cost, price: data.price, initBoxes: data.initBoxes, initUnits: 0,
+        finalBoxes: 0, finalUnits: 0, finalCounted: false, minBoxes: data.minBoxes, promoCarryU: 0
       });
       if (data.upb === 36 && state.beerBandProductIds.indexOf(savedId) === -1) {
         state.beerBandProductIds.push(savedId);
@@ -1638,7 +1779,7 @@
       logAudit("Nuevo Artículo", data.name + " (" + data.upb + "u/cj, Costo " + fmtUsd(data.cost) + ", PVP " + fmtUsd(data.price) + ")");
     }
     saveState();
-    closeProductModal();
+    $("productModal").classList.remove("open");
     renderAll();
 
     if (productModalSource === "compras" && savedId) {
@@ -1661,33 +1802,27 @@
     var minBoxes = Math.max(0, Math.round(parseFlexNum($("prodMinBoxes").value, 5)));
 
     if (!name) { showToast("⚠️ Escribe el nombre del artículo", "warn"); return; }
-    if (cost < 0 || price < 0) { showToast("⚠️ Costo y PVP deben ser números válidos", "warn"); return; }
+    if (cost < 0 || price < 0) { showToast("⚠️ Costo y PVP deben ser válidos", "warn"); return; }
 
-    var dup = state.products.find(function (x) {
-      return x.id !== editId && normName(x.name) === normName(name);
-    });
+    var dup = state.products.find(function (x) { return x.id !== editId && normName(x.name) === normName(name); });
     if (dup) { showToast("⚠️ Ya existe un artículo con ese nombre", "err"); return; }
 
     var payload = { name: name, supplier: supplier, upb: upb, cost: cost, price: price, initBoxes: initBoxes, minBoxes: minBoxes };
     if (price < cost) {
-      openConfirm(
-        "⚠️ PVP menor al Costo",
-        "El PVP/Caja (<strong>" + fmtUsd(price) + "</strong>) es menor que el Costo/Caja (<strong>" + fmtUsd(cost) + "</strong>). ¿Deseas guardarlo de todas formas?",
-        "Sí, guardar",
-        function () { commitProductSave(payload, editId); }
-      );
+      openConfirm("⚠️ PVP menor al Costo",
+        "El PVP/Caja (<strong>" + fmtUsd(price) + "</strong>) es menor que el Costo/Caja (<strong>" + fmtUsd(cost) + "</strong>). ¿Guardar de todas formas?",
+        "Sí, guardar", function () { commitProductSave(payload, editId); });
     } else {
       commitProductSave(payload, editId);
     }
   }
 
-  /* ==================== SELECTORES A-Z ==================== */
+  /* ==================== 4. COMPRAS + REVISIÓN PVP ==================== */
   function populateProductSelectors() {
     var sorted = getSortedProducts();
     var opts = sorted.map(function (p) {
       return '<option value="' + escHtml(p.id) + '">' + escHtml(p.name) + ' (' + p.unitsPerBox + 'u/cj)</option>';
     }).join("");
-
     ["draftProdSel", "lossProdSel", "promoProdSel"].forEach(function (id) {
       var sel = $(id);
       if (!sel) return;
@@ -1695,38 +1830,27 @@
       sel.innerHTML = opts;
       if (prev && sorted.some(function (x) { return x.id === prev; })) sel.value = prev;
     });
-    updateDraftCostFromSelected();
-    updateLossPromoState();
-  }
-
-  function updateDraftCostFromSelected() {
     var pid = $("draftProdSel").value;
     var p = state.products.find(function (x) { return x.id === pid; });
     if (p) $("draftCost").value = p.cost.toFixed(2);
+    updateLossPromoState();
   }
 
-  /* ==================== COMPRAS, COSTO PROMEDIO Y REVISIÓN PVP ==================== */
   function renderDraftList() {
     if (!draftItems.length) {
       $("draftListWrap").innerHTML = '<div style="font-size:0.84rem;color:var(--dim);">Borrador vacío. Agrega artículos arriba.</div>';
       return;
     }
     var total = 0;
-    var rowsHtml = draftItems.map(function (it, idx) {
+    var html = draftItems.map(function (it, idx) {
       var sub = it.boxes * it.cost;
       total += sub;
-      return '<tr>' +
-        '<td>' + escHtml(it.name) + '</td>' +
-        '<td>' + it.boxes + ' cj</td>' +
-        '<td>' + fmtUsd(it.cost) + '</td>' +
-        '<td><strong>' + fmtUsd(sub) + '</strong></td>' +
-        '<td><button type="button" class="btn btn-sm btn-danger btn-del-draft" data-idx="' + idx + '">✕</button></td>' +
-      '</tr>';
+      return '<tr><td>' + escHtml(it.name) + '</td><td>' + it.boxes + ' cj</td><td>' + fmtUsd(it.cost) + '</td><td><strong>' + fmtUsd(sub) + '</strong></td>' +
+        '<td><button type="button" class="btn btn-sm btn-danger btn-del-draft" data-idx="' + idx + '">✕</button></td></tr>';
     }).join("");
     $("draftListWrap").innerHTML =
       '<div class="table-wrap"><table><thead><tr><th>Artículo</th><th>Cajas</th><th>Costo/Cj</th><th>Subtotal</th><th></th></tr></thead><tbody>' +
-      rowsHtml + '</tbody></table></div>' +
-      '<div style="text-align:right;margin-top:6px;font-weight:900;color:#7dd3fc;">Total Factura: ' + fmtUsd(total) + '</div>';
+      html + '</tbody></table></div><div style="text-align:right;margin-top:6px;font-weight:900;color:#7dd3fc;">Total Factura: ' + fmtUsd(total) + '</div>';
   }
 
   function saveDraftInvoice() {
@@ -1734,14 +1858,6 @@
     var supplier = ($("purchSupplier").value || "").trim() || "Proveedor General";
     var invNo = ($("purchInvoiceNo").value || "").trim() || ("S/N-" + Date.now().toString().slice(-4));
     var payType = $("purchPayType").value;
-
-    var dupInv = state.invoices.some(function (x) {
-      return normName(x.supplier) === normName(supplier) && normName(x.invoiceNo) === normName(invNo);
-    });
-    if (dupInv) {
-      showToast("⚠️ Ya existe una factura con ese número y proveedor", "err");
-      return;
-    }
 
     var totalUsd = 0;
     var pvpAlerts = [];
@@ -1754,29 +1870,22 @@
       var oldCost = p.cost;
       var prevBoughtBoxes = 0;
       state.invoices.forEach(function (inv) {
-        (inv.items || []).forEach(function (x) {
-          if (x.productId === p.id) prevBoughtBoxes += parseFlexNum(x.boxes, 0);
-        });
+        (inv.items || []).forEach(function (x) { if (x.productId === p.id) prevBoughtBoxes += parseFlexNum(x.boxes, 0); });
       });
       var existingBoxes = Math.max(0, (parseInt(p.initBoxes, 10) || 0) + prevBoughtBoxes);
       var newAvgCost = existingBoxes > 0
         ? ((existingBoxes * oldCost) + (it.boxes * it.cost)) / (existingBoxes + it.boxes)
         : it.cost;
 
-      // Detectar subida de costo frente al costo anterior
+      // Solo disparar modal si subió el costo frente al anterior
       if (oldCost > 0 && it.cost > oldCost + 0.005) {
         var oldMargin = p.price > 0 ? ((p.price - oldCost) / p.price) : 0.20;
         if (oldMargin <= 0.01 || oldMargin >= 0.90) oldMargin = 0.20;
         var suggestedPvp = it.cost / (1 - oldMargin);
         pvpAlerts.push({
-          productId: p.id,
-          name: p.name,
-          upb: p.unitsPerBox,
-          oldCost: oldCost,
-          newInvCost: it.cost,
-          newAvgCost: newAvgCost,
-          curPvp: p.price,
-          oldMarginPct: oldMargin * 100,
+          productId: p.id, name: p.name, upb: p.unitsPerBox,
+          oldCost: oldCost, newInvCost: it.cost, newAvgCost: newAvgCost,
+          curPvp: p.price, oldMarginPct: oldMargin * 100,
           newMarginIfKeepPct: p.price > 0 ? ((p.price - it.cost) / p.price) * 100 : -100,
           suggestedPvp: suggestedPvp
         });
@@ -1785,21 +1894,15 @@
     });
 
     state.invoices.unshift({
-      id: sanitizeId("inv"),
-      date: new Date().toLocaleDateString("es-VE"),
-      supplier: supplier,
-      invoiceNo: invNo,
-      payType: payType,
-      totalUsd: totalUsd,
-      items: draftItems.slice()
+      id: sanitizeId("inv"), date: new Date().toLocaleDateString("es-VE"),
+      supplier: supplier, invoiceNo: invNo, payType: payType, totalUsd: totalUsd, items: draftItems.slice()
     });
-
-    logAudit("Factura Procesada", supplier + " #" + invNo + " (" + fmtUsd(totalUsd) + ", " + payType + ")");
+    logAudit("Factura Procesada", supplier + " #" + invNo + " (" + fmtUsd(totalUsd) + ")");
     draftItems = [];
     $("purchInvoiceNo").value = "";
     saveState();
     renderAll();
-    showToast("✅ Factura procesada y costo promedio actualizado", "ok");
+    showToast("✅ Factura procesada", "ok");
 
     if (pvpAlerts.length > 0) {
       pvpAlerts.sort(function (a, b) { return a.name.localeCompare(b.name, "es", { sensitivity: "base" }); });
@@ -1813,8 +1916,9 @@
       var diffUsd = it.newInvCost - it.oldCost;
       var diffPct = (diffUsd / it.oldCost) * 100;
       var danger = it.curPvp <= it.newInvCost;
+      var unitP = it.suggestedPvp / Math.max(1, it.upb);
       return (
-        '<div class="card" style="background:#0b0f17;margin-bottom:8px;border-color:' + (danger ? 'var(--red)' : 'var(--amber)') + ';">' +
+        '<div class="card" style="background:#0b0f17;margin-bottom:8px;border-color:' + (danger ? "var(--red)" : "var(--amber)") + ';">' +
           '<label class="check-row" style="border:none;padding:0;margin-bottom:6px;">' +
             '<input type="checkbox" class="pvp-chk" data-idx="' + idx + '" checked>' +
             '<strong>' + escHtml(it.name) + '</strong>' +
@@ -1822,12 +1926,13 @@
           '<div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">' +
             'Costo: ' + fmtUsd(it.oldCost) + ' → <strong class="text-red">' + fmtUsd(it.newInvCost) + '</strong> (+' + fmtUsd(diffUsd) + ' / +' + diffPct.toFixed(1) + '%) • Prom: ' + fmtUsd(it.newAvgCost) +
           '</div>' +
-          '<div style="font-size:0.82rem;margin-bottom:8px;' + (danger ? 'color:#fca5a5;font-weight:800;' : 'color:#fcd34d;') + '">' +
-            (danger ? '🚨 ALERTA: Tu PVP actual (' + fmtUsd(it.curPvp) + ') queda POR DEBAJO del costo nuevo.' : 'Margen anterior: ' + it.oldMarginPct.toFixed(1) + '% → Si no cambias PVP baja a ' + it.newMarginIfKeepPct.toFixed(1) + '%') +
+          '<div style="font-size:0.82rem;margin-bottom:8px;' + (danger ? "color:#fca5a5;font-weight:800;" : "color:#fcd34d;") + '">' +
+            (danger ? "🚨 ALERTA: Tu PVP actual (" + fmtUsd(it.curPvp) + ") queda POR DEBAJO del costo nuevo." : "Margen anterior: " + it.oldMarginPct.toFixed(1) + "% → Si no cambias PVP baja a " + it.newMarginIfKeepPct.toFixed(1) + "%") +
           '</div>' +
           '<div class="field" style="margin:0;">' +
             '<label>PVP Sugerido / Caja ($ USD) — editable</label>' +
             '<input type="text" inputmode="decimal" class="pvp-inp" data-idx="' + idx + '" value="' + it.suggestedPvp.toFixed(2) + '">' +
+            '<div class="pvp-live" data-idx="' + idx + '" style="font-size:0.8rem;color:#86efac;margin-top:4px;">Margen: ' + it.oldMarginPct.toFixed(1) + '% • Precio/u: ' + fmtUsd(unitP) + '</div>' +
           '</div>' +
         '</div>'
       );
@@ -1859,8 +1964,7 @@
     showToast(applied ? "✅ " + applied + " PVP actualizados" : "PVP mantenidos sin cambios", "ok");
   }
 
-  function renderRestockAndInvoices() {
-    var m = computeMetrics();
+  function renderRestockAndInvoices(m) {
     var bySup = {};
     m.rows.forEach(function (r) {
       var curBoxes = Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb);
@@ -1873,50 +1977,42 @@
     });
 
     var sups = Object.keys(bySup).sort(function (a, b) { return a.localeCompare(b, "es"); });
-    if (!sups.length) {
-      $("restockContainer").innerHTML = '<div style="font-size:0.86rem;color:#86efac;">✅ Todos los artículos están por encima de su stock mínimo.</div>';
-    } else {
-      $("restockContainer").innerHTML = sups.map(function (sup) {
-        var lines = bySup[sup].map(function (x) {
-          return '<li>' + escHtml(x.p.name) + ': actual <strong>' + x.curBoxes + ' cj</strong> → pedir <strong class="text-amber">' + x.need + ' cj</strong></li>';
-        }).join("");
-        return '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
-          '<div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">' +
-            '<strong>🚚 ' + escHtml(sup) + '</strong>' +
-            '<div class="row-flex">' +
-              '<button type="button" class="btn btn-sm btn-primary btn-load-sup" data-sup="' + escHtml(sup) + '">Cargar Borrador</button>' +
-              '<button type="button" class="btn btn-sm btn-success btn-wa-sup" data-sup="' + escHtml(sup) + '">📲 WhatsApp</button>' +
+    $("restockContainer").innerHTML = sups.length
+      ? sups.map(function (sup) {
+          var lines = bySup[sup].map(function (x) {
+            return '<li>' + escHtml(x.p.name) + ': actual <strong>' + x.curBoxes + ' cj</strong> → pedir <strong class="text-amber">' + x.need + ' cj</strong></li>';
+          }).join("");
+          return '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
+            '<div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">' +
+              '<strong>🚚 ' + escHtml(sup) + '</strong>' +
+              '<div class="row-flex">' +
+                '<button type="button" class="btn btn-sm btn-primary btn-load-sup" data-sup="' + escHtml(sup) + '">Cargar Borrador</button>' +
+                '<button type="button" class="btn btn-sm btn-success btn-wa-sup" data-sup="' + escHtml(sup) + '">📲 WhatsApp</button>' +
+              '</div>' +
             '</div>' +
-          '</div>' +
-          '<ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--muted);">' + lines + '</ul>' +
-        '</div>';
-      }).join("");
-    }
+            '<ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--muted);">' + lines + '</ul></div>';
+        }).join("")
+      : '<div style="font-size:0.86rem;color:#86efac;">✅ Todos los artículos están sobre el mínimo.</div>';
 
-    if (!state.invoices.length) {
-      $("invoicesList").innerHTML = '<div style="font-size:0.86rem;color:var(--dim);">No hay facturas cargadas esta semana.</div>';
-    } else {
-      $("invoicesList").innerHTML = state.invoices.map(function (inv) {
-        return '<div class="card" style="background:#0b0f17;margin-bottom:8px;padding:10px;">' +
-          '<div class="row-flex" style="justify-content:space-between;">' +
-            '<div><strong>' + escHtml(inv.supplier) + '</strong> • #' + escHtml(inv.invoiceNo) + ' <span class="badge badge-blue">' + escHtml(inv.payType) + '</span></div>' +
-            '<div class="row-flex"><strong>' + fmtUsd(inv.totalUsd) + '</strong>' +
-              '<button type="button" class="btn btn-sm btn-danger btn-del-inv" data-id="' + escHtml(inv.id) + '">🗑️</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      }).join("");
-    }
+    $("invoicesList").innerHTML = state.invoices.length
+      ? state.invoices.map(function (inv) {
+          return '<div class="card" style="background:#0b0f17;margin-bottom:8px;padding:10px;">' +
+            '<div class="row-flex" style="justify-content:space-between;">' +
+              '<div><strong>' + escHtml(inv.supplier) + '</strong> • #' + escHtml(inv.invoiceNo) + ' <span class="badge badge-blue">' + escHtml(inv.payType) + '</span></div>' +
+              '<div class="row-flex"><strong>' + fmtUsd(inv.totalUsd) + '</strong>' +
+                '<button type="button" class="btn btn-sm btn-danger btn-del-inv" data-id="' + escHtml(inv.id) + '">🗑️</button>' +
+              '</div></div></div>';
+        }).join("")
+      : '<div style="font-size:0.86rem;color:var(--dim);">No hay facturas cargadas esta semana.</div>';
   }
 
-  /* ==================== MERMAS Y PROMOCIONES ==================== */
+  /* ==================== 5. MERMAS Y PROMOS ==================== */
   function updateLossPromoState() {
     var pid = $("lossProdSel").value;
     var availPromo = getAvailablePromoUnits(pid);
     var chk = $("lossIsPromo");
     if (availPromo <= 0) {
-      chk.checked = false;
-      chk.disabled = true;
+      chk.checked = false; chk.disabled = true;
       $("lossPromoLabel").textContent = "🎁 Sin stock promocional disponible (0 u.)";
     } else {
       chk.disabled = false;
@@ -1940,20 +2036,15 @@
 
     if (isPromo && totalU > availPromo) {
       var paidPart = totalU - availPromo;
-      openConfirm(
-        "⚖️ Dividir Merma Automáticamente",
-        "Solo tienes <strong>" + availPromo + " u.</strong> promocionales disponibles. ¿Deseas dividir la merma en <strong>" + availPromo + " u. Promo ($0)</strong> y <strong>" + paidPart + " u. Pagadas (" + fmtUsd(paidPart * unitCost) + ")</strong>?",
-        "Sí, dividir",
-        function () {
-          if (availPromo > 0) {
-            state.losses.unshift({ id: sanitizeId("los"), productId: p.id, name: p.name, totalUnits: availPromo, isPromo: true, costUsd: 0, reason: reason + " (Promo)" });
-          }
+      openConfirm("⚖️ Dividir Merma Automáticamente",
+        "Solo tienes <strong>" + availPromo + " u.</strong> promocionales. ¿Dividir en <strong>" + availPromo + " u. Promo ($0)</strong> y <strong>" + paidPart + " u. Pagadas (" + fmtUsd(paidPart * unitCost) + ")</strong>?",
+        "Sí, dividir", function () {
+          if (availPromo > 0) state.losses.unshift({ id: sanitizeId("los"), productId: p.id, name: p.name, totalUnits: availPromo, isPromo: true, costUsd: 0, reason: reason + " (Promo)" });
           state.losses.unshift({ id: sanitizeId("los"), productId: p.id, name: p.name, totalUnits: paidPart, isPromo: false, costUsd: paidPart * unitCost, reason: reason + " (Pagada)" });
           logAudit("Merma Dividida", p.name + " (" + availPromo + "u promo + " + paidPart + "u pagadas)");
           $("lossBoxes").value = "0"; $("lossUnits").value = "0"; $("lossReason").value = "";
           saveState(); renderAll(); showToast("✅ Merma dividida registrada", "ok");
-        }
-      );
+        });
       return;
     }
 
@@ -1983,25 +2074,23 @@
   function renderLossesAndPromos() {
     $("lossesList").innerHTML = state.losses.length
       ? state.losses.map(function (l) {
-          return '<div class="row-flex" style="justify-content:space-between;padding:8px;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
+          return '<div class="row-flex" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
             '<div><strong>' + escHtml(l.name) + '</strong> (' + l.totalUnits + 'u) — ' + escHtml(l.reason) +
             (l.isPromo ? ' <span class="badge badge-amber">Promo $0</span>' : ' <span class="badge badge-red">' + fmtUsd(l.costUsd) + '</span>') + '</div>' +
-            '<button type="button" class="btn btn-sm btn-danger btn-del-loss" data-id="' + escHtml(l.id) + '">✕</button>' +
-          '</div>';
+            '<button type="button" class="btn btn-sm btn-danger btn-del-loss" data-id="' + escHtml(l.id) + '">✕</button></div>';
         }).join("")
       : '<div style="font-size:0.84rem;color:var(--dim);">Sin mermas esta semana.</div>';
 
     $("promosList").innerHTML = state.promos.length
       ? state.promos.map(function (pr) {
-          return '<div class="row-flex" style="justify-content:space-between;padding:8px;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
+          return '<div class="row-flex" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
             '<div><strong>' + escHtml(pr.name) + '</strong> (+' + pr.totalUnits + 'u) — ' + escHtml(pr.note) + ' <span class="badge badge-green">$0.00</span></div>' +
-            '<button type="button" class="btn btn-sm btn-danger btn-del-promo" data-id="' + escHtml(pr.id) + '">✕</button>' +
-          '</div>';
+            '<button type="button" class="btn btn-sm btn-danger btn-del-promo" data-id="' + escHtml(pr.id) + '">✕</button></div>';
         }).join("")
-      : '<div style="font-size:0.84rem;color:var(--dim);">Sin promociones recibidas esta semana.</div>';
+      : '<div style="font-size:0.84rem;color:var(--dim);">Sin promociones esta semana.</div>';
   }
 
-  /* ==================== CAJA, GASTOS Y AJUSTE CERVEZA ==================== */
+  /* ==================== 6. CAJA, GASTOS Y AJUSTE CERVEZA ==================== */
   function renderCashAndExpenses() {
     $("cashUsd").value = state.cash.usd ? state.cash.usd.toFixed(2) : "";
     $("cashPm").value = state.cash.pm ? state.cash.pm.toFixed(2) : "";
@@ -2012,18 +2101,14 @@
 
     $("fixedExpList").innerHTML = state.fixedExpenses.map(function (e) {
       return '<div class="row-flex" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
-        '<span>' + escHtml(e.desc) + '</span>' +
-        '<div class="row-flex"><strong>' + fmtUsd(e.amount) + '</strong>' +
-          '<button type="button" class="btn btn-sm btn-danger btn-del-fexp" data-id="' + escHtml(e.id) + '">✕</button>' +
-        '</div></div>';
+        '<span>' + escHtml(e.desc) + '</span><div class="row-flex"><strong>' + fmtUsd(e.amount) + '</strong>' +
+        '<button type="button" class="btn btn-sm btn-danger btn-del-fexp" data-id="' + escHtml(e.id) + '">✕</button></div></div>';
     }).join("") || '<div style="font-size:0.84rem;color:var(--dim);">Sin gastos fijos.</div>';
 
     $("varExpList").innerHTML = state.variableExpenses.map(function (e) {
       return '<div class="row-flex" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">' +
-        '<span>' + escHtml(e.desc) + '</span>' +
-        '<div class="row-flex"><strong>' + fmtUsd(e.amount) + '</strong>' +
-          '<button type="button" class="btn btn-sm btn-danger btn-del-vexp" data-id="' + escHtml(e.id) + '">✕</button>' +
-        '</div></div>';
+        '<span>' + escHtml(e.desc) + '</span><div class="row-flex"><strong>' + fmtUsd(e.amount) + '</strong>' +
+        '<button type="button" class="btn btn-sm btn-danger btn-del-vexp" data-id="' + escHtml(e.id) + '">✕</button></div></div>';
     }).join("") || '<div style="font-size:0.84rem;color:var(--dim);">Sin gastos variables esta semana.</div>';
   }
 
@@ -2033,8 +2118,7 @@
     $("beerBandMin").value = (state.beerAdj.bandMin || 30).toFixed(2);
     $("beerBandMax").value = (state.beerAdj.bandMax || 37).toFixed(2);
 
-    var sorted = getSortedProducts();
-    $("beerBandChecks").innerHTML = sorted.map(function (p) {
+    $("beerBandChecks").innerHTML = getSortedProducts().map(function (p) {
       var chk = state.beerBandProductIds.indexOf(p.id) !== -1 ? "checked" : "";
       return '<label class="check-row"><input type="checkbox" class="beer-band-chk" value="' + escHtml(p.id) + '" ' + chk + '>' +
         '<span>' + escHtml(p.name) + ' (' + p.unitsPerBox + 'u/cj)</span></label>';
@@ -2048,79 +2132,84 @@
     var cd = Math.max(0, parseFlexNum($("beerCarryDisc").value, 1.70));
     var bMin = Math.max(0, parseFlexNum($("beerBandMin").value, 30));
     var bMax = Math.max(bMin, parseFlexNum($("beerBandMax").value, 37));
-    $("beerAdjPreview").textContent = "Descuento por llevar: -" + fmtUsd(cb * cd) + " • Banda validada: " + fmtUsd(bMin) + " – " + fmtUsd(bMax) + " / caja.";
+    $("beerAdjPreview").textContent = "Descuento por llevar: -" + fmtUsd(cb * cd) + " • Banda: " + fmtUsd(bMin) + " – " + fmtUsd(bMax) + " / caja.";
   }
 
-  /* ==================== BALANCE Y CIERRE SEMANAL ==================== */
-  function renderBalance() {
-    var m = computeMetrics();
-    $("opDaysSel").value = String(state.operatingDays || 6);
-
-    var health = $("balanceHealthBanner");
-    if (m.netProfit > 0 && Math.abs(m.shelfDiff) <= 25) {
-      health.className = "banner banner-green";
-      health.textContent = "🟢 Saludable: Negocio rentable (" + fmtUsd(m.netProfit) + " neto) y caja alineada con estante.";
-    } else if (m.netProfit >= 0) {
-      health.className = "banner banner-amber";
-      health.textContent = "🟡 Atención: Revisa el descuadre Estante vs. Caja (" + fmtUsd(m.shelfDiff) + ") o el margen semanal.";
+  /* ==================== 7. ENVASES ==================== */
+  function renderReturnables(m) {
+    if (m.pendingReturnables > 0) {
+      $("retPendingBanner").style.display = "block";
+      $("retPendingBanner").textContent = "🚨 Faltan " + m.pendingReturnables + " envase(s) PENDIENTES de conteo final.";
     } else {
-      health.className = "banner banner-red";
-      health.textContent = "🔴 Alerta: Semana en negativo (" + fmtUsd(m.netProfit) + "). Revisa gastos, mermas y conteos.";
+      $("retPendingBanner").style.display = "none";
     }
+    var totalVal = 0;
+    $("returnablesBody").innerHTML = state.returnables.map(function (rt) {
+      var theo = (parseInt(rt.init, 10) || 0) + (parseInt(rt.recv, 10) || 0) - (parseInt(rt.ret, 10) || 0);
+      var fin = parseInt(rt.final, 10) || 0;
+      totalVal += fin * parseFlexNum(rt.unitValue, 12);
+      return '<tr class="' + (rt.counted ? "" : "row-pending") + '" data-rid="' + escHtml(rt.id) + '">' +
+        '<td><strong>' + escHtml(rt.name) + '</strong></td>' +
+        '<td>' + fmtUsd(rt.unitValue) + '</td>' +
+        '<td>' + rt.init + '</td>' +
+        '<td><input type="text" inputmode="numeric" class="mini-input ret-inp" data-f="recv" value="' + rt.recv + '"></td>' +
+        '<td><input type="text" inputmode="numeric" class="mini-input ret-inp" data-f="ret" value="' + rt.ret + '"></td>' +
+        '<td><strong>' + theo + '</strong></td>' +
+        '<td><div class="row-flex" style="flex-wrap:nowrap;">' +
+          '<input type="text" inputmode="numeric" class="mini-input ret-inp" data-f="final" value="' + fin + '">' +
+          '<button type="button" class="btn btn-sm btn-success btn-ret-count">Contar</button>' +
+        '</div></td>' +
+        '<td>' + (rt.counted ? '<span class="badge badge-green">OK</span>' : '<span class="badge badge-red">PENDIENTE</span>') + '</td>' +
+      '</tr>';
+    }).join("");
+    $("retValuationLine").textContent = "Valorización Total de Envases: " + fmtUsd(totalVal);
+  }
 
-    $("balanceEnvelopes").innerHTML =
-      '<div class="kpi"><span class="kpi-lbl">Sobre 1: Reponer (COGS)</span><div class="kpi-val text-blue">' + fmtUsd(m.totalCogs) + '</div><div class="kpi-sub">Costo vendido</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Sobre 2: Gastos y Mermas</span><div class="kpi-val text-amber">' + fmtUsd(m.totalExpenses + m.lossesUsd) + '</div><div class="kpi-sub">Fijos+Var+Mermas</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Sobre 3: Reserva (10%)</span><div class="kpi-val">' + fmtUsd(m.reserve10) + '</div><div class="kpi-sub">Fondo de respaldo</div></div>' +
-      '<div class="kpi"><span class="kpi-lbl">Sobre 4: Ganancia Libre</span><div class="kpi-val ' + (m.freeProfit > 0 ? 'text-green' : 'text-red') + '">' + fmtUsd(m.freeProfit) + '</div><div class="kpi-sub">Disponible propietario</div></div>';
+  /* ==================== 8. PARÁMETROS Y CIERRE SEMANAL ==================== */
+  function renderParamsAndHeader() {
+    $("weekBadge").textContent = state.weekCode;
+    $("navCloseWeekBadge").textContent = state.weekCode;
+    $("cfgOpDays").value = String(state.operatingDays || 6);
+    $("cfgReservePct").value = String(state.reservePct != null ? state.reservePct : 10);
+    $("cfgCarryDisc").value = (state.beerAdj.carryDiscount != null ? state.beerAdj.carryDiscount : 1.70).toFixed(2);
+    $("cfgBandMin").value = (state.beerAdj.bandMin || 30).toFixed(2);
+    $("cfgBandMax").value = (state.beerAdj.bandMax || 37).toFixed(2);
 
-    var diffCls = m.shelfDiff < -15 ? "text-red" : (m.shelfDiff > 15 ? "text-amber" : "text-green");
-    $("shelfVsCashBox").innerHTML =
-      '<div class="grid-3">' +
-        '<div class="kpi"><span class="kpi-lbl">Ventas Estante Ajustadas</span><div class="kpi-val">' + fmtUsd(m.adjustedShelfSales) + '</div><div class="kpi-sub">Bruto ' + fmtUsd(m.totalSales) + ' − Aj. ' + fmtUsd(m.effectiveBeerAdj) + '</div></div>' +
-        '<div class="kpi"><span class="kpi-lbl">Caja Reportada</span><div class="kpi-val text-blue">' + fmtUsd(m.cashReported) + '</div><div class="kpi-sub">Efectivo + Banco</div></div>' +
-        '<div class="kpi"><span class="kpi-lbl">Diferencia (Caja − Estante)</span><div class="kpi-val ' + diffCls + '">' + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff) + '</div><div class="kpi-sub">' + (m.shelfDiff < 0 ? "Faltante en caja" : "Sobrante / Cuadrado") + '</div></div>' +
-      '</div>';
+    $("lastBackupInfo").textContent = state.lastBackupAt
+      ? "Último respaldo: " + new Date(state.lastBackupAt).toLocaleString("es-VE")
+      : "Último respaldo: Nunca";
 
-    $("analysis3Steps").innerHTML =
-      '<ol style="margin:0;padding-left:18px;font-size:0.9rem;color:var(--muted);">' +
-        '<li><strong>Lo que vendió el estante:</strong> ' + fmtUsd(m.adjustedShelfSales) + ' (Valor Inventario pagado a costo: <strong>' + fmtUsd(m.invValueUsd) + '</strong>).</li>' +
-        '<li><strong>Lo que se aparta antes de ganar:</strong> ' + fmtUsd(m.totalCogs) + ' para reponer mercancía + ' + fmtUsd(m.totalExpenses) + ' de gastos + ' + fmtUsd(m.lossesUsd) + ' de mermas.</li>' +
-        '<li><strong>Resultado real de la semana:</strong> Ganancia Neta de <strong class="' + (m.netProfit >= 0 ? 'text-green' : 'text-red') + '">' + fmtUsd(m.netProfit) + '</strong> (Margen bruto: ' + m.marginPct.toFixed(1) + '%).</li>' +
-      '</ol>';
-
-    var prev = state.history.length ? state.history[0] : null;
-    var compHtml = prev
-      ? '<div style="margin-top:8px;font-size:0.86rem;color:var(--muted);">Comparativa vs ' + escHtml(prev.weekCode) + ': Ventas ' + fmtUsd(prev.salesUsd) + ' • Ganancia Neta ' + fmtUsd(prev.netProfitUsd) + '</div>'
-      : '<div style="margin-top:8px;font-size:0.84rem;color:var(--dim);">Cierra tu primera semana para habilitar comparativa histórica.</div>';
-
-    $("breakevenBox").innerHTML =
-      '<div class="grid-2">' +
-        '<div class="kpi"><span class="kpi-lbl">Punto de Equilibrio Semanal</span><div class="kpi-val text-amber">' + fmtUsd(m.breakevenWeekly) + '</div></div>' +
-        '<div class="kpi"><span class="kpi-lbl">Meta Diaria (' + (state.operatingDays || 6) + ' días)</span><div class="kpi-val text-green">' + fmtUsd(m.breakevenDaily) + ' / día</div></div>' +
-      '</div>' + compHtml;
+    $("auditLogList").innerHTML = state.auditLog.slice(0, 50).map(function (a) {
+      return '<div style="padding:5px 0;border-bottom:1px solid var(--border);">' +
+        '<span style="color:var(--dim);">[' + escHtml(a.at) + ']</span> ' +
+        '<strong class="text-blue">' + escHtml(a.action) + '</strong>: ' + escHtml(a.detail) + '</div>';
+    }).join("") || '<div style="color:var(--dim);">Sin eventos registrados.</div>';
   }
 
   function closeWeek() {
     if (currentRole !== "owner") return;
     var m = computeMetrics();
-    if (m.pendingCount > 0) {
-      showToast("🚫 No puedes cerrar: faltan " + m.pendingCount + " artículos por contar.", "err");
+    if (m.pendingProducts > 0) {
+      showToast("🚫 Faltan " + m.pendingProducts + " artículo(s) PENDIENTES en Inventario.", "err");
       switchTab("inventario");
+      return;
+    }
+    if (m.pendingReturnables > 0) {
+      showToast("🚫 Faltan " + m.pendingReturnables + " envase(s) PENDIENTES en Envases.", "err");
+      switchTab("envases");
       return;
     }
 
     var warnings = [];
     if (m.cashReported <= 0) warnings.push("⚠️ <strong>La Caja Reportada está en $0.00.</strong>");
-    if (m.excessItems.length > 0) {
-      warnings.push("⚠️ Hay <strong>" + m.excessItems.length + " artículo(s)</strong> donde el conteo final supera el stock disponible.");
-    }
+    if (m.excessItems.length > 0) warnings.push("⚠️ Hay <strong>" + m.excessItems.length + " artículo(s)</strong> con conteo final mayor al stock disponible.");
+
     var body = (warnings.length ? '<div class="banner banner-amber">' + warnings.join("<br>") + '</div>' : "") +
-      'Se archivará la semana <strong>' + escHtml(state.weekCode) + '</strong>:<br>' +
+      'Se cerrará la semana <strong>' + escHtml(state.weekCode) + '</strong>:<br>' +
       '• Ventas Estante: <strong>' + fmtUsd(m.adjustedShelfSales) + '</strong><br>' +
       '• Caja Reportada: <strong>' + fmtUsd(m.cashReported) + '</strong><br>' +
-      '• Ganancia Neta: <strong>' + fmtUsd(m.netProfit) + '</strong><br><br>' +
-      'El conteo final pasará a stock inicial de la semana <strong>' + escHtml(nextWeekCode(state.weekCode)) + '</strong>.';
+      '• Utilidad Neta: <strong>' + fmtUsd(m.netProfit) + '</strong><br><br>' +
+      'El conteo final pasará a inicial de <strong>' + escHtml(nextWeekCode(state.weekCode)) + '</strong>.';
 
     openConfirm("🔒 Confirmar Cierre Semanal", body, "Sí, Cerrar Semana", function () {
       executeWeekClose(m);
@@ -2129,140 +2218,56 @@
 
   function executeWeekClose(m) {
     state.history.unshift({
-      weekCode: state.weekCode,
-      closedAt: new Date().toLocaleString("es-VE"),
-      salesUsd: m.adjustedShelfSales,
-      cogsUsd: m.totalCogs,
-      expensesUsd: m.totalExpenses,
-      lossesUsd: m.lossesUsd,
-      cashUsd: m.cashReported,
-      shelfDiffUsd: m.shelfDiff,
-      netProfitUsd: m.netProfit,
-      invValueUsd: m.invValueUsd
+      weekCode: state.weekCode, closedAt: new Date().toLocaleString("es-VE"),
+      salesUsd: m.adjustedShelfSales, cogsUsd: m.totalCogs, expensesUsd: m.totalExpenses,
+      lossesUsd: m.lossesUsd, cashUsd: m.cashReported, shelfDiffUsd: m.shelfDiff,
+      netProfitUsd: m.netProfit, invValueUsd: m.invValueCostUsd
     });
 
     m.rows.forEach(function (r) {
       var p = r.product;
       p.initBoxes = Math.floor(r.finalU / r.upb);
       p.initUnits = r.finalU % r.upb;
-      p.finalBoxes = 0;
-      p.finalUnits = 0;
-      p.finalCounted = false;
+      p.finalBoxes = 0; p.finalUnits = 0; p.finalCounted = false;
       p.promoCarryU = Math.max(0, r.promoRemU);
     });
 
     state.returnables.forEach(function (rt) {
       rt.init = Math.max(0, parseInt(rt.final, 10) || 0);
-      rt.recv = 0;
-      rt.ret = 0;
+      rt.recv = 0; rt.ret = 0; rt.counted = false;
     });
 
     var oldWeek = state.weekCode;
     state.weekCode = nextWeekCode(state.weekCode);
-    state.invoices = [];
-    state.losses = [];
-    state.promos = [];
-    state.variableExpenses = [];
+    state.invoices = []; state.losses = []; state.promos = []; state.variableExpenses = [];
     state.cash = { usd: 0, pm: 0, pos: 0, zelle: 0 };
     state.beerAdj.carryBoxes = 0;
 
     logAudit("Cierre Semanal", "Cerrada " + oldWeek + " → Nueva " + state.weekCode);
     saveState();
     renderAll();
-    switchTab("historial");
+    switchTab("balance");
     showToast("🔒 Semana " + oldWeek + " cerrada con éxito", "ok");
   }
 
-  /* ==================== HISTORIAL, ENVASES Y PARÁMETROS ==================== */
-  function renderHistory() {
-    if (!state.history.length) {
-      $("historyList").innerHTML = '<div style="font-size:0.86rem;color:var(--dim);">Aún no hay cierres archivados.</div>';
-      return;
-    }
-    $("historyList").innerHTML = state.history.map(function (h) {
-      return '<div class="card" style="background:#0b0f17;margin-bottom:8px;">' +
-        '<div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">' +
-          '<strong>📅 ' + escHtml(h.weekCode) + '</strong><span style="font-size:0.78rem;color:var(--dim);">' + escHtml(h.closedAt) + '</span>' +
-        '</div>' +
-        '<div class="grid-4">' +
-          '<div class="kpi"><span class="kpi-lbl">Ventas</span><div class="kpi-val">' + fmtUsd(h.salesUsd) + '</div></div>' +
-          '<div class="kpi"><span class="kpi-lbl">Caja</span><div class="kpi-val text-blue">' + fmtUsd(h.cashUsd) + '</div></div>' +
-          '<div class="kpi"><span class="kpi-lbl">Dif. Caja</span><div class="kpi-val ' + (h.shelfDiffUsd < 0 ? 'text-red' : 'text-green') + '">' + fmtUsd(h.shelfDiffUsd) + '</div></div>' +
-          '<div class="kpi"><span class="kpi-lbl">Gan. Neta</span><div class="kpi-val ' + (h.netProfitUsd >= 0 ? 'text-green' : 'text-red') + '">' + fmtUsd(h.netProfitUsd) + '</div></div>' +
-        '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  function renderReturnables() {
-    $("returnablesBody").innerHTML = state.returnables.map(function (rt) {
-      var theo = (parseInt(rt.init, 10) || 0) + (parseInt(rt.recv, 10) || 0) - (parseInt(rt.ret, 10) || 0);
-      var fin = parseInt(rt.final, 10) || 0;
-      var diff = fin - theo;
-      return '<tr>' +
-        '<td><strong>' + escHtml(rt.name) + '</strong></td>' +
-        '<td>' + rt.init + '</td>' +
-        '<td><input type="text" inputmode="numeric" class="mini-input ret-inp" data-id="' + escHtml(rt.id) + '" data-f="recv" value="' + rt.recv + '"></td>' +
-        '<td><input type="text" inputmode="numeric" class="mini-input ret-inp" data-id="' + escHtml(rt.id) + '" data-f="ret" value="' + rt.ret + '"></td>' +
-        '<td><strong>' + theo + '</strong></td>' +
-        '<td><input type="text" inputmode="numeric" class="mini-input ret-inp" data-id="' + escHtml(rt.id) + '" data-f="final" value="' + fin + '"></td>' +
-        '<td class="' + (diff < 0 ? 'text-red' : 'text-green') + '"><strong>' + (diff >= 0 ? "+" : "") + diff + '</strong></td>' +
-      '</tr>';
-    }).join("");
-  }
-
-  function renderParamsAndHeader() {
-    $("weekBadge").textContent = state.weekCode;
-    $("navCloseWeekBadge").textContent = state.weekCode;
-
-    var remBanner = $("backupReminderBanner");
-    if (!state.lastBackupAt) {
-      $("lastBackupInfo").textContent = "Último respaldo: Nunca";
-      remBanner.style.display = currentRole === "owner" ? "block" : "none";
-    } else {
-      var days = (Date.now() - state.lastBackupAt) / 86400000;
-      $("lastBackupInfo").textContent = "Último respaldo: " + new Date(state.lastBackupAt).toLocaleString("es-VE");
-      remBanner.style.display = (currentRole === "owner" && days > 7) ? "block" : "none";
-    }
-
-    $("auditLogList").innerHTML = state.auditLog.slice(0, 40).map(function (a) {
-      return '<div style="padding:5px 0;border-bottom:1px solid var(--border);">' +
-        '<span style="color:var(--dim);">[' + escHtml(a.at) + ']</span> ' +
-        '<strong class="text-blue">' + escHtml(a.action) + '</strong>: ' + escHtml(a.detail) +
-      '</div>';
-    }).join("") || '<div style="color:var(--dim);">Sin eventos registrados.</div>';
-  }
-
-  function renderAll() {
-    renderParamsAndHeader();
-    populateProductSelectors();
-    renderInventory();
-    renderDraftList();
-    renderRestockAndInvoices();
-    renderCashAndExpenses();
-    renderLossesAndPromos();
-    renderBalance();
-    renderHistory();
-    renderReturnables();
-  }
-
-  /* ==================== COPIAR WHATSAPP Y RESPALDOS JSON ==================== */
-  function copyTextFallback(text) {
+  /* ==================== COPIAR WHATSAPP Y RESPALDO ==================== */
+  function copyTextFallback(text, msg) {
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); showToast("📋 Resumen copiado para WhatsApp", "ok"); }
-    catch (e) { showToast("⚠️ No se pudo copiar automáticamente", "warn"); }
+    try { document.execCommand("copy"); showToast(msg || "📋 Copiado para WhatsApp", "ok"); }
+    catch (e) { showToast("⚠️ No se pudo copiar", "warn"); }
     document.body.removeChild(ta);
   }
 
   function exportJsonBackup() {
     state.lastBackupAt = Date.now();
+    logAudit("Respaldo .JSON", "Exportado respaldo de " + state.weekCode);
     saveState();
-    renderParamsAndHeader();
+    renderAll();
     var blob = new Blob([JSON.stringify({ app: "BodegonElRinconDelOcho", exportedAt: new Date().toISOString(), state: state }, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -2270,12 +2275,25 @@
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    showToast("⬇️ Respaldo .JSON exportado", "ok");
+    showToast("⬇️ Respaldo .JSON descargado", "ok");
+  }
+
+  function renderAll() {
+    var m = computeMetrics();
+    renderParamsAndHeader();
+    populateProductSelectors();
+    renderTablero(m);
+    renderBalance(m);
+    renderInventory(m);
+    renderDraftList();
+    renderRestockAndInvoices(m);
+    renderCashAndExpenses();
+    renderLossesAndPromos();
+    renderReturnables(m);
   }
 
   /* ==================== EVENTOS ==================== */
   function bindEvents() {
-    // Teclado PIN
     $("pinPad").addEventListener("click", function (e) {
       var btn = e.target.closest(".pin-key");
       if (!btn || checkPinLockout()) return;
@@ -2291,22 +2309,56 @@
 
     $("btnLogout").addEventListener("click", logoutSession);
 
-    // Tamaño de letra
     document.querySelectorAll(".font-btn").forEach(function (b) {
       b.addEventListener("click", function () { applyFontSize(b.getAttribute("data-fs")); });
     });
 
-    // Pestañas y Cierre Semanal
     document.querySelectorAll("#tabsBar .tab-btn[data-tab]").forEach(function (b) {
       b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
     });
+    document.querySelectorAll("[data-jump]").forEach(function (b) {
+      b.addEventListener("click", function () { switchTab(b.getAttribute("data-jump")); });
+    });
     $("btnNavCloseWeek").addEventListener("click", closeWeek);
+    $("btnQuickBackup").addEventListener("click", exportJsonBackup);
 
-    // Inventario
-    $("invSearch").addEventListener("input", function () { renderInventory(); });
+    // Días operativos sincronizados
+    ["tabOpDaysSel", "balOpDaysSel"].forEach(function (id) {
+      $(id).addEventListener("change", function () {
+        state.operatingDays = parseInt($(id).value, 10) || 6;
+        saveState(); renderAll();
+      });
+    });
+
+    // Resúmenes WhatsApp
+    $("btnCopyWaExec").addEventListener("click", function () {
+      var m = computeMetrics();
+      var txt = "📊 *Bodegón El Rincón del Ocho — " + state.weekCode + "*\n" +
+        "Ventas de Estante: " + fmtUsd(m.adjustedShelfSales) + "\n" +
+        "Caja Reportada: " + fmtUsd(m.cashReported) + "\n" +
+        "Sobre 1 (Reposición): " + fmtUsd(m.totalCogs) + "\n" +
+        "Sobre 2 (Gastos+Mermas): " + fmtUsd(m.totalExpenses + m.lossesUsd) + "\n" +
+        "Sobre 3 (Reserva " + m.reservePct + "%): " + fmtUsd(m.reserveAmt) + "\n" +
+        "Sobre 4 (Utilidad Libre): " + fmtUsd(m.freeProfit) + "\n" +
+        "Utilidad Neta: " + fmtUsd(m.netProfit);
+      copyTextFallback(txt, "📋 Resumen Ejecutivo copiado");
+    });
+    $("btnCopyWaShelf").addEventListener("click", function () {
+      var m = computeMetrics();
+      var txt = "⚖️ *Cuadre Estante vs. Caja — " + state.weekCode + "*\n" +
+        "Estante Bruto: " + fmtUsd(m.totalSales) + "\n" +
+        "Ajuste Cerveza: -" + fmtUsd(m.effectiveBeerAdj) + "\n" +
+        "Estante Ajustado: " + fmtUsd(m.adjustedShelfSales) + "\n" +
+        "Caja Reportada: " + fmtUsd(m.cashReported) + "\n" +
+        "Diferencia: " + (m.shelfDiff >= 0 ? "+" : "") + fmtUsd(m.shelfDiff);
+      copyTextFallback(txt, "📋 Cuadre Estante vs. Caja copiado");
+    });
+
+    // Inventario y Producto
+    $("invSearch").addEventListener("input", function () { renderInventory(computeMetrics()); });
     $("btnInvNewProd").addEventListener("click", function () { openProductModal("inventario"); });
     $("btnPurchNewProd").addEventListener("click", function () { openProductModal("compras"); });
-    $("btnProdCancel").addEventListener("click", closeProductModal);
+    $("btnProdCancel").addEventListener("click", function () { $("productModal").classList.remove("open"); });
     $("btnProdSave").addEventListener("click", handleProductSaveClick);
 
     $("invTableBody").addEventListener("click", function (e) {
@@ -2323,20 +2375,24 @@
         p.finalCounted = true;
         saveState();
         refreshInventoryPreservingState();
-        renderBalance();
         showToast("✅ Conteo guardado: " + p.name, "ok");
       }
     });
 
     // Compras
-    $("draftProdSel").addEventListener("change", updateDraftCostFromSelected);
+    $("draftProdSel").addEventListener("change", function () {
+      var p = state.products.find(function (x) { return x.id === $("draftProdSel").value; });
+      if (p) $("draftCost").value = p.cost.toFixed(2);
+    });
     $("btnAddDraftItem").addEventListener("click", function () {
       var pid = $("draftProdSel").value;
       var p = state.products.find(function (x) { return x.id === pid; });
       var boxes = parseFlexNum($("draftBoxes").value, 0);
       var cost = parseFlexNum($("draftCost").value, 0);
       if (!p || boxes <= 0 || cost <= 0) { showToast("⚠️ Completa cajas y costo válidos", "warn"); return; }
-      draftItems.push({ productId: p.id, name: p.name, boxes: boxes, cost: cost });
+      var existing = draftItems.find(function (x) { return x.productId === p.id; });
+      if (existing) { existing.boxes += boxes; existing.cost = cost; }
+      else { draftItems.push({ productId: p.id, name: p.name, boxes: boxes, cost: cost }); }
       $("draftBoxes").value = "";
       renderDraftList();
     });
@@ -2350,12 +2406,23 @@
     $("btnSaveDraftInvoice").addEventListener("click", saveDraftInvoice);
     $("btnPvpKeep").addEventListener("click", function () { $("pvpReviewModal").classList.remove("open"); });
     $("btnPvpApply").addEventListener("click", applyPvpReview);
+    $("pvpReviewList").addEventListener("input", function (e) {
+      if (!e.target.classList.contains("pvp-inp")) return;
+      var idx = parseInt(e.target.getAttribute("data-idx"), 10);
+      var it = pendingPvpItems[idx];
+      var val = parseFlexNum(e.target.value, 0);
+      var live = $("pvpReviewList").querySelector('.pvp-live[data-idx="' + idx + '"]');
+      if (it && live && val > 0) {
+        var mg = ((val - it.newInvCost) / val) * 100;
+        live.textContent = "Margen: " + mg.toFixed(1) + "% • Precio/u: " + fmtUsd(val / Math.max(1, it.upb));
+      }
+    });
 
     $("invoicesList").addEventListener("click", function (e) {
       var del = e.target.closest(".btn-del-inv");
       if (!del) return;
       var id = del.getAttribute("data-id");
-      openConfirm("Eliminar Factura", "¿Deseas eliminar esta factura de la semana?", "Eliminar", function () {
+      openConfirm("Eliminar Factura", "¿Eliminar esta factura de la semana?", "Eliminar", function () {
         state.invoices = state.invoices.filter(function (x) { return x.id !== id; });
         saveState(); renderAll(); showToast("🗑️ Factura eliminada", "warn");
       });
@@ -2371,10 +2438,16 @@
         return (r.product.supplier || "General") === sup && Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb) < (r.product.minBoxes || 5);
       });
       if (loadBtn) {
+        var curSup = ($("purchSupplier").value || "").trim();
+        if (draftItems.length && curSup && normName(curSup) !== normName(sup)) {
+          showToast("⚠️ Estás mezclando proveedores en el borrador", "warn");
+        }
         $("purchSupplier").value = sup;
         list.forEach(function (r) {
           var need = Math.max(1, (r.product.minBoxes || 5) - Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb));
-          draftItems.push({ productId: r.product.id, name: r.product.name, boxes: need, cost: r.product.cost });
+          var ex = draftItems.find(function (x) { return x.productId === r.product.id; });
+          if (ex) ex.boxes = need;
+          else draftItems.push({ productId: r.product.id, name: r.product.name, boxes: need, cost: r.product.cost });
         });
         renderDraftList();
         showToast("📋 Pedido de " + sup + " cargado al borrador", "ok");
@@ -2389,14 +2462,20 @@
 
     $("btnWaAllRestock").addEventListener("click", function () {
       var m = computeMetrics();
-      var lines = [];
+      var bySup = {};
       m.rows.forEach(function (r) {
         var cur = Math.floor((r.product.finalCounted ? r.finalU : r.availU) / r.upb);
         var minB = r.product.minBoxes || 5;
-        if (cur < minB) lines.push("- " + r.product.name + " (" + (r.product.supplier || "General") + "): " + (minB - cur) + " cj");
+        if (cur < minB) {
+          var s = r.product.supplier || "General";
+          if (!bySup[s]) bySup[s] = [];
+          bySup[s].push("- " + r.product.name + ": " + (minB - cur) + " cj");
+        }
       });
-      if (!lines.length) { showToast("✅ No hay faltantes para pedir", "ok"); return; }
-      window.open("https://wa.me/?text=" + encodeURIComponent("Pedido General Bodegón El Rincón del Ocho:\n" + lines.join("\n")), "_blank");
+      var keys = Object.keys(bySup).sort();
+      if (!keys.length) { showToast("✅ No hay faltantes para pedir", "ok"); return; }
+      var txt = "Pedido General Bodegón El Rincón del Ocho:\n\n" + keys.map(function (k) { return "*" + k + "*\n" + bySup[k].join("\n"); }).join("\n\n");
+      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
     });
 
     // Caja y Gastos
@@ -2437,8 +2516,9 @@
     });
 
     // Ajuste Cerveza
-    $("btnOpenBeerAdj").addEventListener("click", openBeerAdjModal);
-    $("btnBalBeerAdj").addEventListener("click", openBeerAdjModal);
+    ["btnBalBeerAdj", "btnInvBeerAdj", "btnCashBeerAdj"].forEach(function (id) {
+      $(id).addEventListener("click", openBeerAdjModal);
+    });
     $("btnBeerCancel").addEventListener("click", function () { $("beerAdjModal").classList.remove("open"); });
     ["beerCarryBoxes", "beerCarryDisc", "beerBandMin", "beerBandMax"].forEach(function (id) {
       $(id).addEventListener("input", updateBeerAdjPreview);
@@ -2452,6 +2532,7 @@
       state.beerBandProductIds = [];
       for (var i = 0; i < chks.length; i++) state.beerBandProductIds.push(chks[i].value);
       $("beerAdjModal").classList.remove("open");
+      logAudit("Ajuste Cerveza", state.beerAdj.carryBoxes + " cj llevar • Banda " + fmtUsd(state.beerAdj.bandMin) + "-" + fmtUsd(state.beerAdj.bandMax));
       saveState(); renderAll(); showToast("🍺 Ajuste de cerveza guardado", "ok");
     });
 
@@ -2472,35 +2553,31 @@
       saveState(); renderAll();
     });
 
-    // Balance
-    $("opDaysSel").addEventListener("change", function () {
-      state.operatingDays = parseInt($("opDaysSel").value, 10) || 6;
-      saveState(); renderBalance();
-    });
-    $("btnCopyWaSummary").addEventListener("click", function () {
-      var m = computeMetrics();
-      var txt = "📊 *Bodegón El Rincón del Ocho — " + state.weekCode + "*\n" +
-        "Ventas Estante: " + fmtUsd(m.adjustedShelfSales) + "\n" +
-        "Caja Reportada: " + fmtUsd(m.cashReported) + "\n" +
-        "Diferencia: " + fmtUsd(m.shelfDiff) + "\n" +
-        "Sobre 1 (COGS): " + fmtUsd(m.totalCogs) + "\n" +
-        "Sobre 2 (Gastos+Mermas): " + fmtUsd(m.totalExpenses + m.lossesUsd) + "\n" +
-        "Ganancia Neta: " + fmtUsd(m.netProfit) + "\n" +
-        "Valor Inv. (Costo): " + fmtUsd(m.invValueUsd);
-      copyTextFallback(txt);
-    });
-
     // Envases
-    $("returnablesBody").addEventListener("change", function (e) {
-      var inp = e.target.closest(".ret-inp");
-      if (!inp) return;
-      var rt = state.returnables.find(function (x) { return x.id === inp.getAttribute("data-id"); });
+    $("returnablesBody").addEventListener("click", function (e) {
+      var btn = e.target.closest(".btn-ret-count");
+      if (!btn) return;
+      var tr = btn.closest("tr");
+      var rt = state.returnables.find(function (x) { return x.id === tr.getAttribute("data-rid"); });
       if (!rt) return;
-      rt[inp.getAttribute("data-f")] = Math.max(0, Math.round(parseFlexNum(inp.value, 0)));
-      saveState(); renderReturnables();
+      rt.recv = Math.max(0, Math.round(parseFlexNum(tr.querySelector('[data-f="recv"]').value, 0)));
+      rt.ret = Math.max(0, Math.round(parseFlexNum(tr.querySelector('[data-f="ret"]').value, 0)));
+      rt.final = Math.max(0, Math.round(parseFlexNum(tr.querySelector('[data-f="final"]').value, 0)));
+      rt.counted = true;
+      saveState(); renderAll(); showToast("✅ Envase contado: " + rt.name, "ok");
     });
 
-    // Parámetros
+    // Parámetros y Respaldos
+    $("btnSaveParams").addEventListener("click", function () {
+      state.operatingDays = parseInt($("cfgOpDays").value, 10) || 6;
+      state.reservePct = Math.max(0, Math.min(50, parseFlexNum($("cfgReservePct").value, 10)));
+      state.beerAdj.carryDiscount = Math.max(0, parseFlexNum($("cfgCarryDisc").value, 1.70));
+      state.beerAdj.bandMin = Math.max(0, parseFlexNum($("cfgBandMin").value, 30));
+      state.beerAdj.bandMax = Math.max(state.beerAdj.bandMin, parseFlexNum($("cfgBandMax").value, 37));
+      logAudit("Parámetros", "Actualizados días operativos, reserva y banda cerveza");
+      saveState(); renderAll(); showToast("⚙️ Parámetros guardados", "ok");
+    });
+
     $("btnExportJson").addEventListener("click", exportJsonBackup);
     $("importJsonInput").addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
@@ -2510,22 +2587,17 @@
         try {
           var parsed = JSON.parse(reader.result);
           var candidate = (parsed && parsed.state && parsed.state.products) ? parsed.state : parsed;
-          if (!candidate || !Array.isArray(candidate.products)) {
-            showToast("❌ Archivo .JSON no reconocido", "err");
-            return;
-          }
-          openConfirm(
-            "⬆️ Previsualización de Respaldo",
+          if (!candidate || !Array.isArray(candidate.products)) { showToast("❌ Archivo .JSON no reconocido", "err"); return; }
+          openConfirm("⬆️ Previsualización de Respaldo",
             "Semana: <strong>" + escHtml(candidate.weekCode || "N/A") + "</strong><br>" +
             "Artículos: <strong>" + candidate.products.length + "</strong><br>" +
             "Cierres en Historial: <strong>" + (Array.isArray(candidate.history) ? candidate.history.length : 0) + "</strong><br><br>" +
             "¿Deseas sobrescribir los datos actuales?",
-            "Sí, Restaurar",
-            function () {
+            "Sí, Restaurar", function () {
               state = Object.assign(createDefaultState(), candidate);
+              logAudit("Importar Respaldo", "Restaurada semana " + state.weekCode);
               saveState(); renderAll(); showToast("✅ Respaldo restaurado", "ok");
-            }
-          );
+            });
         } catch (err) {
           showToast("❌ Error leyendo el archivo .JSON", "err");
         }
@@ -2542,13 +2614,11 @@
       if (!oPin && !sPin) { showToast("⚠️ Escribe al menos un PIN nuevo", "warn"); return; }
       if (oPin) state.ownerPinHash = safePinHash(oPin);
       if (sPin) state.staffPinHash = safePinHash(sPin);
-      state.factoryPins = false;
       $("newOwnerPin").value = ""; $("newStaffPin").value = "";
       logAudit("Cambio de PIN", "PINs de acceso actualizados");
       saveState(); showToast("🔐 PINs actualizados", "ok");
     });
 
-    // Modal Confirmación
     $("btnConfirmCancel").addEventListener("click", closeConfirm);
     $("btnConfirmOk").addEventListener("click", function () {
       var cb = confirmCallback;
@@ -2558,12 +2628,11 @@
   }
 
   /* ==================== ARRANQUE BLINDADO ==================== */
-  function boot() {
+  function bootAppSafely() {
     try {
       loadState();
       applyFontSize(state.fontSize || "normal");
       bindEvents();
-      $("pinFactoryHint").style.display = state.factoryPins ? "block" : "none";
       checkPinLockout();
     } catch (err) {
       var b = $("globalErrorBanner");
@@ -2572,9 +2641,9 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
+    document.addEventListener("DOMContentLoaded", bootAppSafely);
   } else {
-    boot();
+    bootAppSafely();
   }
 })();
 </script>
