@@ -344,7 +344,7 @@
         <table>
           <thead>
             <tr>
-              <th>Artículo</th><th>Categoría</th><th>Disp. (Ini+Comp+Bono)</th><th>Conteo Cj</th><th>Conteo Un</th><th>Ventas Est.</th><th>Acciones</th>
+              <th>Artículo</th><th>Categoría</th><th>Disp. (Ini+Comp+Bono)</th><th colspan="2">Toma Física (Cj / Un)</th><th>Ventas Est.</th><th>Acciones</th>
             </tr>
           </thead>
           <tbody id="invTbody"></tbody>
@@ -783,7 +783,7 @@
   let showAllDashProducts = false;
   let activeCxpId = null;
   let pendingConfirmFn = null;
-
+  let editingCountIds = new Set();
   function applyFontScale() {
     const scale = Math.max(0.85, Math.min(1.4, Number(state.fontScale || 1)));
     document.documentElement.style.fontSize = Math.round(16 * scale) + "px";
@@ -1144,12 +1144,30 @@
       const finalU = p.finalCounted ? (Number(p.finalBoxes || 0) * upb + Number(p.finalUnits || 0)) : dispU;
       const soldU = Math.max(0, dispU - lossU - finalU);
 
+      let countCellsHtml = "";
+      if (editingCountIds.has(p.id)) {
+        countCellsHtml = `<td colspan="2">
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <input type="number" min="0" id="cntB_${p.id}" placeholder="Cj" style="width:62px;" value="${Number(p.finalBoxes || 0)}">
+            <input type="number" min="0" id="cntU_${p.id}" placeholder="Un" style="width:62px;" value="${Number(p.finalUnits || 0)}">
+            <button type="button" class="btn success sm" onclick="window.__saveCount('${p.id}')">Contar</button>
+            <button type="button" class="btn sm" onclick="window.__cancelCount('${p.id}')">✕</button>
+          </div>
+        </td>`;
+      } else if (!p.finalCounted) {
+        countCellsHtml = `<td colspan="2">
+          <button type="button" class="btn warn sm" onclick="window.__openCount('${p.id}')">⏳ Pendiente</button>
+        </td>`;
+      } else {
+        countCellsHtml = `<td><strong>${Number(p.finalBoxes || 0)} cj</strong></td>
+        <td><strong>${Number(p.finalUnits || 0)} u</strong> <button type="button" class="btn sm" style="padding:2px 6px;margin-left:4px;" onclick="window.__openCount('${p.id}')" title="Editar conteo">✏️</button></td>`;
+      }
+
       return `<tr>
         <td><strong>${p.name}</strong><div class="muted">${upb}u/cj • Costo ${fmtUsd(p.cost)} • PVP ${fmtUsd(p.price)}</div></td>
         <td>${p.category || "Otros"}</td>
         <td>${Math.floor(dispU / upb)} cj ${dispU % upb} u<div class="muted">+${boughtU} comp.${bonusU > 0 ? ' · +' + bonusU + ' bono' : ''}</div></td>
-        <td><input type="number" min="0" style="width:74px;" value="${Number(p.finalBoxes || 0)}" onchange="window.__setCount('${p.id}','boxes',this.value)"></td>
-        <td><input type="number" min="0" style="width:74px;" value="${Number(p.finalUnits || 0)}" onchange="window.__setCount('${p.id}','units',this.value)"></td>
+        ${countCellsHtml}
         <td><strong>${soldU} u</strong></td>
         <td>${currentRole === "owner" ? `<button type="button" class="btn sm" onclick="window.__editProd('${p.id}')">✏️</button>` : "—"}</td>
       </tr>`;
@@ -1314,6 +1332,32 @@
   }
 
   // Global inline handlers
+  window.__openCount = (id) => {
+    editingCountIds.add(id);
+    renderInventario();
+  };
+
+  window.__cancelCount = (id) => {
+    editingCountIds.delete(id);
+    renderInventario();
+  };
+
+  window.__saveCount = (id) => {
+    const p = (state.products || []).find(x => x.id === id);
+    if (!p) return;
+    const upb = getProductUnitsPerBox(p);
+    const bVal = Math.max(0, Number(document.getElementById("cntB_" + id)?.value || 0));
+    const uVal = Math.max(0, Number(document.getElementById("cntU_" + id)?.value || 0));
+    const totalU = bVal * upb + uVal;
+    p.finalCounted = true;
+    p.finalBoxes = Math.floor(totalU / upb);
+    p.finalUnits = totalU % upb;
+    editingCountIds.delete(id);
+    saveState();
+    renderAll();
+    toast("Conteo guardado");
+  };
+
   window.__setCount = (id, field, val) => {
     const p = (state.products || []).find(x => x.id === id);
     if (!p) return;
