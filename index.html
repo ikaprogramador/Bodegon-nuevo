@@ -377,11 +377,13 @@
           <label>🔍 Buscar por nombre o categoría (A-Z)</label>
           <input type="text" id="invSearch" placeholder="Polar, Ron, Vodka, Hielo...">
         </div>
-        <div style="display:flex;align-items:flex-end;">
-          <button type="button" class="btn warn" id="btnFilterPending" style="width:100%;">⏳ Filtrar Pendientes</button>
+        <div>
+          <label>📂 Filtrar por Categoría</label>
+          <select id="invCatFilter"><option value="">Todas las categorías</option></select>
         </div>
-        <div style="display:flex;align-items:flex-end;">
-          <button type="button" class="btn primary" id="btnNewProduct" style="width:100%;">➕ Nuevo Artículo</button>
+        <div style="display:flex;align-items:flex-end;gap:6px;">
+          <button type="button" class="btn warn" id="btnFilterPending" style="flex:1;">⏳ Pendientes</button>
+          <button type="button" class="btn primary" id="btnNewProduct" style="flex:1;">➕ Nuevo</button>
         </div>
       </div>
 
@@ -556,6 +558,7 @@
         </div>
       </div>
       <div class="kpi-grid" id="gastosKpis"></div>
+      <div class="card-sub no-print" id="gastosTemplatesPreview" style="margin-bottom:12px;"></div>
       <div class="grid-3 no-print" style="margin-bottom:10px;">
         <div><label>Fecha</label><input type="date" id="expDate"></div>
         <div>
@@ -606,7 +609,7 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">8. ⚙️ Parámetros del Sistema</h2>
-          <div class="muted">Tasa BCV, API Key de Google Gemini, PINs, Respaldo JSON y Sesión</div>
+          <div class="muted">Configuración general, Categorías, Gastos Fijos y Variables, API Gemini, PINs y Respaldo</div>
         </div>
         <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn success sm" data-wa="parametros">📲 WhatsApp</button>
@@ -614,16 +617,121 @@
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div>
-          <label>Tasa BCV (Bs / USD)</label>
-          <input type="number" step="0.01" min="0.01" id="cfgBcvRate">
+      <!-- A) Configuración General -->
+      <div class="card-sub">
+        <h3 class="card-title" style="margin-bottom:8px;">🏢 Configuración General</h3>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label>Nombre del Negocio</label>
+            <input type="text" id="cfgBusinessName" placeholder="Bodegón El Rincón del Ocho C.A.">
+          </div>
+          <div>
+            <label>Teléfono WhatsApp (opcional, ej: 584121234567)</label>
+            <input type="text" id="cfgWhatsappPhone" placeholder="58412...">
+          </div>
+          <div>
+            <label>Tasa BCV (Bs / USD)</label>
+            <input type="number" step="0.01" min="0.01" id="cfgBcvRate">
+          </div>
+          <div>
+            <label>Fecha de Corte Contable (Balance)</label>
+            <input type="date" id="cfgBalanceCutoff">
+          </div>
         </div>
-        <div style="display:flex;align-items:flex-end;">
-          <button type="button" class="btn primary" id="btnSaveBcv" style="width:100%;">💾 Guardar Tasa BCV</button>
-        </div>
+        <button type="button" class="btn primary" id="btnSaveBcv">💾 Guardar Configuración General</button>
       </div>
 
+      <!-- B) Gestión de Categorías de Productos -->
+      <div class="card-sub">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <h3 class="card-title">📂 Gestión de Categorías de Productos (A-Z)</h3>
+            <div class="muted">Sincronizadas automáticamente con el catálogo de Inventario y Compras</div>
+          </div>
+          <span class="badge neutral" id="cfgCatCount">0 categorías</span>
+        </div>
+        <div class="grid-3 no-print" style="margin-bottom:10px;">
+          <div style="grid-column:span 2;">
+            <label id="cfgCatFormLabel">Nueva Categoría</label>
+            <input type="hidden" id="cfgCatEditOld" value="">
+            <input type="text" id="cfgCatName" placeholder="Ej: Cervezas, Rones, Whiskies, Hielo...">
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:6px;">
+            <button type="button" class="btn success" id="btnSaveCat" style="flex:1;">➕ Agregar</button>
+            <button type="button" class="btn hidden" id="btnCancelCatEdit">Cancelar</button>
+          </div>
+        </div>
+        <div id="cfgCategoriesList"></div>
+      </div>
+
+      <!-- C) Gastos Fijos y Variables (Discriminados: Monto Fijo USD vs. % de Ventas) -->
+      <div class="card-sub">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <h3 class="card-title">🧾 Gastos Fijos y Variables (Monto Fijo USD vs. % de Ventas)</h3>
+            <div class="muted">Configura juntos tus gastos fijos y variables, discriminados por modalidad de cálculo</div>
+          </div>
+        </div>
+
+        <!-- Resumen discriminado en vivo -->
+        <div class="kpi-grid" id="cfgExpenseTplKpis" style="margin-bottom:12px;"></div>
+
+        <!-- Formulario Crear / Editar Gasto Configurado -->
+        <div class="card" style="background:var(--bg);margin-bottom:12px;">
+          <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;" id="expTplFormTitle">➕ Agregar Gasto Fijo o Variable</div>
+          <input type="hidden" id="expTplEditId" value="">
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div style="grid-column:span 2;">
+              <label>Concepto / Descripción del Gasto *</label>
+              <input type="text" id="expTplName" placeholder="Ej: Alquiler del local, Comisión Punto de Venta, Internet...">
+            </div>
+            <div>
+              <label>Clasificación (Tipo)</label>
+              <select id="expTplType">
+                <option value="Fijo">📌 Fijo</option>
+                <option value="Variable">🔄 Variable</option>
+              </select>
+            </div>
+            <div>
+              <label>Modalidad de Cálculo (Discriminación)</label>
+              <select id="expTplMode">
+                <option value="fixed_usd">💵 Monto Fijo (USD)</option>
+                <option value="pct_sales">📊 Porcentaje de Ventas (%)</option>
+              </select>
+            </div>
+            <div>
+              <label id="expTplValLabel">Monto Fijo (USD $)</label>
+              <input type="number" step="0.01" min="0.01" id="expTplValue" placeholder="0.00">
+            </div>
+            <div>
+              <label>Periodicidad</label>
+              <select id="expTplFreq">
+                <option value="Semanal">Semanal</option>
+                <option value="Mensual">Mensual</option>
+                <option value="Por Venta">Por Venta</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn success" id="btnSaveExpTpl">💾 Guardar Gasto</button>
+            <button type="button" class="btn hidden" id="btnCancelExpTpl">Cancelar edición</button>
+          </div>
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div class="no-print" id="expTplFilterBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn sm primary" data-tpl-filter="all">Todos</button>
+          <button type="button" class="btn sm" data-tpl-filter="Fijo">📌 Fijos</button>
+          <button type="button" class="btn sm" data-tpl-filter="Variable">🔄 Variables</button>
+          <button type="button" class="btn sm" data-tpl-filter="fixed_usd">💵 Monto Fijo ($)</button>
+          <button type="button" class="btn sm" data-tpl-filter="pct_sales">📊 % de Ventas</button>
+        </div>
+
+        <!-- Lista unificada -->
+        <div id="cfgExpenseTplList"></div>
+      </div>
+
+      <!-- API Key Gemini -->
       <div class="card-sub">
         <label>API Key de Google Gemini (IA Facturas) — auto-guardado en <code>bodegon_rincon_gemini_api_key</code></label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -634,6 +742,7 @@
         <div id="cfgGeminiStatus" style="margin-top:6px;"></div>
       </div>
 
+      <!-- PINs -->
       <div class="card-sub">
         <h3 class="card-title" style="margin-bottom:8px;">🔐 Cambio de PIN (4 dígitos)</h3>
         <div class="grid-3">
@@ -645,6 +754,7 @@
         </div>
       </div>
 
+      <!-- Respaldo y Sesión -->
       <div class="card-sub no-print" style="margin-bottom:0;">
         <h3 class="card-title" style="margin-bottom:8px;">💾 Respaldo, Mantenimiento y Sesión</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -673,6 +783,7 @@
         </div>
       </div>
       <div class="kpi-grid" id="cierreKpis"></div>
+      <div class="card-sub" id="cierreTemplatesSummary" style="margin-bottom:12px;"></div>
       <button type="button" class="btn danger no-print" id="btnRunClosure" style="margin-bottom:14px;">🔒 Ejecutar Cierre Semanal</button>
       <h3 class="card-title" style="margin-bottom:8px;">📚 Historial de Cierres Semanales</h3>
       <div id="closuresList"></div>
@@ -712,17 +823,16 @@
         <input type="text" id="pmName" placeholder="Ej: Cerveza Polar Pilsen">
       </div>
       <div>
-        <label>Categoría</label>
-        <select id="pmCat">
-          <option value="Cerveza">Cerveza</option>
-          <option value="Ron">Ron</option>
-          <option value="Whisky">Whisky</option>
-          <option value="Vodka">Vodka</option>
-          <option value="Anís">Anís</option>
-          <option value="Hielo">Hielo</option>
-          <option value="Refrescos">Refrescos</option>
-          <option value="Otros">Otros</option>
-        </select>
+        <label>Categoría (A-Z)</label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="pmCat" style="flex:1;"></select>
+          <button type="button" class="btn purple sm" id="btnPmToggleNewCat" title="Crear nueva categoría" style="white-space:nowrap;">➕ Nueva</button>
+        </div>
+        <div id="pmNewCatBox" class="hidden" style="display:flex;gap:6px;margin-top:6px;">
+          <input type="text" id="pmNewCatInput" placeholder="Ej: Energizantes, Vinos..." style="flex:1;">
+          <button type="button" class="btn success sm" id="btnPmCreateCat" title="Guardar categoría">✅</button>
+          <button type="button" class="btn sm" id="btnPmCancelCat" title="Cancelar">✕</button>
+        </div>
       </div>
       <div>
         <label>Unidades por Caja</label>
@@ -852,19 +962,38 @@
   function createDefaultState() {
     return {
       version: APP_VERSION,
+      businessName: "Bodegón El Rincón del Ocho C.A.",
+      whatsappPhone: "",
       bcvRate: 52.00,
       balanceCutoff: "2027-01-01",
       ownerPin: "1234",
       staffPin: "0000",
+      categories: [
+        "Cervezas",
+        "Hielo",
+        "Licores / Destilados",
+        "Refrescos y Mezcladores",
+        "Rones",
+        "Snacks y Otros",
+        "Vinos",
+        "Whiskies"
+      ],
+      expenseTemplates: [
+        { id: "et_1", name: "Alquiler del local", type: "Fijo", mode: "fixed_usd", value: 120.00, frequency: "Mensual" },
+        { id: "et_2", name: "Electricidad e Internet", type: "Fijo", mode: "fixed_usd", value: 25.00, frequency: "Semanal" },
+        { id: "et_3", name: "Comisión Punto de Venta / Bancaria", type: "Variable", mode: "pct_sales", value: 3.5, frequency: "Por Venta" },
+        { id: "et_4", name: "Bono por Ventas al Personal", type: "Variable", mode: "pct_sales", value: 2.0, frequency: "Semanal" },
+        { id: "et_5", name: "Hielo y Bolsas Operativas", type: "Variable", mode: "fixed_usd", value: 15.00, frequency: "Semanal" }
+      ],
       products: [
-        { id: "p1", name: "Cerveza Polar Pilsen", category: "Cerveza", boxes: 8, units: 12, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4, pending: false },
-        { id: "p2", name: "Polar Light", category: "Cerveza", boxes: 3, units: 6, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4, pending: false },
-        { id: "p3", name: "Solera Verde", category: "Cerveza", boxes: 4, units: 0, unitsPerBox: 36, cost: 28.00, price: 38.00, minBoxes: 3, pending: false },
-        { id: "p4", name: "Ron Cacique Añejo", category: "Ron", boxes: 3, units: 4, unitsPerBox: 12, cost: 96.00, price: 128.00, minBoxes: 2, pending: false },
-        { id: "p5", name: "Ron Santa Teresa Gran Reserva", category: "Ron", boxes: 2, units: 2, unitsPerBox: 12, cost: 118.00, price: 156.00, minBoxes: 2, pending: false },
-        { id: "p6", name: "Vodka Gordon's", category: "Vodka", boxes: 2, units: 0, unitsPerBox: 12, cost: 84.00, price: 114.00, minBoxes: 2, pending: false },
+        { id: "p1", name: "Cerveza Polar Pilsen", category: "Cervezas", boxes: 8, units: 12, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4, pending: false },
+        { id: "p2", name: "Polar Light", category: "Cervezas", boxes: 3, units: 6, unitsPerBox: 36, cost: 25.50, price: 34.00, minBoxes: 4, pending: false },
+        { id: "p3", name: "Solera Verde", category: "Cervezas", boxes: 4, units: 0, unitsPerBox: 36, cost: 28.00, price: 38.00, minBoxes: 3, pending: false },
+        { id: "p4", name: "Ron Cacique Añejo", category: "Rones", boxes: 3, units: 4, unitsPerBox: 12, cost: 96.00, price: 128.00, minBoxes: 2, pending: false },
+        { id: "p5", name: "Ron Santa Teresa Gran Reserva", category: "Rones", boxes: 2, units: 2, unitsPerBox: 12, cost: 118.00, price: 156.00, minBoxes: 2, pending: false },
+        { id: "p6", name: "Vodka Gordon's", category: "Licores / Destilados", boxes: 2, units: 0, unitsPerBox: 12, cost: 84.00, price: 114.00, minBoxes: 2, pending: false },
         { id: "p7", name: "Hielo Bolsa", category: "Hielo", boxes: 24, units: 0, unitsPerBox: 1, cost: 0.90, price: 1.80, minBoxes: 10, pending: false },
-        { id: "p8", name: "Whisky Buchanan's 12 Años", category: "Whisky", boxes: 1, units: 0, unitsPerBox: 12, cost: 0, price: 0, minBoxes: 1, pending: true }
+        { id: "p8", name: "Whisky Buchanan's 12 Años", category: "Whiskies", boxes: 1, units: 0, unitsPerBox: 12, cost: 0, price: 0, minBoxes: 1, pending: true }
       ],
       invoices: [
         {
@@ -912,12 +1041,17 @@
   }
 
   function createEmptyState() {
+    const def = createDefaultState();
     return {
       version: APP_VERSION,
+      businessName: state.businessName || def.businessName,
+      whatsappPhone: state.whatsappPhone || "",
       bcvRate: 52.00,
       balanceCutoff: "2027-01-01",
       ownerPin: state.ownerPin || "1234",
       staffPin: state.staffPin || "0000",
+      categories: [...def.categories],
+      expenseTemplates: [],
       products: [],
       invoices: [],
       draftItems: [],
@@ -933,6 +1067,7 @@
   let pinBuffer = "";
   let activeTab = "tablero";
   let filterPendingOnly = false;
+  let activeTplFilter = "all";
   let confirmCallback = null;
   let activeInvDetailIdx = null;
   let activeAbonoIdx = null;
@@ -957,6 +1092,12 @@
     );
   }
 
+  function sortCategoriesAZ(list) {
+    return [...new Set((list || state.categories || []).map(c => String(c || "").trim()).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, "es", { sensitivity: "base", numeric: true })
+    );
+  }
+
   function isProductPending(p) {
     return Boolean(p.pending) || num(p.cost, 0) <= 0 || num(p.price, 0) <= 0;
   }
@@ -964,12 +1105,25 @@
   function normalizeState(raw) {
     const def = createDefaultState();
     const src = raw && typeof raw === "object" ? raw : def;
+    const rawCats = Array.isArray(src.categories) && src.categories.length ? src.categories : def.categories;
+    const rawTpls = Array.isArray(src.expenseTemplates) ? src.expenseTemplates : def.expenseTemplates;
     return {
       version: APP_VERSION,
+      businessName: typeof src.businessName === "string" && src.businessName.trim() ? src.businessName.trim() : def.businessName,
+      whatsappPhone: typeof src.whatsappPhone === "string" ? src.whatsappPhone.trim() : "",
       bcvRate: num(src.bcvRate, 52.00) > 0 ? num(src.bcvRate, 52.00) : 52.00,
       balanceCutoff: typeof src.balanceCutoff === "string" && src.balanceCutoff ? src.balanceCutoff : "2027-01-01",
       ownerPin: /^\d{4}$/.test(String(src.ownerPin || "")) ? String(src.ownerPin) : "1234",
       staffPin: /^\d{4}$/.test(String(src.staffPin || "")) ? String(src.staffPin) : "0000",
+      categories: sortCategoriesAZ(rawCats),
+      expenseTemplates: rawTpls.map((t, idx) => ({
+        id: String(t.id || ("et_" + Date.now() + "_" + idx)),
+        name: String(t.name || "Gasto configurado").trim(),
+        type: t.type === "Variable" ? "Variable" : "Fijo",
+        mode: t.mode === "pct_sales" ? "pct_sales" : "fixed_usd",
+        value: Math.max(0, num(t.value, 0)),
+        frequency: ["Semanal", "Mensual", "Por Venta"].includes(t.frequency) ? t.frequency : "Semanal"
+      })),
       products: Array.isArray(src.products) ? src.products.map((p, idx) => ({
         id: String(p.id || ("p_" + Date.now() + "_" + idx)),
         name: String(p.name || "Producto sin nombre"),
@@ -993,18 +1147,14 @@
 
   function loadState() {
     try {
-      const saved = safeStorage.get(STATE_KEY);
-      if (saved) {
-        state = normalizeState(JSON.parse(saved));
-      } else {
-        state = createDefaultState();
-        saveState();
-      }
+      const raw = safeStorage.get(STATE_KEY);
+      state = raw ? normalizeState(JSON.parse(raw)) : createDefaultState();
     } catch (e) {
       state = createDefaultState();
     }
     try {
-      if (window.location.search.indexOf("resetpin=1") !== -1) {
+      const qs = new URLSearchParams(window.location.search || "");
+      if (qs.get("resetpin") === "1") {
         state.ownerPin = "1234";
         state.staffPin = "0000";
         saveState();
@@ -1013,105 +1163,54 @@
   }
 
   function saveState() {
-    state.version = APP_VERSION;
-    safeStorage.set(STATE_KEY, JSON.stringify(state));
+    try {
+      safeStorage.set(STATE_KEY, JSON.stringify(state));
+    } catch (e) {}
   }
 
+  let toastTimer = null;
   function toast(msg) {
     const el = document.getElementById("toast");
     if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove("show"), 2900);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
   }
 
-  function openConfirm(title, body, onOk) {
-    document.getElementById("confirmTitle").textContent = title;
-    document.getElementById("confirmBody").textContent = body;
-    confirmCallback = onOk;
+  function openConfirm(title, body, cb) {
+    document.getElementById("confirmTitle").textContent = title || "Confirmación";
+    document.getElementById("confirmBody").textContent = body || "";
+    confirmCallback = cb || null;
     document.getElementById("confirmModal").classList.add("open");
   }
+
   function closeConfirm() {
     document.getElementById("confirmModal").classList.remove("open");
     confirmCallback = null;
   }
 
-  // Cálculo de línea del borrador y alertas por artículo
-  function calcDraftLine(it) {
-    const prod = state.products.find(p => p.id === it.productId);
-    const upb = Math.max(1, num(it.unitsPerBox, prod ? prod.unitsPerBox : 12));
-    const boxes = Math.max(0, num(it.boxes, 0));
-    const units = Math.max(0, num(it.units, 0));
-    const cost = it.isBonus ? 0 : Math.max(0, num(it.costPerBox, 0));
-    const equivBoxes = boxes + (units / upb);
-    const subtotal = equivBoxes * cost;
-    return { prod, upb, boxes, units, cost, equivBoxes, subtotal };
-  }
-
-  function getTotals() {
-    const salesUsd = state.sales.reduce((s, x) => s + num(x.usdAmount, 0), 0);
-    const expensesUsd = state.expenses.reduce((s, x) => s + num(x.usdAmount, 0), 0);
-    const mermasUsd = state.mermas.reduce((s, x) => s + num(x.costUsd, 0), 0);
-    const purchasesTotal = state.invoices.reduce((s, inv) => s + num(inv.total, 0), 0);
-    const purchasesPaid = state.invoices.reduce((s, inv) => s + num(inv.paidAmt, 0), 0);
-    const cxpPending = state.invoices.reduce((s, inv) => s + Math.max(0, num(inv.total, 0) - num(inv.paidAmt, 0)), 0);
-    const invCostVal = state.products.reduce((s, p) => {
-      const eq = num(p.boxes, 0) + (num(p.units, 0) / Math.max(1, num(p.unitsPerBox, 12)));
-      return s + eq * num(p.cost, 0);
-    }, 0);
-    const invSaleVal = state.products.reduce((s, p) => {
-      const eq = num(p.boxes, 0) + (num(p.units, 0) / Math.max(1, num(p.unitsPerBox, 12)));
-      return s + eq * num(p.price, 0);
-    }, 0);
-    const cashNet = salesUsd - expensesUsd - purchasesPaid;
-    const totalAssets = Math.max(0, cashNet) + invCostVal;
-    const netWorth = totalAssets - cxpPending;
-    const pendingProdsCount = state.products.filter(isProductPending).length;
-    return {
-      salesUsd, expensesUsd, mermasUsd, purchasesTotal, purchasesPaid,
-      cxpPending, invCostVal, invSaleVal, cashNet, totalAssets, netWorth, pendingProdsCount
-    };
-  }
-
-  // PANTALLA PIN
   function updatePinDots() {
     const dots = document.querySelectorAll("#pinDots .pin-dot");
     dots.forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
   }
-  function pushPinDigit(d) {
-    if (pinBuffer.length >= 4) return;
-    pinBuffer += String(d);
-    document.getElementById("pinMsg").textContent = "";
-    updatePinDots();
-    if (pinBuffer.length === 4) {
-      setTimeout(verifyPin, 110);
-    }
-  }
-  function verifyPin() {
-    if (pinBuffer === state.ownerPin) {
-      enterApp("owner");
-    } else if (pinBuffer === state.staffPin) {
-      enterApp("staff");
-    } else {
-      document.getElementById("pinMsg").textContent = "❌ PIN incorrecto. Intenta nuevamente.";
-      pinBuffer = "";
-      updatePinDots();
-    }
-  }
-  function enterApp(role) {
+
+  function unlockApp(role) {
     currentRole = role;
     pinBuffer = "";
     updatePinDots();
+    document.getElementById("pinMsg").textContent = "";
     document.getElementById("pinScreen").classList.add("hidden");
     document.getElementById("appShell").classList.remove("hidden");
+    document.getElementById("hdrRoleBadge").textContent = role === "owner" ? "👑 Dueño" : "👤 Personal";
     document.querySelectorAll(".owner-only").forEach(el => {
       el.classList.toggle("hidden", role !== "owner");
     });
-    document.getElementById("hdrRoleBadge").textContent = role === "owner" ? "👑 Dueño" : "👤 Personal";
-    switchTab("tablero");
+    if (role !== "owner" && activeTab === "parametros") activeTab = "tablero";
+    switchTab(activeTab);
     renderAll();
   }
+
   function lockApp() {
     currentRole = null;
     pinBuffer = "";
@@ -1121,24 +1220,224 @@
     document.getElementById("pinScreen").classList.remove("hidden");
   }
 
-  function switchTab(tabId) {
-    if (tabId === "parametros" && currentRole !== "owner") {
+  function pushPinDigit(digit) {
+    if (pinBuffer.length >= 4) return;
+    pinBuffer += String(digit);
+    updatePinDots();
+    document.getElementById("pinMsg").textContent = "";
+    if (pinBuffer.length === 4) {
+      if (pinBuffer === state.ownerPin) {
+        unlockApp("owner");
+      } else if (pinBuffer === state.staffPin) {
+        unlockApp("staff");
+      } else {
+        document.getElementById("pinMsg").textContent = "❌ PIN incorrecto. Intenta de nuevo.";
+        setTimeout(() => {
+          pinBuffer = "";
+          updatePinDots();
+        }, 350);
+      }
+    }
+  }
+
+  function switchTab(tab) {
+    if (tab === "parametros" && currentRole !== "owner") {
       toast("🔒 Solo el Dueño puede acceder a Parámetros.");
       return;
     }
-    activeTab = tabId;
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-    const target = document.getElementById("tab-" + tabId);
-    if (target) target.classList.remove("hidden");
-    document.querySelectorAll("#navBar .nav-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.tab === tabId);
+    activeTab = tab;
+    document.querySelectorAll(".tab-panel").forEach(sec => {
+      sec.classList.toggle("hidden", sec.id !== "tab-" + tab);
     });
-    renderAll();
+    document.querySelectorAll("#navBar .nav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
+    });
+  }
+
+  function calcDraftLine(it) {
+    const prod = state.products.find(p => p.id === it.productId) || null;
+    const boxes = Math.max(0, num(it.boxes, 0));
+    const units = Math.max(0, num(it.units, 0));
+    const upb = Math.max(1, num(it.unitsPerBox, prod ? prod.unitsPerBox : 12));
+    const cost = it.isBonus ? 0 : Math.max(0, num(it.costPerBox, 0));
+    const subtotal = (boxes + (units / upb)) * cost;
+    return { prod, boxes, units, upb, cost, subtotal };
+  }
+
+  function getTotals() {
+    const salesUsd = (state.sales || []).reduce((s, x) => s + num(x.usdAmount, 0), 0);
+    const expensesUsd = (state.expenses || []).reduce((s, x) => s + num(x.usdAmount, 0), 0);
+    const mermasUsd = (state.mermas || []).reduce((s, x) => s + num(x.costUsd, 0), 0);
+    const purchasesTotal = (state.invoices || []).reduce((s, x) => s + num(x.total, 0), 0);
+    const purchasesPaid = (state.invoices || []).reduce((s, x) => s + num(x.paidAmt, 0), 0);
+    const cxpPending = (state.invoices || []).reduce((s, x) => s + Math.max(0, num(x.total, 0) - num(x.paidAmt, 0)), 0);
+    let invCostVal = 0;
+    let invSaleVal = 0;
+    let pendingProdsCount = 0;
+    (state.products || []).forEach(p => {
+      const eq = Math.max(0, num(p.boxes, 0)) + (Math.max(0, num(p.units, 0)) / Math.max(1, num(p.unitsPerBox, 12)));
+      invCostVal += eq * Math.max(0, num(p.cost, 0));
+      invSaleVal += eq * Math.max(0, num(p.price, 0));
+      if (isProductPending(p)) pendingProdsCount++;
+    });
+    const cashNet = salesUsd - expensesUsd - purchasesPaid;
+    const totalAssets = cashNet + invCostVal;
+    const netWorth = totalAssets - cxpPending;
+    return {
+      salesUsd, expensesUsd, mermasUsd, purchasesTotal, purchasesPaid,
+      cxpPending, invCostVal, invSaleVal, pendingProdsCount,
+      cashNet, totalAssets, netWorth
+    };
+  }
+
+  // Resumen discriminado de Gastos Fijos y Variables (Monto Fijo USD vs. % de Ventas)
+  function calcExpenseTemplatesSummary(salesUsd) {
+    const list = Array.isArray(state.expenseTemplates) ? state.expenseTemplates : [];
+    let fixedUsdTotal = 0, fixedUsdFijos = 0, fixedUsdVars = 0;
+    let pctTotal = 0, pctFijos = 0, pctVars = 0;
+    let countFijos = 0, countVars = 0, countFixedUsd = 0, countPct = 0;
+
+    list.forEach(item => {
+      const val = Math.max(0, num(item.value, 0));
+      if (item.type === "Fijo") countFijos++; else countVars++;
+      if (item.mode === "pct_sales") {
+        countPct++;
+        pctTotal += val;
+        if (item.type === "Fijo") pctFijos += val; else pctVars += val;
+      } else {
+        countFixedUsd++;
+        fixedUsdTotal += val;
+        if (item.type === "Fijo") fixedUsdFijos += val; else fixedUsdVars += val;
+      }
+    });
+
+    const pctEstimatedUsd = (Math.max(0, num(salesUsd, 0)) * pctTotal) / 100;
+    const totalEstimatedUsd = fixedUsdTotal + pctEstimatedUsd;
+    return {
+      fixedUsdTotal, fixedUsdFijos, fixedUsdVars,
+      pctTotal, pctFijos, pctVars, pctEstimatedUsd, totalEstimatedUsd,
+      countFijos, countVars, countFixedUsd, countPct, totalCount: list.length
+    };
+  }
+
+  function syncCategorySelects() {
+    const cats = sortCategoriesAZ(state.categories);
+    const invFilter = document.getElementById("invCatFilter");
+    if (invFilter) {
+      const prev = invFilter.value;
+      invFilter.innerHTML = '<option value="">Todas las categorías</option>' +
+        cats.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
+      invFilter.value = cats.includes(prev) ? prev : "";
+    }
+    const pmCat = document.getElementById("pmCat");
+    if (pmCat) {
+      const prev = pmCat.value;
+      pmCat.innerHTML = (cats.length ? cats : ["Snacks y Otros"]).map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
+      if (cats.includes(prev)) pmCat.value = prev;
+    }
+  }
+
+  function renderParamsCategories() {
+    const cats = sortCategoriesAZ(state.categories);
+    const countEl = document.getElementById("cfgCatCount");
+    if (countEl) countEl.textContent = `${cats.length} categoría(s)`;
+    const box = document.getElementById("cfgCategoriesList");
+    if (!box) return;
+    if (!cats.length) {
+      box.innerHTML = '<div class="muted">No hay categorías creadas. Agrega la primera arriba.</div>';
+      return;
+    }
+    box.innerHTML = cats.map(c => {
+      const usedCount = state.products.filter(p => String(p.category || "").toLowerCase() === c.toLowerCase()).length;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);margin-bottom:6px;flex-wrap:wrap;">
+          <div>
+            <strong>📂 ${escHtml(c)}</strong>
+            <span class="badge neutral" style="margin-left:6px;">${usedCount} producto(s)</span>
+          </div>
+          <div class="no-print" style="display:flex;gap:6px;">
+            <button type="button" class="btn sm" data-edit-cat="${escHtml(c)}">✏️ Editar</button>
+            <button type="button" class="btn danger sm" data-del-cat="${escHtml(c)}">🗑️ Eliminar</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderParamsExpenseTemplates(salesUsd) {
+    const sum = calcExpenseTemplatesSummary(salesUsd);
+    const kpiBox = document.getElementById("cfgExpenseTplKpis");
+    if (kpiBox) {
+      kpiBox.innerHTML = `
+        <div class="kpi">
+          <div class="kpi-lbl">💵 Total por Monto Fijo (USD)</div>
+          <div class="kpi-val" style="color:var(--accent);">${fmtUsd(sum.fixedUsdTotal)}</div>
+          <div class="muted">Fijos: ${fmtUsd(sum.fixedUsdFijos)} • Variables: ${fmtUsd(sum.fixedUsdVars)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">📊 Total por % de Ventas</div>
+          <div class="kpi-val" style="color:var(--amber);">${sum.pctTotal.toFixed(2)}%</div>
+          <div class="muted">Fijos: ${sum.pctFijos.toFixed(1)}% • Vars: ${sum.pctVars.toFixed(1)}% • Est.: <strong>${fmtUsd(sum.pctEstimatedUsd)}</strong></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">🧾 Resumen Combinado</div>
+          <div class="kpi-val" style="color:var(--purple);">${fmtUsd(sum.totalEstimatedUsd)}</div>
+          <div class="muted">${sum.countFijos} Fijos / ${sum.countVars} Vars • ${sum.countFixedUsd} en $ / ${sum.countPct} en %</div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll("#expTplFilterBar [data-tpl-filter]").forEach(btn => {
+      btn.classList.toggle("primary", btn.dataset.tplFilter === activeTplFilter);
+    });
+
+    const listBox = document.getElementById("cfgExpenseTplList");
+    if (!listBox) return;
+    const filtered = (state.expenseTemplates || []).filter(item => {
+      if (activeTplFilter === "all") return true;
+      if (activeTplFilter === "Fijo" || activeTplFilter === "Variable") return item.type === activeTplFilter;
+      if (activeTplFilter === "fixed_usd" || activeTplFilter === "pct_sales") return item.mode === activeTplFilter;
+      return true;
+    });
+
+    if (!filtered.length) {
+      listBox.innerHTML = '<div class="muted">No hay gastos configurados para este filtro.</div>';
+      return;
+    }
+
+    listBox.innerHTML = filtered.map(item => {
+      const typeBadge = item.type === "Fijo"
+        ? '<span class="badge carry">📌 FIJO</span>'
+        : '<span class="badge partial">🔄 VARIABLE</span>';
+      const estUsd = item.mode === "pct_sales" ? (Math.max(0, num(salesUsd, 0)) * num(item.value, 0)) / 100 : num(item.value, 0);
+      const modeBadge = item.mode === "fixed_usd"
+        ? `<span class="badge paid">💵 MONTO FIJO: ${fmtUsd(item.value)}</span>`
+        : `<span class="badge pending">📊 % VENTAS: ${num(item.value, 0).toFixed(2)}% (Est. ${fmtUsd(estUsd)})</span>`;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);margin-bottom:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:800;font-size:14px;">${escHtml(item.name)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">
+              ${typeBadge}
+              ${modeBadge}
+              <span class="badge neutral">🗓️ ${escHtml(item.frequency)}</span>
+            </div>
+          </div>
+          <div class="no-print" style="display:flex;gap:6px;">
+            <button type="button" class="btn sm" data-edit-tpl="${escHtml(item.id)}">✏️ Editar</button>
+            <button type="button" class="btn danger sm" data-del-tpl="${escHtml(item.id)}">🗑️ Eliminar</button>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   // RENDER GENERAL
   function renderAll() {
     const t = getTotals();
+    const tplSum = calcExpenseTemplatesSummary(t.salesUsd);
+    syncCategorySelects();
+
     document.getElementById("hdrMeta").textContent = `Gestión Operativa Integral • Tasa BCV: Bs. ${num(state.bcvRate, 52).toFixed(2)} • Versión ${APP_VERSION}`;
     document.getElementById("printHeaderMeta").textContent = `Fecha: ${todayStr()} • Tasa BCV: Bs. ${num(state.bcvRate, 52).toFixed(2)} • Corte Balance: ${state.balanceCutoff}`;
 
@@ -1173,13 +1472,15 @@
 
     // 3. Inventario (Ordenado A-Z)
     const q = (document.getElementById("invSearch").value || "").toLowerCase().trim();
+    const catFilter = (document.getElementById("invCatFilter") ? document.getElementById("invCatFilter").value : "").trim();
     const listProds = sortProductsAZ(state.products.filter(p => {
       const isPend = isProductPending(p);
       if (filterPendingOnly && !isPend) return false;
+      if (catFilter && String(p.category || "") !== catFilter) return false;
       if (q && !(p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))) return false;
       return true;
     }));
-    document.getElementById("btnFilterPending").textContent = filterPendingOnly ? "✅ Mostrar Todos" : `⏳ Pendientes (${t.pendingProdsCount})`;
+    document.getElementById("btnFilterPending").textContent = filterPendingOnly ? "✅ Todos" : `⏳ Pendientes (${t.pendingProdsCount})`;
     document.getElementById("invTbody").innerHTML = listProds.length ? listProds.map(p => {
       const isPend = isProductPending(p);
       const margin = p.price > 0 ? ((p.price - p.cost) / p.price) * 100 : null;
@@ -1241,9 +1542,22 @@
 
     // 7. Gastos
     document.getElementById("gastosKpis").innerHTML = `
-      <div class="kpi"><div class="kpi-lbl">Total Gastos</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.expensesUsd)}</div><div class="muted">${fmtBs(t.expensesUsd)}</div></div>
-      <div class="kpi"><div class="kpi-lbl">Registros</div><div class="kpi-val">${state.expenses.length}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Gastos Registrados</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.expensesUsd)}</div><div class="muted">${fmtBs(t.expensesUsd)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Config. Monto Fijo (USD)</div><div class="kpi-val" style="color:var(--accent);">${fmtUsd(tplSum.fixedUsdTotal)}</div><div class="muted">${tplSum.countFixedUsd} concepto(s)</div></div>
+      <div class="kpi"><div class="kpi-lbl">Config. % de Ventas</div><div class="kpi-val" style="color:var(--purple);">${tplSum.pctTotal.toFixed(2)}%</div><div class="muted">Est. s/ventas: ${fmtUsd(tplSum.pctEstimatedUsd)}</div></div>
     `;
+    const gPrev = document.getElementById("gastosTemplatesPreview");
+    if (gPrev) {
+      gPrev.innerHTML = tplSum.totalCount ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong>🧾 Gastos Fijos y Variables configurados en Parámetros:</strong>
+            <span class="muted">Monto Fijo: <strong>${fmtUsd(tplSum.fixedUsdTotal)}</strong> + % Ventas (${tplSum.pctTotal.toFixed(2)}% ≈ <strong>${fmtUsd(tplSum.pctEstimatedUsd)}</strong>) = <strong>${fmtUsd(tplSum.totalEstimatedUsd)}</strong></span>
+          </div>
+          <button type="button" class="btn purple sm" id="btnApplyTemplatesToGastos">⚡ Aplicar Gastos Configurados</button>
+        </div>
+      ` : '<div class="muted">No hay gastos fijos/variables configurados en 8. ⚙️ Parámetros.</div>';
+    }
     document.getElementById("expensesTbody").innerHTML = state.expenses.length ? state.expenses.map((e, idx) => `
       <tr>
         <td>${escHtml(e.date)}</td>
@@ -1256,6 +1570,12 @@
     `).join("") : `<tr><td colspan="6" class="muted">Sin gastos registrados.</td></tr>`;
 
     // 8. Parámetros
+    const bNameInp = document.getElementById("cfgBusinessName");
+    if (bNameInp && document.activeElement !== bNameInp) bNameInp.value = state.businessName || "";
+    const waInp = document.getElementById("cfgWhatsappPhone");
+    if (waInp && document.activeElement !== waInp) waInp.value = state.whatsappPhone || "";
+    const bCutInp = document.getElementById("cfgBalanceCutoff");
+    if (bCutInp && document.activeElement !== bCutInp) bCutInp.value = state.balanceCutoff || "2027-01-01";
     document.getElementById("cfgBcvRate").value = num(state.bcvRate, 52).toFixed(2);
     const savedKey = safeStorage.get(GEMINI_API_KEY_STORAGE) || "";
     const keyInp = document.getElementById("cfgGeminiKey");
@@ -1263,6 +1583,8 @@
     document.getElementById("cfgGeminiStatus").innerHTML = savedKey
       ? '<span class="badge paid">✅ API Key guardada localmente en este navegador</span>'
       : '<span class="badge pending">⚠️ Sin API Key guardada</span>';
+    renderParamsCategories();
+    renderParamsExpenseTemplates(t.salesUsd);
 
     // 9. Cierre Semanal
     const netWeek = t.salesUsd - t.expensesUsd - t.mermasUsd - t.purchasesPaid;
@@ -1272,6 +1594,17 @@
       <div class="kpi"><div class="kpi-lbl">Gastos + Mermas</div><div class="kpi-val" style="color:var(--amber);">${fmtUsd(t.expensesUsd + t.mermasUsd)}</div></div>
       <div class="kpi"><div class="kpi-lbl">Flujo Neto</div><div class="kpi-val" style="color:${netWeek >= 0 ? "var(--accent)" : "var(--red)"};">${fmtUsd(netWeek)}</div></div>
     `;
+    const cTplBox = document.getElementById("cierreTemplatesSummary");
+    if (cTplBox) {
+      cTplBox.innerHTML = `
+        <strong>🧾 Referencia de Gastos Configurados (Fijos y Variables):</strong>
+        <div class="muted" style="margin-top:4px;">
+          • Por Monto Fijo (USD): <strong>${fmtUsd(tplSum.fixedUsdTotal)}</strong> (Fijos: ${fmtUsd(tplSum.fixedUsdFijos)} | Variables: ${fmtUsd(tplSum.fixedUsdVars)})<br>
+          • Por % de Ventas (${tplSum.pctTotal.toFixed(2)}% sobre ${fmtUsd(t.salesUsd)}): <strong>${fmtUsd(tplSum.pctEstimatedUsd)}</strong> (Fijos: ${tplSum.pctFijos.toFixed(1)}% | Variables: ${tplSum.pctVars.toFixed(1)}%)<br>
+          • Total estimado gastos configurados: <strong>${fmtUsd(tplSum.totalEstimatedUsd)}</strong>
+        </div>
+      `;
+    }
     document.getElementById("closuresList").innerHTML = state.closures.length ? state.closures.map(c => `
       <div class="card-sub">
         <strong>📅 Cierre ${escHtml(c.date)}</strong> • Ventas: ${fmtUsd(c.sales)} • Gastos: ${fmtUsd(c.expenses)} • Flujo Neto: <strong>${fmtUsd(c.net)}</strong>
@@ -1431,10 +1764,24 @@
     };
     const editProd = o.editId ? state.products.find(p => p.id === o.editId) : null;
 
+    syncCategorySelects();
+    const cats = sortCategoriesAZ(state.categories);
+    const defaultCat = cats[0] || "Snacks y Otros";
+    const chosenCat = editProd ? editProd.category : (o.prefillCat || defaultCat);
+    const pmCatEl = document.getElementById("pmCat");
+    if (chosenCat && !cats.includes(chosenCat)) {
+      const opt = document.createElement("option");
+      opt.value = chosenCat;
+      opt.textContent = chosenCat;
+      pmCatEl.appendChild(opt);
+    }
+
+    document.getElementById("pmNewCatBox").classList.add("hidden");
+    document.getElementById("pmNewCatInput").value = "";
     document.getElementById("pmId").value = editProd ? editProd.id : "";
     document.getElementById("prodModalTitle").textContent = editProd ? "✏️ Editar Artículo" : "➕ Crear Artículo Nuevo";
     document.getElementById("pmName").value = editProd ? editProd.name : (o.prefillName || "");
-    document.getElementById("pmCat").value = editProd ? editProd.category : (o.prefillCat || "Cerveza");
+    pmCatEl.value = chosenCat;
     document.getElementById("pmUpb").value = editProd ? editProd.unitsPerBox : (o.prefillUpb || 24);
     document.getElementById("pmMin").value = editProd ? editProd.minBoxes : 2;
     document.getElementById("pmCost").value = editProd ? editProd.cost : (num(o.prefillCost, 0) > 0 ? num(o.prefillCost, 0).toFixed(2) : 0);
@@ -1466,10 +1813,18 @@
       toast("❌ El nombre del artículo es obligatorio.");
       return;
     }
+    const pendingNewCat = document.getElementById("pmNewCatInput").value.trim();
+    if (!document.getElementById("pmNewCatBox").classList.contains("hidden") && pendingNewCat) {
+      const existsCat = state.categories.find(c => c.toLowerCase() === pendingNewCat.toLowerCase());
+      const finalCat = existsCat || pendingNewCat;
+      if (!existsCat) state.categories = sortCategoriesAZ([...state.categories, finalCat]);
+      syncCategorySelects();
+      document.getElementById("pmCat").value = finalCat;
+    }
     const obj = {
       id: id || ("p_" + Date.now()),
       name,
-      category: document.getElementById("pmCat").value || "Otros",
+      category: document.getElementById("pmCat").value || "Snacks y Otros",
       unitsPerBox: Math.max(1, num(document.getElementById("pmUpb").value, 24)),
       minBoxes: Math.max(0, num(document.getElementById("pmMin").value, 2)),
       cost: Math.max(0, num(document.getElementById("pmCost").value, 0)),
@@ -1705,6 +2060,7 @@ Catálogo de referencia: ${JSON.stringify(catalog)}. Si un producto coincide usa
 
     // Inventario
     document.getElementById("invSearch").addEventListener("input", renderAll);
+    document.getElementById("invCatFilter").addEventListener("change", renderAll);
     document.getElementById("btnFilterPending").addEventListener("click", () => {
       filterPendingOnly = !filterPendingOnly;
       renderAll();
@@ -1728,6 +2084,39 @@ Catálogo de referencia: ${JSON.stringify(catalog)}. Si un producto coincide usa
     document.getElementById("pmPrice").addEventListener("input", updateProdModalMargin);
     document.getElementById("pmUpb").addEventListener("input", updateProdModalMargin);
     document.getElementById("btnSaveProdModal").addEventListener("click", saveProductFromModal);
+
+    // Crear nueva categoría desde el modal de Nuevo Artículo (Compras / Inventario)
+    function createCategoryFromProdModal() {
+      const raw = document.getElementById("pmNewCatInput").value.trim();
+      if (!raw) { toast("⚠️ Escribe el nombre de la nueva categoría."); return; }
+      const existing = state.categories.find(c => c.toLowerCase() === raw.toLowerCase());
+      const finalCat = existing || raw;
+      if (!existing) {
+        state.categories = sortCategoriesAZ([...state.categories, finalCat]);
+        saveState();
+      }
+      syncCategorySelects();
+      document.getElementById("pmCat").value = finalCat;
+      document.getElementById("pmNewCatInput").value = "";
+      document.getElementById("pmNewCatBox").classList.add("hidden");
+      renderParamsCategories();
+      toast(existing ? `📂 Categoría "${finalCat}" seleccionada.` : `✅ Categoría "${finalCat}" creada y seleccionada.`);
+    }
+    document.getElementById("btnPmToggleNewCat").addEventListener("click", () => {
+      const box = document.getElementById("pmNewCatBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        document.getElementById("pmNewCatInput").focus();
+      }
+    });
+    document.getElementById("btnPmCancelCat").addEventListener("click", () => {
+      document.getElementById("pmNewCatInput").value = "";
+      document.getElementById("pmNewCatBox").classList.add("hidden");
+    });
+    document.getElementById("btnPmCreateCat").addEventListener("click", createCategoryFromProdModal);
+    document.getElementById("pmNewCatInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); createCategoryFromProdModal(); }
+    });
 
     // Compras: Escáner IA
     document.getElementById("btnScanCamera").addEventListener("click", () => document.getElementById("invoiceCamInput").click());
@@ -1992,15 +2381,192 @@ Catálogo de referencia: ${JSON.stringify(catalog)}. Si un producto coincide usa
       saveState();
       renderAll();
     });
+    document.getElementById("gastosTemplatesPreview").addEventListener("click", e => {
+      const btn = e.target.closest("#btnApplyTemplatesToGastos");
+      if (!btn) return;
+      const t = getTotals();
+      const list = state.expenseTemplates || [];
+      if (!list.length) return;
+      openConfirm(
+        "⚡ Aplicar Gastos Configurados",
+        `¿Registrar en 7. Gastos los ${list.length} conceptos configurados (Monto Fijo USD + % de Ventas calculado sobre ${fmtUsd(t.salesUsd)})?`,
+        () => {
+          list.forEach(item => {
+            const usdAmt = item.mode === "pct_sales"
+              ? (Math.max(0, t.salesUsd) * num(item.value, 0)) / 100
+              : num(item.value, 0);
+            if (usdAmt <= 0) return;
+            state.expenses.unshift({
+              id: "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              date: todayStr(),
+              category: `${item.type} (${item.mode === "pct_sales" ? item.value + "% Ventas" : "Monto Fijo"})`,
+              desc: `${item.name} [${item.frequency}]`,
+              method: "Efectivo USD",
+              usdAmount: usdAmt
+            });
+          });
+          saveState();
+          renderAll();
+          toast("✅ Gastos configurados aplicados.");
+        }
+      );
+    });
 
-    // Parámetros
+    // Parámetros — Configuración General
     document.getElementById("btnSaveBcv").addEventListener("click", () => {
       const r = num(document.getElementById("cfgBcvRate").value, 0);
       if (r <= 0) { toast("⚠️ Tasa inválida."); return; }
       state.bcvRate = r;
+      const bn = document.getElementById("cfgBusinessName").value.trim();
+      if (bn) state.businessName = bn;
+      state.whatsappPhone = document.getElementById("cfgWhatsappPhone").value.trim();
+      const bc = document.getElementById("cfgBalanceCutoff").value;
+      if (bc) state.balanceCutoff = bc;
       saveState();
       renderAll();
-      toast("💾 Tasa BCV actualizada.");
+      toast("💾 Configuración general actualizada.");
+    });
+
+    // Parámetros — Gestión de Categorías de Productos
+    function resetCatForm() {
+      document.getElementById("cfgCatEditOld").value = "";
+      document.getElementById("cfgCatName").value = "";
+      document.getElementById("cfgCatFormLabel").textContent = "Nueva Categoría";
+      document.getElementById("btnSaveCat").textContent = "➕ Agregar";
+      document.getElementById("btnCancelCatEdit").classList.add("hidden");
+    }
+    document.getElementById("btnSaveCat").addEventListener("click", () => {
+      const name = document.getElementById("cfgCatName").value.trim();
+      const oldName = document.getElementById("cfgCatEditOld").value.trim();
+      if (!name) { toast("⚠️ Escribe el nombre de la categoría."); return; }
+      const dup = state.categories.find(c => c.toLowerCase() === name.toLowerCase() && c.toLowerCase() !== oldName.toLowerCase());
+      if (dup) { toast("⚠️ Esa categoría ya existe."); return; }
+      if (oldName) {
+        state.categories = sortCategoriesAZ(state.categories.map(c => c === oldName ? name : c));
+        state.products.forEach(p => { if (p.category === oldName) p.category = name; });
+        toast(`✅ Categoría renombrada a "${name}".`);
+      } else {
+        state.categories = sortCategoriesAZ([...state.categories, name]);
+        toast(`✅ Categoría "${name}" agregada.`);
+      }
+      resetCatForm();
+      saveState();
+      renderAll();
+    });
+    document.getElementById("btnCancelCatEdit").addEventListener("click", resetCatForm);
+    document.getElementById("cfgCategoriesList").addEventListener("click", e => {
+      const editBtn = e.target.closest("[data-edit-cat]");
+      if (editBtn) {
+        const c = editBtn.dataset.editCat;
+        document.getElementById("cfgCatEditOld").value = c;
+        document.getElementById("cfgCatName").value = c;
+        document.getElementById("cfgCatFormLabel").textContent = `Editando categoría: "${c}"`;
+        document.getElementById("btnSaveCat").textContent = "💾 Guardar";
+        document.getElementById("btnCancelCatEdit").classList.remove("hidden");
+        document.getElementById("cfgCatName").focus();
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-cat]");
+      if (delBtn) {
+        const c = delBtn.dataset.delCat;
+        const used = state.products.filter(p => p.category === c).length;
+        openConfirm(
+          "🗑️ Eliminar Categoría",
+          used > 0
+            ? `La categoría "${c}" tiene ${used} producto(s) asociados. Si la eliminas, se reasignarán a "Snacks y Otros". ¿Continuar?`
+            : `¿Eliminar la categoría "${c}"?`,
+          () => {
+            state.categories = sortCategoriesAZ(state.categories.filter(x => x !== c));
+            if (used > 0) {
+              if (!state.categories.includes("Snacks y Otros")) state.categories = sortCategoriesAZ([...state.categories, "Snacks y Otros"]);
+              state.products.forEach(p => { if (p.category === c) p.category = "Snacks y Otros"; });
+            }
+            saveState();
+            renderAll();
+            toast(`🗑️ Categoría "${c}" eliminada.`);
+          }
+        );
+      }
+    });
+
+    // Parámetros — Gastos Fijos y Variables (Monto Fijo USD vs. % de Ventas)
+    function updateExpTplModeLabel() {
+      const mode = document.getElementById("expTplMode").value;
+      document.getElementById("expTplValLabel").textContent = mode === "pct_sales"
+        ? "Porcentaje sobre Ventas (%)"
+        : "Monto Fijo (USD $)";
+    }
+    function resetExpTplForm() {
+      document.getElementById("expTplEditId").value = "";
+      document.getElementById("expTplName").value = "";
+      document.getElementById("expTplType").value = "Fijo";
+      document.getElementById("expTplMode").value = "fixed_usd";
+      document.getElementById("expTplValue").value = "";
+      document.getElementById("expTplFreq").value = "Semanal";
+      document.getElementById("expTplFormTitle").textContent = "➕ Agregar Gasto Fijo o Variable";
+      document.getElementById("btnCancelExpTpl").classList.add("hidden");
+      updateExpTplModeLabel();
+    }
+    document.getElementById("expTplMode").addEventListener("change", updateExpTplModeLabel);
+    document.getElementById("btnCancelExpTpl").addEventListener("click", resetExpTplForm);
+    document.getElementById("btnSaveExpTpl").addEventListener("click", () => {
+      const id = document.getElementById("expTplEditId").value.trim();
+      const name = document.getElementById("expTplName").value.trim();
+      const type = document.getElementById("expTplType").value === "Variable" ? "Variable" : "Fijo";
+      const mode = document.getElementById("expTplMode").value === "pct_sales" ? "pct_sales" : "fixed_usd";
+      const value = num(document.getElementById("expTplValue").value, 0);
+      const frequency = document.getElementById("expTplFreq").value || "Semanal";
+      if (!name) { toast("⚠️ Ingresa el concepto del gasto."); return; }
+      if (value <= 0) { toast("⚠️ Ingresa un valor mayor a 0."); return; }
+      if (mode === "pct_sales" && value > 100) { toast("⚠️ El porcentaje no puede superar 100%."); return; }
+
+      const obj = { id: id || ("et_" + Date.now()), name, type, mode, value, frequency };
+      const idx = state.expenseTemplates.findIndex(x => x.id === obj.id);
+      if (idx >= 0) {
+        state.expenseTemplates[idx] = obj;
+        toast("✅ Gasto configurado actualizado.");
+      } else {
+        state.expenseTemplates.push(obj);
+        toast("✅ Gasto configurado agregado.");
+      }
+      resetExpTplForm();
+      saveState();
+      renderAll();
+    });
+    document.getElementById("expTplFilterBar").addEventListener("click", e => {
+      const btn = e.target.closest("[data-tpl-filter]");
+      if (!btn) return;
+      activeTplFilter = btn.dataset.tplFilter;
+      renderAll();
+    });
+    document.getElementById("cfgExpenseTplList").addEventListener("click", e => {
+      const editBtn = e.target.closest("[data-edit-tpl]");
+      if (editBtn) {
+        const item = state.expenseTemplates.find(x => x.id === editBtn.dataset.editTpl);
+        if (!item) return;
+        document.getElementById("expTplEditId").value = item.id;
+        document.getElementById("expTplName").value = item.name;
+        document.getElementById("expTplType").value = item.type;
+        document.getElementById("expTplMode").value = item.mode;
+        document.getElementById("expTplValue").value = item.value;
+        document.getElementById("expTplFreq").value = item.frequency;
+        document.getElementById("expTplFormTitle").textContent = `✏️ Editando: ${item.name}`;
+        document.getElementById("btnCancelExpTpl").classList.remove("hidden");
+        updateExpTplModeLabel();
+        document.getElementById("expTplName").focus();
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-tpl]");
+      if (delBtn) {
+        const item = state.expenseTemplates.find(x => x.id === delBtn.dataset.delTpl);
+        if (!item) return;
+        openConfirm("🗑️ Eliminar Gasto Configurado", `¿Eliminar "${item.name}" de Gastos Fijos y Variables?`, () => {
+          state.expenseTemplates = state.expenseTemplates.filter(x => x.id !== item.id);
+          saveState();
+          renderAll();
+          toast("🗑️ Gasto configurado eliminado.");
+        });
+      }
     });
     document.getElementById("cfgGeminiKey").addEventListener("input", e => {
       const v = e.target.value.trim();
