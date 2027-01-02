@@ -1702,21 +1702,22 @@
 
       return `
         <div class="card-sub" style="margin-bottom:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
             <strong>Renglón #${idx + 1} ${it.isBonus ? '<span class="badge bonus">Bono $0</span>' : ""}</strong>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-weight:800;color:var(--accent);">Subtotal: ${fmtUsd(c.subtotal)}</span>
-              <button type="button" class="btn danger sm" data-del-draft="${idx}">✕</button>
+            <span style="font-weight:800;color:var(--accent);">Subtotal: ${fmtUsd(c.subtotal)}</span>
+          </div>
+          <div style="width:100%;margin-bottom:8px;">
+            <label>Producto (A-Z)</label>
+            <select data-draft-field="productId" data-idx="${idx}" style="width:100%;display:block;">${prodOptions}</select>
+            <div style="margin-top:4px;font-size:12.5px;color:#cbd5e1;white-space:normal;word-break:break-word;line-height:1.35;">
+              📦 <strong>${escHtml(c.prod ? c.prod.name : (it.name || "Artículo nuevo / no catalogado"))}</strong> <span class="muted">(${c.upb} u/cj)</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="btn purple sm" data-new-prod-row="${idx}" title="Crear artículo nuevo y asignarlo a esta fila">➕ Nuevo</button>
+              <button type="button" class="btn danger sm" data-del-draft="${idx}" title="Quitar este renglón">✕ Quitar</button>
             </div>
           </div>
           <div class="grid-3">
-            <div>
-              <label>Producto (A-Z)</label>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <select data-draft-field="productId" data-idx="${idx}" style="flex:1;">${prodOptions}</select>
-                <button type="button" class="btn purple sm" data-new-prod-row="${idx}" title="Crear artículo nuevo y asignarlo a esta fila" style="white-space:nowrap;">➕ Nuevo</button>
-              </div>
-            </div>
             <div><label>Cajas</label><input type="number" min="0" data-draft-field="boxes" data-idx="${idx}" value="${c.boxes}"></div>
             <div><label>Unidades</label><input type="number" min="0" data-draft-field="units" data-idx="${idx}" value="${c.units}"></div>
             <div><label>Costo / Caja (USD)</label><input type="number" step="0.01" min="0" data-draft-field="costPerBox" data-idx="${idx}" value="${c.cost.toFixed(2)}" ${it.isBonus ? "disabled" : ""}></div>
